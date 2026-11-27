@@ -22,10 +22,16 @@ package canreg.common.qualitycontrol;
 
 import canreg.common.DatabaseVariablesListElement;
 import canreg.common.PersonSearchVariable;
-import canreg.common.Soundex;
 import canreg.common.database.Patient;
+import canreg.common.qualitycontrol.linkage.BlockingRule;
+import canreg.common.qualitycontrol.linkage.MatchExplanation;
+import canreg.common.qualitycontrol.linkage.MatchExplanation.FieldContribution;
+import canreg.common.qualitycontrol.linkage.StringComparators;
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -125,7 +131,8 @@ public class DefaultPersonSearch implements PersonSearcher, Serializable {
      * of the patient
      * @return a list that contain the selected variable plus the recordID of the patient
      */
-    public Object[] getPatientVariables(Patient patient, String patientRecordIDvariableName) {
+    @Override
+    public synchronized Object[] getPatientVariables(Patient patient, String patientRecordIDvariableName) {
         if (variableNames == null) {
             throw (new NullPointerException());
         }
@@ -156,13 +163,17 @@ public class DefaultPersonSearch implements PersonSearcher, Serializable {
     }
 
     private float comparePatients(Patient patient1, Patient patient2) {
-        Object[] p1Data = new Object[variableNames.length];
-        Object[] p2Data = new Object[variableNames.length];
-        for (int link = 0; link < variableNames.length; ++link) {
-            p1Data[link] = patient1.getVariable(variableNames[link]);
-            p2Data[link] = patient2.getVariable(variableNames[link]);
-        }
+        Object[] p1Data = extractVariables(patient1);
+        Object[] p2Data = extractVariables(patient2);
         return comparePatientsDataOnly(p1Data, p2Data);
+    }
+
+    private Object[] extractVariables(Patient patient) {
+        Object[] data = new Object[variableNames.length];
+        for (int link = 0; link < variableNames.length; ++link) {
+            data[link] = patient.getVariable(variableNames[link]);
+        }
+        return data;
     }
 
     /**
@@ -172,6 +183,7 @@ public class DefaultPersonSearch implements PersonSearcher, Serializable {
      * @param patient2 data of the patient2
      * @return perCent similarity score
      */
+    @Override
     public synchronized float compareDataOnly(Object[] patient1, Object[] patient2) {
         if (variableNames == null) {
             throw (new NullPointerException());
@@ -181,15 +193,54 @@ public class DefaultPersonSearch implements PersonSearcher, Serializable {
         return perCent;
     }
 
+    @Override
+    public synchronized MatchExplanation explain(Patient patient1, Patient patient2) {
+        if (variableNames == null) {
+            throw (new NullPointerException());
+        }
+        Object[] p1Data = extractVariables(patient1);
+        Object[] p2Data = extractVariables(patient2);
+        List<FieldContribution> contributions = new ArrayList<>(variableNames.length);
+        boolean[] blockedOut = new boolean[1];
+        float rawScore = evaluatePatientsDataOnly(p1Data, p2Data, contributions, blockedOut);
+        float perCent = blockedOut[0] || maximumTotalScore == 0 ? 0.0f : (100 * rawScore / maximumTotalScore);
+        return new MatchExplanation(DefaultPersonSearch.class.getSimpleName(), perCent, blockedOut[0], contributions);
+    }
+
+    @Override
+    public synchronized List<BlockingRule> getBlockingRules() {
+        BlockingRule legacyRule = BlockingRule.fromLegacyBlockedVariables(searchVariables);
+        return (legacyRule != null) ? Collections.singletonList(legacyRule) : Collections.emptyList();
+    }
+
+    @Override
+    public synchronized String[] getUnknownCodes() {
+        if (variableNames == null) {
+            return new String[0];
+        }
+        String[] codes = new String[variableNames.length];
+        for (int i = 0; i < variableNames.length; i++) {
+            DatabaseVariablesListElement dbvle = variablesInDBMap.get(variableNames[i]);
+            if (dbvle != null && dbvle.getUnknownCode() != null) {
+                codes[i] = dbvle.getUnknownCode().toString();
+            }
+        }
+        return codes;
+    }
+
+    private float comparePatientsDataOnly(Object[] patient1, Object[] patient2) {
+        return evaluatePatientsDataOnly(patient1, patient2, null, null);
+    }
 
     /**
-     *  Compare the two patientsonly with the variables, weights and algorithm selected beforehand
-     * @param patient1 object containing the patient 1 data
-     * @param patient2 object containing the patient 2 data
-     * @return
+     * Compares two patient variable arrays, optionally recording per-field contributions.
      */
-    private float comparePatientsDataOnly(Object[] patient1, Object[] patient2) {
-        int similarity = 0;
+    private float evaluatePatientsDataOnly(
+            Object[] patient1,
+            Object[] patient2,
+            List<FieldContribution> contributions,
+            boolean[] blockedOut) {
+        int similarity;
         float totalScore = 0;
         String patient1data;
         String patient2data;
@@ -218,42 +269,44 @@ public class DefaultPersonSearch implements PersonSearcher, Serializable {
             boolean isMissing = (patient1data.length() == 0 || patient2data.length() == 0
                     || (unknownCode != null && (patient1data.equals(unknownCode) || patient2data.equals(unknownCode))));
 
+            float weight = variableWeights[link];
+
             if (isMissing) {
                 if (locked) {
+                    if (blockedOut != null) {
+                        blockedOut[0] = true;
+                    }
+                    if (contributions != null) {
+                        contributions.add(new FieldContribution(
+                                variableNames[link], compareAlgorithm, patient1data, patient2data,
+                                0.0f, weight, 0.0f, true, true));
+                    }
                     return 0;
                 }
-                similarity = missing;
-            } else {
-                if (locked) {
-                    int blockSimilarity;
-                    if (compareAlgorithm.equals(CompareAlgorithms.date)) {
-                        blockSimilarity = compareDateBlocked(patient1data, patient2data, range);
-                    } else if (compareAlgorithm.equals(CompareAlgorithms.soundex)) {
-                        blockSimilarity = compareSoundex(patient1data, patient2data);
-                    } else {
-                        blockSimilarity = compareExact(patient1data, patient2data);
-                    }
-                    if (blockSimilarity <= 0) {
-                        return 0;
-                    }
+                if (contributions != null) {
+                    contributions.add(new FieldContribution(
+                            variableNames[link], compareAlgorithm, patient1data, patient2data,
+                            0.0f, weight, 0.0f, true, false));
                 }
+                continue;
+            }
 
-                if (compareAlgorithm.equals(CompareAlgorithms.code)) {
-                    similarity = compareCodes(patient1data, patient2data);
-                } else if (compareAlgorithm.equals(CompareAlgorithms.alpha)) {
-                    similarity = compareText(patient1data, patient2data);
-                } else if (compareAlgorithm.equals(CompareAlgorithms.date)) {
-                    similarity = compareDate(patient1data, patient2data, range);
-                } else if (compareAlgorithm.equals(CompareAlgorithms.number)) {
-                    similarity = compareNumber(patient1data, patient2data);
-                } else if (compareAlgorithm.equals(CompareAlgorithms.soundex)) {
-                    similarity = compareSoundex(patient1data, patient2data);
-                } else if (compareAlgorithm.equals(CompareAlgorithms.exact)) {
-                    similarity = compareExact(patient1data, patient2data);
-                } else {
-                    similarity = compareText(patient1data, patient2data);
+            if (locked) {
+                int blockSimilarity = scoreBlockedVariable(compareAlgorithm, patient1data, patient2data, range);
+                if (blockSimilarity <= 0) {
+                    if (blockedOut != null) {
+                        blockedOut[0] = true;
+                    }
+                    if (contributions != null) {
+                        contributions.add(new FieldContribution(
+                                variableNames[link], compareAlgorithm, patient1data, patient2data,
+                                blockSimilarity, weight, 0.0f, false, true));
+                    }
+                    return 0;
                 }
             }
+
+            similarity = scoreByAlgorithm(compareAlgorithm, patient1data, patient2data, range);
 
             float score;
             if (similarity == missing) {
@@ -262,12 +315,56 @@ public class DefaultPersonSearch implements PersonSearcher, Serializable {
                 float dis = discPower[link];
                 float rel = reliability[link];
                 float pres = presence[link];
-                float weigth = variableWeights[link];
-                score = scoreFunction(dis, rel, pres, similarity, weigth);
+                score = scoreFunction(dis, rel, pres, similarity, weight);
+            }
+            if (contributions != null) {
+                float contribPercent = (maximumTotalScore > 0) ? (100 * score / maximumTotalScore) : 0.0f;
+                contributions.add(new FieldContribution(
+                        variableNames[link], compareAlgorithm, patient1data, patient2data,
+                        similarity == missing ? 0.0f : similarity, weight, contribPercent,
+                        similarity == missing, false));
             }
             totalScore += score;
         }
         return totalScore;
+    }
+
+    private int scoreBlockedVariable(CompareAlgorithms alg, String s1, String s2, int range) {
+        if (alg.equals(CompareAlgorithms.date)) {
+            return compareDateBlocked(s1, s2, range);
+        } else if (alg.equals(CompareAlgorithms.soundex)) {
+            return compareSoundex(s1, s2);
+        } else if (alg.equals(CompareAlgorithms.double_metaphone)) {
+            return compareDoubleMetaphone(s1, s2);
+        } else if (alg.equals(CompareAlgorithms.cologne_phonetic)) {
+            return compareColognePhonetic(s1, s2);
+        }
+        return compareExact(s1, s2);
+    }
+
+    private int scoreByAlgorithm(CompareAlgorithms alg, String s1, String s2, int range) {
+        if (alg.equals(CompareAlgorithms.code)) {
+            return compareCodes(s1, s2);
+        } else if (alg.equals(CompareAlgorithms.alpha)) {
+            return compareText(s1, s2);
+        } else if (alg.equals(CompareAlgorithms.date)) {
+            return compareDate(s1, s2, range);
+        } else if (alg.equals(CompareAlgorithms.number)) {
+            return compareNumber(s1, s2);
+        } else if (alg.equals(CompareAlgorithms.soundex)) {
+            return compareSoundex(s1, s2);
+        } else if (alg.equals(CompareAlgorithms.exact)) {
+            return compareExact(s1, s2);
+        } else if (alg.equals(CompareAlgorithms.jaro_winkler)) {
+            return StringComparators.jaroWinklerPercent(s1, s2);
+        } else if (alg.equals(CompareAlgorithms.damerau_levenshtein)) {
+            return StringComparators.damerauLevenshteinPercent(s1, s2);
+        } else if (alg.equals(CompareAlgorithms.double_metaphone)) {
+            return compareDoubleMetaphone(s1, s2);
+        } else if (alg.equals(CompareAlgorithms.cologne_phonetic)) {
+            return compareColognePhonetic(s1, s2);
+        }
+        return compareText(s1, s2);
     }
 
     private int compareCodes(String s1, String s2) {
@@ -346,13 +443,8 @@ public class DefaultPersonSearch implements PersonSearcher, Serializable {
                         rep1 += "~";
                         rep2 += "^";
                     }
-                    try //  works on Regular Expression, not string - don't like ( ) etc
-                    {
-                        SmallStr = SmallStr.replaceAll(sub, rep1);
-                        BigStr = BigStr.replaceAll(sub, rep2);
-                    } catch (Exception e) {
-                        LOGGER.log(Level.SEVERE, null, e);
-                    }
+                    SmallStr = SmallStr.replace(sub, rep1);
+                    BigStr = BigStr.replace(sub, rep2);
                     posB[matchCount] = posBig;
                     posS[matchCount] = posSmall;
                     ++matchCount;
@@ -546,13 +638,15 @@ public class DefaultPersonSearch implements PersonSearcher, Serializable {
     }
 
     private int compareSoundex(String patient1data, String patient2data) {
-        String soundex1 = Soundex.soundex(patient1data);
-        String soundex2 = Soundex.soundex(patient2data);
-        if (soundex1.equals(soundex2)) {
-            return 100;
-        } else {
-            return 0;
-        }
+        return StringComparators.soundexMatches(patient1data, patient2data) ? 100 : 0;
+    }
+
+    private int compareDoubleMetaphone(String patient1data, String patient2data) {
+        return StringComparators.doubleMetaphoneMatches(patient1data, patient2data) ? 100 : 0;
+    }
+
+    private int compareColognePhonetic(String patient1data, String patient2data) {
+        return StringComparators.colognePhoneticMatches(patient1data, patient2data) ? 100 : 0;
     }
 
     private int compareExact(String patient1data, String patient2data) {

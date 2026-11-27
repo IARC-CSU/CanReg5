@@ -22,6 +22,10 @@ package canreg.common.qualitycontrol;
 
 import canreg.common.PersonSearchVariable;
 import canreg.common.database.Patient;
+import canreg.common.qualitycontrol.linkage.BlockingRule;
+import canreg.common.qualitycontrol.linkage.MatchExplanation;
+import java.util.Collections;
+import java.util.List;
 
 public interface PersonSearcher {
 
@@ -35,8 +39,17 @@ public interface PersonSearcher {
         code,
         soundex,
         exact,
-        // double_metaphone,
-        // caverphone
+        jaro_winkler,
+        damerau_levenshtein,
+        double_metaphone,
+        cologne_phonetic;
+
+        /**
+         * Returns {@code true} if this algorithm compares phonetic codes rather than literal text.
+         */
+        public boolean isPhonetic() {
+            return this == soundex || this == double_metaphone || this == cologne_phonetic;
+        }
     };
 
     /**
@@ -64,4 +77,35 @@ public interface PersonSearcher {
      * @return
      */
     public float compare(Patient patient1, Patient patient2);
+
+    /**
+     * Extracts search variables from {@code patient} followed by {@code patientRecordIDvariableName}.
+     */
+    public Object[] getPatientVariables(Patient patient, String patientRecordIDvariableName);
+
+    /**
+     * Compares pre-extracted search-variable arrays produced by {@link #getPatientVariables}.
+     */
+    public float compareDataOnly(Object[] patient1, Object[] patient2);
+
+    /**
+     * Explains per-variable contributions for comparing {@code patient1} and {@code patient2}.
+     */
+    public default MatchExplanation explain(Patient patient1, Patient patient2) {
+        throw new UnsupportedOperationException("MatchExplanation is not supported by " + getClass().getName());
+    }
+
+    /**
+     * Returns disjunctive blocking passes used to restrict candidate pairs during search.
+     */
+    public default List<BlockingRule> getBlockingRules() {
+        return Collections.emptyList();
+    }
+
+    /**
+     * Returns per-variable unknown codes aligned with {@link #getSearchVariables()}.
+     */
+    public default String[] getUnknownCodes() {
+        return new String[0];
+    }
 }

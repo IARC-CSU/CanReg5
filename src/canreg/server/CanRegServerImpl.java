@@ -36,6 +36,8 @@ import canreg.common.database.User;
 import canreg.common.qualitycontrol.DefaultPersonSearch;
 import canreg.common.qualitycontrol.GlobalPersonSearchHandler;
 import canreg.common.qualitycontrol.PersonSearcher;
+import canreg.common.qualitycontrol.linkage.BlockingRule;
+import canreg.common.qualitycontrol.linkage.MultiPassBlocker;
 import canreg.server.database.CanRegDAO;
 import canreg.server.database.Migrator;
 import canreg.server.database.RecordLockedException;
@@ -952,8 +954,7 @@ public class CanRegServerImpl extends UnicastRemoteObject implements CanRegServe
                             // all selected data from the database are on the variable patientsData
                             try {
                                 patientsData.put(patientID,
-                                    ((DefaultPersonSearch) searcher)
-                                        .getPatientVariables((Patient) getPatient(patientID),
+                                    searcher.getPatientVariables((Patient) getPatient(patientID),
                                             patientRecordIDvariableName));
                             } catch (RecordLockedException ex) {
                                 LOGGER.log(Level.SEVERE,null,ex);
@@ -967,12 +968,27 @@ public class CanRegServerImpl extends UnicastRemoteObject implements CanRegServe
                 for (Object[] r : rowData) {
                     rangeIDs.add((Integer) r[0]);
                 }
+                List<BlockingRule> blockingRules = searcher.getBlockingRules();
+                Map<Integer, List<Integer>> candidateAdjacency = globalPersonSearchHandler.getCandidateAdjacency();
+                if (candidateAdjacency == null && !blockingRules.isEmpty()) {
+                    MultiPassBlocker blocker = new MultiPassBlocker(blockingRules);
+                    candidateAdjacency = blocker.buildCandidateAdjacency(patientsData, rangeIDs, searcher.getUnknownCodes());
+                    globalPersonSearchHandler.setCandidateAdjacency(candidateAdjacency);
+                }
                 //  read all the stored data in memory to compute the patientIDScorePatientIDMap
                 for (int row = startRow; row < endRow && row < rowData.length; row++) {
                     int patientIDA = (Integer) rowData[row][0];
                     Object[] patientAData = patientsData.get(patientIDA);
                     if (patientAData != null && patientAData.length > 0) {
-                        Map<String, Float> patientIDScoreMap = performPersonSearchDataOnly(patientIDA, patientAData, searcher, patientsData, allPatientIDs, rangeIDs);
+                        Map<String, Float> patientIDScoreMap;
+                        if (candidateAdjacency != null) {
+                            List<Integer> candidates = candidateAdjacency.get(patientIDA);
+                            patientIDScoreMap = (candidates == null || candidates.isEmpty())
+                                    ? Collections.emptyMap()
+                                    : performPersonSearchCandidates(patientAData, searcher, patientsData, candidates);
+                        } else {
+                            patientIDScoreMap = performPersonSearchDataOnly(patientIDA, patientAData, searcher, patientsData, allPatientIDs, rangeIDs);
+                        }
                         if (patientIDScoreMap.size() > 0) {
                             patientIDScorePatientIDMap.put(patientAData[patientAData.length - 1].toString(), patientIDScoreMap);
                         }
@@ -1035,8 +1051,8 @@ public class CanRegServerImpl extends UnicastRemoteObject implements CanRegServe
         String attributeName; // the column name of the database table
         StringBuilder filterToApply = new StringBuilder(); // filter to apply to the database call
         for (int i = 0; i < psv.length; i++) {
-            // value needs to be "blocked" and the compare algorithm mustn't be soundex
-            if (psv[i].isBlock() && !psv[i].getCompareAlgorithm().equals(PersonSearcher.CompareAlgorithms.soundex)) {
+            // value needs to be "blocked" and the compare algorithm mustn't be phonetic
+            if (psv[i].isBlock() && !psv[i].getCompareAlgorithm().isPhonetic()) {
                 attributeName = psv[i].getName();
                 Object varObj = patient.getVariable(attributeName);
                 String variableValue = (varObj != null) ? varObj.toString().trim() : "";
@@ -1111,10 +1127,29 @@ public class CanRegServerImpl extends UnicastRemoteObject implements CanRegServe
 
                 if (patientB != null && patientB.length > 0) {
                     //compute the score between the two patients
-                    float score = ((DefaultPersonSearch) searcher).compareDataOnly(patient, patientB);
+                    float score = searcher.compareDataOnly(patient, patientB);
                     if (score > threshold) {
                         patientIDScoreMap.put(patientB[patientB.length - 1].toString(), score);
                     }
+                }
+            }
+        }
+        return patientIDScoreMap;
+    }
+
+    private Map<String, Float> performPersonSearchCandidates(
+            Object[] patientA,
+            PersonSearcher searcher,
+            Map<Integer, Object[]> patientsData,
+            List<Integer> candidateIDs) {
+        Map<String, Float> patientIDScoreMap = new TreeMap<>();
+        float threshold = searcher.getThreshold();
+        for (int patientIDB : candidateIDs) {
+            Object[] patientB = patientsData.get(patientIDB);
+            if (patientB != null && patientB.length > 0) {
+                float score = searcher.compareDataOnly(patientA, patientB);
+                if (score > threshold) {
+                    patientIDScoreMap.put(patientB[patientB.length - 1].toString(), score);
                 }
             }
         }
