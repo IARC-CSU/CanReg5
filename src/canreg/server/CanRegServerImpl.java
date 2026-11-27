@@ -195,12 +195,8 @@ public class CanRegServerImpl extends UnicastRemoteObject implements CanRegServe
             return;
         }
         // Step four: initiate the quality controllers
-        personSearcher = new DefaultPersonSearch(
-                Tools.getVariableListElements(
-                        systemDescription.getSystemDescriptionDocument(), Globals.NAMESPACE));
-        PersonSearchVariable[] searchVariables = Tools.getPersonSearchVariables(systemDescription.getSystemDescriptionDocument(), Globals.NAMESPACE);
-        personSearcher.setSearchVariables(searchVariables);
-        personSearcher.setThreshold(Tools.getPersonSearchMinimumMatch(systemDescription.getSystemDescriptionDocument(), Globals.NAMESPACE));
+        personSearcher = Tools.createPersonSearcher(
+                systemDescription.getSystemDescriptionDocument(), Globals.NAMESPACE);
 
         activePersonSearchers = new LinkedHashMap<String, GlobalPersonSearchHandler>();
 
@@ -1037,11 +1033,8 @@ public class CanRegServerImpl extends UnicastRemoteObject implements CanRegServe
         String resultSetID = null;
         if (searcher == null) {
             if (personSearcher == null) {
-                personSearcher = new DefaultPersonSearch(
-                        Tools.getVariableListElements(systemDescription.getSystemDescriptionDocument(), Globals.NAMESPACE));
-                PersonSearchVariable[] searchVariables = Tools.getPersonSearchVariables(systemDescription.getSystemDescriptionDocument(), Globals.NAMESPACE);
-                personSearcher.setSearchVariables(searchVariables);
-                personSearcher.setThreshold(Tools.getPersonSearchMinimumMatch(systemDescription.getSystemDescriptionDocument(), Globals.NAMESPACE));
+                personSearcher = Tools.createPersonSearcher(
+                        systemDescription.getSystemDescriptionDocument(), Globals.NAMESPACE);
             }
             searcher = personSearcher;
         }

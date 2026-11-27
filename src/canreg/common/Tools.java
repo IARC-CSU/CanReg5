@@ -26,7 +26,16 @@ import canreg.client.gui.tools.ImageSelection;
 import canreg.common.Globals.StandardVariableNames;
 import canreg.common.database.Dictionary;
 import canreg.common.database.DictionaryEntry;
+import canreg.common.qualitycontrol.DefaultPersonSearch;
+import canreg.common.qualitycontrol.PersonSearcher;
 import canreg.common.qualitycontrol.PersonSearcher.CompareAlgorithms;
+import canreg.common.qualitycontrol.linkage.BlockingRule;
+import canreg.common.qualitycontrol.linkage.BlockingRule.KeySpec;
+import canreg.common.qualitycontrol.linkage.BlockingRule.KeyTransform;
+import canreg.common.qualitycontrol.linkage.ComparisonLevel;
+import canreg.common.qualitycontrol.linkage.FellegiSunterModel;
+import canreg.common.qualitycontrol.linkage.FellegiSunterPersonSearch;
+import canreg.common.qualitycontrol.linkage.FellegiSunterVariableConfig;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import java.awt.AWTException;
@@ -211,6 +220,162 @@ public class Tools {
         NodeList nl = doc.getElementsByTagName(namespace + "search_variables");
         Element e = (Element) nl.item(0);
         return Float.parseFloat(e.getElementsByTagName(namespace + "minimum_match").item(0).getTextContent());
+    }
+
+    /**
+     * Returns configured person-search linkage method ({@code "legacy"} or {@code "fellegi_sunter"}).
+     */
+    public static String getPersonSearchLinkageMethod(Document doc, String namespace) {
+        if (doc == null) {
+            return "legacy";
+        }
+        NodeList searchVars = doc.getElementsByTagName(namespace + "search_variables");
+        if (searchVars.getLength() == 0) {
+            return "legacy";
+        }
+        Element root = (Element) searchVars.item(0);
+        NodeList methodNodes = root.getElementsByTagName(namespace + "linkage_method");
+        if (methodNodes.getLength() == 0) {
+            return "legacy";
+        }
+        String text = methodNodes.item(0).getTextContent();
+        return (text != null && !text.trim().isEmpty()) ? text.trim() : "legacy";
+    }
+
+    /**
+     * Builds a {@link PersonSearcher} from {@code system.xml}, selecting {@link FellegiSunterPersonSearch}
+     * when {@code linkage_method} is {@code "fellegi_sunter"} and {@link DefaultPersonSearch} otherwise.
+     */
+    public static PersonSearcher createPersonSearcher(Document doc, String namespace) {
+        DatabaseVariablesListElement[] variables = getVariableListElements(doc, namespace);
+        String method = getPersonSearchLinkageMethod(doc, namespace);
+        if ("fellegi_sunter".equalsIgnoreCase(method)) {
+            return new FellegiSunterPersonSearch(variables, getFellegiSunterModel(doc, namespace));
+        }
+        DefaultPersonSearch legacy = new DefaultPersonSearch(variables);
+        legacy.setSearchVariables(getPersonSearchVariables(doc, namespace));
+        legacy.setThreshold(getPersonSearchMinimumMatch(doc, namespace));
+        return legacy;
+    }
+
+    /**
+     * Parses a {@link FellegiSunterModel} from {@code <search_variables>} XML metadata,
+     * falling back to curated cold-start priors for any omitted probability tables.
+     */
+    public static FellegiSunterModel getFellegiSunterModel(Document doc, String namespace) {
+        FellegiSunterModel model = new FellegiSunterModel();
+        if (doc == null) {
+            return model;
+        }
+        DatabaseVariablesListElement[] allVars = getVariableListElements(doc, namespace);
+        PersonSearchVariable[] psvs = getPersonSearchVariables(doc, namespace);
+
+        java.util.List<FellegiSunterVariableConfig> configs = new java.util.ArrayList<>(psvs.length);
+        NodeList varNodes = doc.getElementsByTagName(namespace + "search_variable");
+        java.util.Map<String, Integer> colIndexMap = new java.util.HashMap<>();
+
+        for (int i = 0; i < psvs.length; i++) {
+            PersonSearchVariable psv = psvs[i];
+            colIndexMap.put(psv.getName().toUpperCase(), i);
+            FellegiSunterVariableConfig cfg = FellegiSunterVariableConfig.defaultPriorsFor(psv);
+            if (i < varNodes.getLength()) {
+                Element el = (Element) varNodes.item(i);
+                NodeList tfNodes = el.getElementsByTagName(namespace + "use_term_frequency");
+                if (tfNodes.getLength() > 0) {
+                    cfg.setUseTermFrequency(Boolean.parseBoolean(tfNodes.item(0).getTextContent().trim()));
+                }
+                NodeList mNodes = el.getElementsByTagName(namespace + "m_probabilities");
+                if (mNodes.getLength() > 0) {
+                    cfg.setMProbabilities(parseProbabilityElement((Element) mNodes.item(0)));
+                }
+                NodeList uNodes = el.getElementsByTagName(namespace + "u_probabilities");
+                if (uNodes.getLength() > 0) {
+                    cfg.setUProbabilities(parseProbabilityElement((Element) uNodes.item(0)));
+                }
+            }
+            configs.add(cfg);
+        }
+        model.setVariables(configs);
+
+        // Auto-detect standard FirstName / Surname variable names for swap detection
+        for (DatabaseVariablesListElement dbvle : allVars) {
+            if (dbvle == null || !colIndexMap.containsKey(dbvle.getShortName().toUpperCase())) {
+                continue;
+            }
+            if (StandardVariableNames.FirstName.toString().equalsIgnoreCase(dbvle.getStandardVariableName())) {
+                model.setFirstNameVariableName(dbvle.getShortName());
+            } else if (StandardVariableNames.Surname.toString().equalsIgnoreCase(dbvle.getStandardVariableName())) {
+                model.setSurnameVariableName(dbvle.getShortName());
+            }
+        }
+
+        NodeList rootList = doc.getElementsByTagName(namespace + "search_variables");
+        if (rootList.getLength() > 0) {
+            Element root = (Element) rootList.item(0);
+            NodeList lambdaNodes = root.getElementsByTagName(namespace + "prior_lambda");
+            if (lambdaNodes.getLength() > 0) {
+                model.setPriorLambda(Double.parseDouble(lambdaNodes.item(0).getTextContent().trim()));
+            }
+            NodeList minMatchNodes = root.getElementsByTagName(namespace + "minimum_match");
+            if (minMatchNodes.getLength() > 0) {
+                model.setLowerThreshold(Float.parseFloat(minMatchNodes.item(0).getTextContent().trim()));
+            }
+            NodeList lowNodes = root.getElementsByTagName(namespace + "lower_threshold");
+            if (lowNodes.getLength() > 0) {
+                model.setLowerThreshold(Float.parseFloat(lowNodes.item(0).getTextContent().trim()));
+            }
+            NodeList highNodes = root.getElementsByTagName(namespace + "upper_threshold");
+            if (highNodes.getLength() > 0) {
+                model.setUpperThreshold(Float.parseFloat(highNodes.item(0).getTextContent().trim()));
+            }
+
+            java.util.List<BlockingRule> blockingRules = new java.util.ArrayList<>();
+            NodeList ruleNodes = root.getElementsByTagName(namespace + "blocking_rule");
+            for (int r = 0; r < ruleNodes.getLength(); r++) {
+                Element ruleEl = (Element) ruleNodes.item(r);
+                String name = ruleEl.hasAttribute("name") ? ruleEl.getAttribute("name") : ("rule_" + r);
+                int maxBucket = ruleEl.hasAttribute("max_bucket_size")
+                        ? Integer.parseInt(ruleEl.getAttribute("max_bucket_size"))
+                        : 5000;
+                NodeList keyNodes = ruleEl.getElementsByTagName(namespace + "key");
+                java.util.List<KeySpec> specs = new java.util.ArrayList<>();
+                for (int k = 0; k < keyNodes.getLength(); k++) {
+                    Element keyEl = (Element) keyNodes.item(k);
+                    String varName = keyEl.getAttribute("variable");
+                    Integer colIdx = colIndexMap.get(varName.toUpperCase());
+                    if (colIdx == null) {
+                        continue;
+                    }
+                    String transformStr = keyEl.hasAttribute("transform") ? keyEl.getAttribute("transform") : "EXACT";
+                    KeyTransform transform = KeyTransform.valueOf(transformStr.trim().toUpperCase());
+                    int yearRange = keyEl.hasAttribute("year_range")
+                            ? Integer.parseInt(keyEl.getAttribute("year_range"))
+                            : 0;
+                    specs.add(new KeySpec(colIdx, varName, transform, yearRange));
+                }
+                if (!specs.isEmpty()) {
+                    blockingRules.add(new BlockingRule(name, specs, maxBucket));
+                }
+            }
+            model.setBlockingRules(blockingRules);
+        }
+        return model;
+    }
+
+    private static java.util.Map<ComparisonLevel, Double> parseProbabilityElement(Element el) {
+        java.util.EnumMap<ComparisonLevel, Double> probs = new java.util.EnumMap<>(ComparisonLevel.class);
+        probs.put(ComparisonLevel.EXACT, parseProbAttr(el, "exact", 0.25));
+        probs.put(ComparisonLevel.HIGH_PARTIAL, parseProbAttr(el, "high_partial", 0.25));
+        probs.put(ComparisonLevel.LOW_PARTIAL, parseProbAttr(el, "low_partial", 0.25));
+        probs.put(ComparisonLevel.DISAGREE, parseProbAttr(el, "disagree", 0.25));
+        return probs;
+    }
+
+    private static double parseProbAttr(Element el, String attr, double fallback) {
+        if (!el.hasAttribute(attr)) {
+            return fallback;
+        }
+        return Double.parseDouble(el.getAttribute(attr).trim());
     }
 
     public static DatabaseVariablesListElement[] getVariableListElements(Document doc, String namespace) {

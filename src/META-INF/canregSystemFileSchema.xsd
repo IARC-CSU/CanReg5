@@ -116,15 +116,56 @@
     
     <xsd:complexType name="SearchVariables">
         <xsd:sequence>
+            <xsd:element name="linkage_method" type="xsd:string" minOccurs="0"/>
+            <xsd:element name="prior_lambda" type="xsd:double" minOccurs="0"/>
+            <xsd:element name="lower_threshold" type="xsd:float" minOccurs="0"/>
+            <xsd:element name="upper_threshold" type="xsd:float" minOccurs="0"/>
+            <xsd:element name="blocking_rules" type="cr5:BlockingRules" minOccurs="0"/>
             <xsd:element name="search_variable" type="cr5:SearchVariable" maxOccurs="unbounded"></xsd:element>
             <xsd:element name="minimum_match" type="xsd:integer"/>
         </xsd:sequence>
     </xsd:complexType>
-    
+
+    <xsd:complexType name="BlockingRules">
+        <xsd:sequence>
+            <xsd:element name="blocking_rule" type="cr5:BlockingRule" minOccurs="0" maxOccurs="unbounded"/>
+        </xsd:sequence>
+    </xsd:complexType>
+
+    <xsd:complexType name="BlockingRule">
+        <xsd:sequence>
+            <xsd:element name="key" type="cr5:BlockingKey" minOccurs="1" maxOccurs="unbounded"/>
+        </xsd:sequence>
+        <xsd:attribute name="name" type="xsd:string" use="optional"/>
+        <xsd:attribute name="max_bucket_size" type="xsd:int" use="optional"/>
+    </xsd:complexType>
+
+    <xsd:complexType name="BlockingKey">
+        <xsd:attribute name="variable" type="xsd:string" use="required"/>
+        <xsd:attribute name="transform" type="xsd:string" use="optional"/>
+        <xsd:attribute name="year_range" type="xsd:int" use="optional"/>
+    </xsd:complexType>
+
+    <xsd:complexType name="ProbabilityDistribution">
+        <xsd:attribute name="exact" type="xsd:double" use="required"/>
+        <xsd:attribute name="high_partial" type="xsd:double" use="required"/>
+        <xsd:attribute name="low_partial" type="xsd:double" use="required"/>
+        <xsd:attribute name="disagree" type="xsd:double" use="required"/>
+    </xsd:complexType>
+
     <xsd:complexType name="SearchVariable">
         <xsd:sequence>
             <xsd:element name="variable_name" type="xsd:string"/>
             <xsd:element name="weigth" type="xsd:integer"/>
+            <xsd:element name="disc_power" type="xsd:float" minOccurs="0"/>
+            <xsd:element name="year_range" type="xsd:int" minOccurs="0"/>
+            <xsd:element name="reliability" type="xsd:float" minOccurs="0"/>
+            <xsd:element name="prescence" type="xsd:float" minOccurs="0"/>
+            <xsd:element name="compare_algorithm" type="xsd:string" minOccurs="0"/>
+            <xsd:element name="block" type="xsd:boolean" minOccurs="0"/>
+            <xsd:element name="use_term_frequency" type="xsd:boolean" minOccurs="0"/>
+            <xsd:element name="m_probabilities" type="cr5:ProbabilityDistribution" minOccurs="0"/>
+            <xsd:element name="u_probabilities" type="cr5:ProbabilityDistribution" minOccurs="0"/>
         </xsd:sequence>
     </xsd:complexType>
     

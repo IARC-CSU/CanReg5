@@ -19,6 +19,8 @@ package canreg.common.qualitycontrol.linkage;
 
 import canreg.common.PersonSearchVariable;
 import canreg.common.qualitycontrol.PersonSearcher.CompareAlgorithms;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -55,7 +57,12 @@ public class BlockingRule implements Serializable {
         private final KeyTransform transform;
         private final int yearRange;
 
-        public KeySpec(int columnIndex, String variableName, KeyTransform transform, int yearRange) {
+        @JsonCreator
+        public KeySpec(
+                @JsonProperty("columnIndex") int columnIndex,
+                @JsonProperty("variableName") String variableName,
+                @JsonProperty("transform") KeyTransform transform,
+                @JsonProperty("yearRange") int yearRange) {
             this.columnIndex = columnIndex;
             this.variableName = variableName;
             this.transform = (transform != null) ? transform : KeyTransform.EXACT;
@@ -136,7 +143,11 @@ public class BlockingRule implements Serializable {
         this(name, keySpecs, 5000);
     }
 
-    public BlockingRule(String name, List<KeySpec> keySpecs, int maxBucketSize) {
+    @JsonCreator
+    public BlockingRule(
+            @JsonProperty("name") String name,
+            @JsonProperty("keySpecs") List<KeySpec> keySpecs,
+            @JsonProperty("maxBucketSize") int maxBucketSize) {
         this.name = (name != null) ? name : "rule";
         this.keySpecs = (keySpecs != null)
                 ? Collections.unmodifiableList(new ArrayList<>(keySpecs))

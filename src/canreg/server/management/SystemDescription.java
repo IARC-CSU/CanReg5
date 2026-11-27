@@ -27,6 +27,12 @@ import canreg.common.Globals;
 import canreg.common.PersonSearchVariable;
 import canreg.common.Tools;
 import canreg.common.qualitycontrol.PersonSearcher;
+import canreg.common.qualitycontrol.linkage.BlockingRule;
+import canreg.common.qualitycontrol.linkage.BlockingRule.KeySpec;
+import canreg.common.qualitycontrol.linkage.ComparisonLevel;
+import canreg.common.qualitycontrol.linkage.FellegiSunterModel;
+import canreg.common.qualitycontrol.linkage.FellegiSunterPersonSearch;
+import canreg.common.qualitycontrol.linkage.FellegiSunterVariableConfig;
 import canreg.server.database.QueryGenerator;
 import java.io.File;
 import java.io.IOException;
@@ -565,11 +571,64 @@ public final class SystemDescription implements Serializable {
         while (parentElement.hasChildNodes()) {
             parentElement.removeChild(parentElement.getLastChild());
         }
-        for (PersonSearchVariable variable : personSearcher.getSearchVariables()) {
-            Element element = createPersonSearchVariable(variable);
-            parentElement.appendChild(element);
+
+        if (personSearcher instanceof FellegiSunterPersonSearch) {
+            FellegiSunterPersonSearch fsSearch = (FellegiSunterPersonSearch) personSearcher;
+            FellegiSunterModel model = fsSearch.getModel();
+            parentElement.appendChild(createElement(namespace + "linkage_method", "fellegi_sunter"));
+            parentElement.appendChild(createElement(namespace + "prior_lambda", Double.toString(model.getPriorLambda())));
+            parentElement.appendChild(createElement(namespace + "lower_threshold", Float.toString(model.getLowerThreshold())));
+            parentElement.appendChild(createElement(namespace + "upper_threshold", Float.toString(model.getUpperThreshold())));
+
+            if (model.getBlockingRules() != null && !model.getBlockingRules().isEmpty()) {
+                Element rulesElement = doc.createElement(namespace + "blocking_rules");
+                for (BlockingRule rule : model.getBlockingRules()) {
+                    Element ruleEl = doc.createElement(namespace + "blocking_rule");
+                    ruleEl.setAttribute("name", rule.getName());
+                    ruleEl.setAttribute("max_bucket_size", Integer.toString(rule.getMaxBucketSize()));
+                    for (KeySpec spec : rule.getKeySpecs()) {
+                        Element keyEl = doc.createElement(namespace + "key");
+                        keyEl.setAttribute("variable", spec.getVariableName());
+                        keyEl.setAttribute("transform", spec.getTransform().name());
+                        keyEl.setAttribute("year_range", Integer.toString(spec.getYearRange()));
+                        ruleEl.appendChild(keyEl);
+                    }
+                    rulesElement.appendChild(ruleEl);
+                }
+                parentElement.appendChild(rulesElement);
+            }
+
+            PersonSearchVariable[] searchVars = fsSearch.getSearchVariables();
+            java.util.List<FellegiSunterVariableConfig> configs = model.getVariables();
+            for (int i = 0; i < searchVars.length; i++) {
+                Element varElement = createPersonSearchVariable(searchVars[i]);
+                if (i < configs.size()) {
+                    FellegiSunterVariableConfig cfg = configs.get(i);
+                    varElement.appendChild(createElement(namespace + "use_term_frequency",
+                            Boolean.toString(cfg.isUseTermFrequency())));
+                    varElement.appendChild(createProbabilityElement("m_probabilities", cfg.getMProbabilities()));
+                    varElement.appendChild(createProbabilityElement("u_probabilities", cfg.getUProbabilities()));
+                }
+                parentElement.appendChild(varElement);
+            }
+            parentElement.appendChild(createElement(namespace + "minimum_match",
+                    Integer.toString(Math.round(model.getLowerThreshold()))));
+        } else {
+            for (PersonSearchVariable variable : personSearcher.getSearchVariables()) {
+                Element element = createPersonSearchVariable(variable);
+                parentElement.appendChild(element);
+            }
+            parentElement.appendChild(createElement(namespace + "minimum_match", personSearcher.getThreshold() + ""));
         }
-        parentElement.appendChild(createElement(namespace + "minimum_match", personSearcher.getThreshold() + ""));
+    }
+
+    private Element createProbabilityElement(String localName, java.util.Map<ComparisonLevel, Double> probs) {
+        Element el = doc.createElement(namespace + localName);
+        el.setAttribute("exact", Double.toString(probs.getOrDefault(ComparisonLevel.EXACT, 0.25)));
+        el.setAttribute("high_partial", Double.toString(probs.getOrDefault(ComparisonLevel.HIGH_PARTIAL, 0.25)));
+        el.setAttribute("low_partial", Double.toString(probs.getOrDefault(ComparisonLevel.LOW_PARTIAL, 0.25)));
+        el.setAttribute("disagree", Double.toString(probs.getOrDefault(ComparisonLevel.DISAGREE, 0.25)));
+        return el;
     }
 
     private Element createPersonSearchVariable(PersonSearchVariable variable) {
