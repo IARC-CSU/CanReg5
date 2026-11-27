@@ -17,6 +17,8 @@
  */
 package canreg.common.qualitycontrol.linkage;
 
+import canreg.common.DatabaseVariablesListElement;
+import canreg.common.Globals;
 import canreg.common.PersonSearchVariable;
 import canreg.common.qualitycontrol.PersonSearcher.CompareAlgorithms;
 import java.io.Serializable;
@@ -69,18 +71,43 @@ public class FellegiSunterVariableConfig implements Serializable {
     }
 
     /**
-     * Returns curated cancer-registry cold-start priors appropriate for {@code psv}'s comparator.
+     * Returns curated cancer-registry cold-start priors appropriate for {@code psv}'s comparator
+     * and associated database variable metadata.
      */
     public static FellegiSunterVariableConfig defaultPriorsFor(PersonSearchVariable psv) {
+        return defaultPriorsFor(psv, (psv != null) ? psv.getVariable() : null);
+    }
+
+    /**
+     * Returns curated cancer-registry cold-start priors tailored to both comparator algorithm
+     * and CanReg5 standard variable semantics / field type.
+     */
+    public static FellegiSunterVariableConfig defaultPriorsFor(
+            PersonSearchVariable psv,
+            DatabaseVariablesListElement dbVar) {
         CompareAlgorithms alg = (psv.getCompareAlgorithm() != null)
                 ? psv.getCompareAlgorithm()
                 : CompareAlgorithms.alpha;
+        String stdName = (dbVar != null) ? dbVar.getStandardVariableName() : null;
+        String varType = (dbVar != null) ? dbVar.getVariableType() : null;
 
         EnumMap<ComparisonLevel, Double> m = new EnumMap<>(ComparisonLevel.class);
         EnumMap<ComparisonLevel, Double> u = new EnumMap<>(ComparisonLevel.class);
         boolean tf;
 
-        if (alg == CompareAlgorithms.date) {
+        if (Globals.StandardVariableNames.Sex.toString().equalsIgnoreCase(stdName)) {
+            m.put(ComparisonLevel.EXACT, 0.98);
+            m.put(ComparisonLevel.HIGH_PARTIAL, 0.005);
+            m.put(ComparisonLevel.LOW_PARTIAL, 0.005);
+            m.put(ComparisonLevel.DISAGREE, 0.01);
+
+            u.put(ComparisonLevel.EXACT, 0.50);
+            u.put(ComparisonLevel.HIGH_PARTIAL, 0.005);
+            u.put(ComparisonLevel.LOW_PARTIAL, 0.005);
+            u.put(ComparisonLevel.DISAGREE, 0.49);
+            tf = false;
+        } else if (Globals.StandardVariableNames.BirthDate.toString().equalsIgnoreCase(stdName)
+                || alg == CompareAlgorithms.date) {
             m.put(ComparisonLevel.EXACT, 0.92);
             m.put(ComparisonLevel.HIGH_PARTIAL, 0.04);
             m.put(ComparisonLevel.LOW_PARTIAL, 0.02);
@@ -91,7 +118,33 @@ public class FellegiSunterVariableConfig implements Serializable {
             u.put(ComparisonLevel.LOW_PARTIAL, 0.0200);
             u.put(ComparisonLevel.DISAGREE, 0.9775);
             tf = true;
-        } else if (alg == CompareAlgorithms.code || alg == CompareAlgorithms.exact || alg == CompareAlgorithms.number) {
+        } else if (Globals.StandardVariableNames.AddressCode.toString().equalsIgnoreCase(stdName)) {
+            m.put(ComparisonLevel.EXACT, 0.85);
+            m.put(ComparisonLevel.HIGH_PARTIAL, 0.03);
+            m.put(ComparisonLevel.LOW_PARTIAL, 0.02);
+            m.put(ComparisonLevel.DISAGREE, 0.10);
+
+            u.put(ComparisonLevel.EXACT, 0.10);
+            u.put(ComparisonLevel.HIGH_PARTIAL, 0.02);
+            u.put(ComparisonLevel.LOW_PARTIAL, 0.03);
+            u.put(ComparisonLevel.DISAGREE, 0.85);
+            tf = false;
+        } else if ((alg == CompareAlgorithms.exact || alg == CompareAlgorithms.number)
+                && !Globals.VARIABLE_TYPE_DICTIONARY_NAME.equalsIgnoreCase(varType)) {
+            m.put(ComparisonLevel.EXACT, 0.96);
+            m.put(ComparisonLevel.HIGH_PARTIAL, 0.01);
+            m.put(ComparisonLevel.LOW_PARTIAL, 0.01);
+            m.put(ComparisonLevel.DISAGREE, 0.02);
+
+            u.put(ComparisonLevel.EXACT, 0.0001);
+            u.put(ComparisonLevel.HIGH_PARTIAL, 0.0005);
+            u.put(ComparisonLevel.LOW_PARTIAL, 0.0014);
+            u.put(ComparisonLevel.DISAGREE, 0.9980);
+            tf = false;
+        } else if (alg == CompareAlgorithms.code
+                || alg == CompareAlgorithms.exact
+                || alg == CompareAlgorithms.number
+                || Globals.VARIABLE_TYPE_DICTIONARY_NAME.equalsIgnoreCase(varType)) {
             m.put(ComparisonLevel.EXACT, 0.95);
             m.put(ComparisonLevel.HIGH_PARTIAL, 0.02);
             m.put(ComparisonLevel.LOW_PARTIAL, 0.01);

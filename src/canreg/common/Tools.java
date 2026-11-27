@@ -269,6 +269,14 @@ public class Tools {
         }
         DatabaseVariablesListElement[] allVars = getVariableListElements(doc, namespace);
         PersonSearchVariable[] psvs = getPersonSearchVariables(doc, namespace);
+        java.util.Map<String, DatabaseVariablesListElement> dbVarMap = new java.util.HashMap<>();
+        if (allVars != null) {
+            for (DatabaseVariablesListElement dbvle : allVars) {
+                if (dbvle != null && dbvle.getShortName() != null) {
+                    dbVarMap.put(dbvle.getShortName().toUpperCase(), dbvle);
+                }
+            }
+        }
 
         java.util.List<FellegiSunterVariableConfig> configs = new java.util.ArrayList<>(psvs.length);
         NodeList varNodes = doc.getElementsByTagName(namespace + "search_variable");
@@ -277,7 +285,8 @@ public class Tools {
         for (int i = 0; i < psvs.length; i++) {
             PersonSearchVariable psv = psvs[i];
             colIndexMap.put(psv.getName().toUpperCase(), i);
-            FellegiSunterVariableConfig cfg = FellegiSunterVariableConfig.defaultPriorsFor(psv);
+            DatabaseVariablesListElement dbVar = dbVarMap.get(psv.getName().toUpperCase());
+            FellegiSunterVariableConfig cfg = FellegiSunterVariableConfig.defaultPriorsFor(psv, dbVar);
             if (i < varNodes.getLength()) {
                 Element el = (Element) varNodes.item(i);
                 NodeList tfNodes = el.getElementsByTagName(namespace + "use_term_frequency");

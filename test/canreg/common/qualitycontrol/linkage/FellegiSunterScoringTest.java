@@ -36,8 +36,10 @@ public class FellegiSunterScoringTest {
         birthdVar = new DatabaseVariablesListElement("Patient", 3, "BIRTHD", "Date");
         birthdVar.setUnknownCode("99999999");
         sexVar = new DatabaseVariablesListElement("Patient", 4, "SEX", "Dict");
+        sexVar.setStandardVariableName(Globals.StandardVariableNames.Sex.toString());
         sexVar.setUnknownCode("9");
         addrVar = new DatabaseVariablesListElement("Patient", 5, "ADDR", "Dict");
+        addrVar.setStandardVariableName(Globals.StandardVariableNames.AddressCode.toString());
         addrVar.setUnknownCode("999");
         allVars = new DatabaseVariablesListElement[]{famnVar, firstnVar, birthdVar, sexVar, addrVar};
 
@@ -137,6 +139,37 @@ public class FellegiSunterScoringTest {
 
         float score = searcher.compare(normal, swapped);
         assertTrue("Swapped First/Last name should yield high match probability, got " + score, score > 90.0f);
+    }
+
+    @Test
+    public void testStandardVariableAwareColdStartPriors() {
+        DatabaseVariablesListElement nidVar = new DatabaseVariablesListElement("Patient", 6, "NID", "Alpha");
+        PersonSearchVariable nidPsv = new PersonSearchVariable();
+        nidPsv.setVariable(nidVar);
+        nidPsv.setAlgorithm(CompareAlgorithms.exact);
+
+        FellegiSunterVariableConfig sexCfg = configFor(sexVar, CompareAlgorithms.code, 0, false);
+        assertEquals(0.98, sexCfg.getMProbability(ComparisonLevel.EXACT), 1e-9);
+        assertEquals(0.50, sexCfg.getUProbability(ComparisonLevel.EXACT), 1e-9);
+        assertEquals(Math.log(0.98 / 0.50) / Math.log(2.0),
+                sexCfg.logWeight(ComparisonLevel.EXACT, null, null), 1e-6);
+        assertTrue("Sex disagreement should incur strong negative weight",
+                sexCfg.logWeight(ComparisonLevel.DISAGREE, null, null) < -5.0);
+
+        FellegiSunterVariableConfig addrCfg = configFor(addrVar, CompareAlgorithms.code, 0, false);
+        assertEquals(0.85, addrCfg.getMProbability(ComparisonLevel.EXACT), 1e-9);
+        assertEquals(0.10, addrCfg.getUProbability(ComparisonLevel.EXACT), 1e-9);
+
+        FellegiSunterVariableConfig nidCfg = FellegiSunterVariableConfig.defaultPriorsFor(nidPsv);
+        assertFalse("Unique ID should not enable name term frequency by default", nidCfg.isUseTermFrequency());
+        assertEquals(0.0001, nidCfg.getUProbability(ComparisonLevel.EXACT), 1e-9);
+        assertTrue("Exact unique ID match should carry >13 bits",
+                nidCfg.logWeight(ComparisonLevel.EXACT, null, null) > 13.0);
+
+        FellegiSunterVariableConfig famnCfg = configFor(famnVar, CompareAlgorithms.jaro_winkler, 0, true);
+        assertTrue(famnCfg.isUseTermFrequency());
+        assertEquals(0.88, famnCfg.getMProbability(ComparisonLevel.EXACT), 1e-9);
+        assertEquals(0.005, famnCfg.getUProbability(ComparisonLevel.EXACT), 1e-9);
     }
 
     @Test

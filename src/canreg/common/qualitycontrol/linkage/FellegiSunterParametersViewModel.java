@@ -216,7 +216,7 @@ public final class FellegiSunterParametersViewModel {
         if (d != null) {
             if (d.isUsedColdStartPriors()) {
                 statusText = String.format(Locale.ROOT,
-                        "Cold-start priors (%d records; dataset below EM minimum)",
+                        "Cold-start priors (%d records; insufficient data/duplicates for EM)",
                         d.getRecordCount());
             } else {
                 statusText = String.format(Locale.ROOT,

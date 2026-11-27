@@ -69,6 +69,10 @@ public class PersonSearchVariable implements Serializable {
         setDefaultAlgorithmName();
     }
 
+    public DatabaseVariablesListElement getVariable() {
+        return databaseVariablesListElement;
+    }
+
     /**
      * @return the algorithmName
      */

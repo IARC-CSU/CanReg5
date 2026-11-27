@@ -232,7 +232,7 @@ public class FellegiSunterTrainerBenchmarkTest {
         PersonSearchVariable[] searchVars = {psv(famn, CompareAlgorithms.jaro_winkler, 0)};
 
         Map<Integer, Object[]> tiny = new LinkedHashMap<>();
-        for (int i = 1; i <= 10; i++) {
+        for (int i = 1; i <= 100; i++) {
             tiny.put(i, new Object[]{"NAME" + i, "P" + i});
         }
 
@@ -240,8 +240,54 @@ public class FellegiSunterTrainerBenchmarkTest {
         FellegiSunterModel model = trainer.train(
                 new DatabaseVariablesListElement[]{famn}, searchVars, null, tiny, true);
 
-        assertTrue(model.getDiagnostics().isUsedColdStartPriors());
+        assertTrue("Datasets under minRecordsForEm (200) must retain cold-start priors",
+                model.getDiagnostics().isUsedColdStartPriors());
         assertEquals(0.002, model.getPriorLambda(), 1e-9);
+    }
+
+    @Test
+    public void testColdStartSafeguardWhenCleanLargeRegistryHasTooFewDuplicates() {
+        DatabaseVariablesListElement famn = var("FAMN", "Alpha", Globals.StandardVariableNames.Surname, null);
+        DatabaseVariablesListElement firstn = var("FIRSTN", "Alpha", Globals.StandardVariableNames.FirstName, null);
+        DatabaseVariablesListElement birthd = var("BIRTHD", "Date", Globals.StandardVariableNames.BirthDate, "99999999");
+        DatabaseVariablesListElement sex = var("SEX", "Dict", Globals.StandardVariableNames.Sex, "9");
+        DatabaseVariablesListElement[] dbVars = {famn, firstn, birthd, sex};
+
+        PersonSearchVariable[] searchVars = {
+            psv(famn, CompareAlgorithms.jaro_winkler, 0),
+            psv(firstn, CompareAlgorithms.jaro_winkler, 0),
+            psv(birthd, CompareAlgorithms.date, 1),
+            psv(sex, CompareAlgorithms.code, 0)
+        };
+
+        // Block only by SEX so candidate pairs exist, while every patient has distinct name and DOB
+        List<BlockingRule> sexBlock = Arrays.asList(new BlockingRule(
+                "SexOnly",
+                Arrays.asList(new KeySpec(3, "SEX", KeyTransform.EXACT, 0)),
+                5000));
+
+        Map<Integer, Object[]> cleanRegistry = new LinkedHashMap<>();
+        Random rng = new Random(98765L);
+        for (int i = 0; i < 220; i++) {
+            String f = PREFIXES[(i * 7) % PREFIXES.length]
+                    + SURNAMES[(i * 11) % SURNAMES.length]
+                    + PREFIXES[(i * 13) % PREFIXES.length];
+            String g = PREFIXES[(i * 5 + 3) % PREFIXES.length]
+                    + FIRST_NAMES[(i * 17) % FIRST_NAMES.length];
+            String bd = String.format("%04d%02d%02d",
+                    1920 + rng.nextInt(80), 1 + rng.nextInt(12), 1 + rng.nextInt(28));
+            String sx = (i % 2 == 0) ? "1" : "2";
+            cleanRegistry.put(i + 1, new Object[]{f, g, bd, sx, "P" + i});
+        }
+
+        FellegiSunterTrainer trainer = new FellegiSunterTrainer();
+        FellegiSunterModel model = trainer.train(dbVars, searchVars, sexBlock, cleanRegistry, true);
+
+        assertTrue("Clean registry with <5 expected duplicate pairs should fall back to cold-start priors",
+                model.getDiagnostics().isUsedColdStartPriors());
+        assertEquals("Curated prior lambda should remain untouched", 0.002, model.getPriorLambda(), 1e-9);
+        assertEquals("Curated FAMN m(EXACT) should remain untouched",
+                0.88, model.getVariables().get(0).getMProbability(ComparisonLevel.EXACT), 1e-9);
     }
 
     private static DatabaseVariablesListElement var(

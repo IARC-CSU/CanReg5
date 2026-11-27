@@ -115,6 +115,6 @@ public class FellegiSunterParametersViewModelTest {
         FellegiSunterModel coldStart = new FellegiSunterModel();
         coldStart.setDiagnostics(new TrainingDiagnostics(12, 66, 40, 0, true, true, 0.0));
         FellegiSunterParametersViewModel coldVm = FellegiSunterParametersViewModel.fromModel(coldStart);
-        assertEquals("Cold-start priors (12 records; dataset below EM minimum)", coldVm.getStatusText());
+        assertEquals("Cold-start priors (12 records; insufficient data/duplicates for EM)", coldVm.getStatusText());
     }
 }

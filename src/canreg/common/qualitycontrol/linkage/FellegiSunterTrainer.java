@@ -44,8 +44,9 @@ public class FellegiSunterTrainer {
     private int randomPairSampleSize = 100_000;
     private int maxEmIterations = 50;
     private double convergenceTolerance = 1e-5;
-    private int minRecordsForEm = 50;
+    private int minRecordsForEm = 200;
     private int minCandidatePairsForEm = 20;
+    private double minEstimatedMatchesForEm = 5.0;
     private double epsilon = 1e-4;
     private double dirichletPriorStrength = 0.5;
     private long randomSeed = 42L;
@@ -88,6 +89,14 @@ public class FellegiSunterTrainer {
 
     public void setMinCandidatePairsForEm(int minCandidatePairsForEm) {
         this.minCandidatePairsForEm = Math.max(2, minCandidatePairsForEm);
+    }
+
+    public double getMinEstimatedMatchesForEm() {
+        return minEstimatedMatchesForEm;
+    }
+
+    public void setMinEstimatedMatchesForEm(double minEstimatedMatchesForEm) {
+        this.minEstimatedMatchesForEm = Math.max(0.0, minEstimatedMatchesForEm);
     }
 
     public double getEpsilon() {
@@ -160,7 +169,7 @@ public class FellegiSunterTrainer {
                     model.setSurnameVariableName(varNames[i]);
                 }
             }
-            configs.add(FellegiSunterVariableConfig.defaultPriorsFor(psv));
+            configs.add(FellegiSunterVariableConfig.defaultPriorsFor(psv, el));
         }
 
         List<BlockingRule> effectiveRules = resolveEffectiveBlockingRules(blockingRules, searchVariables);
@@ -458,6 +467,17 @@ public class FellegiSunterTrainer {
                 sumG += post;
             }
 
+            if (sumG < minEstimatedMatchesForEm) {
+                return new TrainingDiagnostics(
+                        recordCount,
+                        sampledPairs,
+                        numPairs,
+                        iter,
+                        false,
+                        true,
+                        finalDeltaLambda);
+            }
+
             // M-step
             double nextLambdaBlock = clamp(sumG / (double) numPairs, 1e-4, 0.99);
             finalDeltaLambda = Math.abs(nextLambdaBlock - lambdaBlock);
@@ -498,6 +518,31 @@ public class FellegiSunterTrainer {
                 converged = true;
                 break;
             }
+        }
+
+        int exactOrd = ComparisonLevel.EXACT.ordinal();
+        int disagreeOrd = ComparisonLevel.DISAGREE.ordinal();
+        int updatedVars = 0;
+        int collapsedVars = 0;
+        for (int i = 0; i < k; i++) {
+            if (nonBlockingMasks[i] != 0L) {
+                updatedVars++;
+                if (m[i][exactOrd] <= u[i][exactOrd] || m[i][exactOrd] < m[i][disagreeOrd]) {
+                    collapsedVars++;
+                }
+            }
+        }
+
+        if (sumG < minEstimatedMatchesForEm
+                || (updatedVars > 0 && collapsedVars * 2 >= updatedVars)) {
+            return new TrainingDiagnostics(
+                    recordCount,
+                    sampledPairs,
+                    numPairs,
+                    iterationsRun,
+                    converged,
+                    true,
+                    finalDeltaLambda);
         }
 
         for (int i = 0; i < k; i++) {
