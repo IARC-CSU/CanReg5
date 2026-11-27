@@ -500,6 +500,11 @@ public interface CanRegServerInterface extends Remote {
             boolean persistModel) throws RemoteException, SecurityException;
 
     /**
+     * Returns the active {@link FellegiSunterModel} if probabilistic linkage is configured, or {@code null}.
+     */
+    public FellegiSunterModel getPersonSearchModel() throws RemoteException, SecurityException;
+
+    /**
      * Explains per-variable matching scores/weights between two patients using the active or supplied searcher.
      */
     public MatchExplanation explainPersonSearchMatch(

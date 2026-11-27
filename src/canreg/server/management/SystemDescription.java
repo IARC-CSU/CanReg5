@@ -614,6 +614,7 @@ public final class SystemDescription implements Serializable {
             parentElement.appendChild(createElement(namespace + "minimum_match",
                     Integer.toString(Math.round(model.getLowerThreshold()))));
         } else {
+            parentElement.appendChild(createElement(namespace + "linkage_method", "legacy"));
             for (PersonSearchVariable variable : personSearcher.getSearchVariables()) {
                 Element element = createPersonSearchVariable(variable);
                 parentElement.appendChild(element);

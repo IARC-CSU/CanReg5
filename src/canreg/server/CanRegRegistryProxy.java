@@ -478,6 +478,16 @@ public class CanRegRegistryProxy implements CanRegServerInterface, Serializable 
     }
 
     @Override
+    public FellegiSunterModel getPersonSearchModel() throws RemoteException, SecurityException {
+        changeRegistryDB(registryCode);
+        try {
+            return serverProxy.getPersonSearchModel();
+        } finally {
+            resetRegistryDB();
+        }
+    }
+
+    @Override
     public MatchExplanation explainPersonSearchMatch(
             Patient patient1,
             Patient patient2,

@@ -1134,6 +1134,17 @@ public class CanRegServerImpl extends UnicastRemoteObject implements CanRegServe
     }
 
     @Override
+    public synchronized FellegiSunterModel getPersonSearchModel() throws RemoteException, SecurityException {
+        if (personSearcher == null) {
+            personSearcher = initPersonSearcherFromConfig();
+        }
+        if (personSearcher instanceof FellegiSunterPersonSearch) {
+            return ((FellegiSunterPersonSearch) personSearcher).getModel();
+        }
+        return null;
+    }
+
+    @Override
     public synchronized MatchExplanation explainPersonSearchMatch(
             Patient patient1,
             Patient patient2,

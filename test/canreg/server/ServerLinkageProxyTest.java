@@ -64,6 +64,9 @@ public class ServerLinkageProxyTest {
                     if ("explainPersonSearchMatch".equals(name)) {
                         return fakeExplanation;
                     }
+                    if ("getPersonSearchModel".equals(name)) {
+                        return fakeModel;
+                    }
                     return null;
                 });
 
@@ -75,9 +78,11 @@ public class ServerLinkageProxyTest {
 
             MatchExplanation exp = supProxy.explainPersonSearchMatch(new Patient(), new Patient(), (PersonSearcher) null);
             assertSame(fakeExplanation, exp);
+            assertSame(fakeModel, supProxy.getPersonSearchModel());
 
             CanRegServerProxy registrarProxy = new CanRegServerProxy(
                     subjectWithRole("reg1", UserRightLevels.REGISTRAR), stubServer);
+            assertSame(fakeModel, registrarProxy.getPersonSearchModel());
             try {
                 registrarProxy.trainPersonSearchModel(new PersonSearchVariable[0], null, true, false);
                 fail("Expected SecurityException for REGISTRAR through CanRegServerProxy");

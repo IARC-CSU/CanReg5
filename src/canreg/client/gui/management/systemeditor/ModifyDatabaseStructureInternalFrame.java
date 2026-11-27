@@ -26,6 +26,8 @@
 package canreg.client.gui.management.systemeditor;
 
 import canreg.client.gui.CanRegClientView;
+import canreg.client.gui.management.FellegiSunterParametersPanel;
+import canreg.client.gui.management.PersonSearchVariablesPanel;
 import canreg.common.DatabaseDictionaryListElement;
 import canreg.common.DatabaseElement;
 import canreg.common.DatabaseGroupsListElement;
@@ -38,10 +40,10 @@ import canreg.server.management.SystemDescription;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
-import java.nio.file.Files;
 import java.util.Arrays;
-import java.util.ResourceBundle;
 import java.util.Set;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JComponent;
 import javax.swing.JDesktopPane;
@@ -83,11 +85,13 @@ public class ModifyDatabaseStructureInternalFrame extends javax.swing.JInternalF
         Globals.StandardVariableNames.TumourUpdateDate,
         Globals.StandardVariableNames.TumourUpdatedBy
     };
+    private static final Logger LOGGER = Logger.getLogger(ModifyDatabaseStructureInternalFrame.class.getName());
     private SystemDescription systemDescription;
     private final JDesktopPane dtp;
     private boolean structureChanged = false;
     private boolean adHoc = false;
-    
+    private final FellegiSunterParametersPanel emParametersPanel;
+    private final String emParametersTabTitle;
 
     /** Creates new form ModifyDatabaseStructureInternalFrame */
     public ModifyDatabaseStructureInternalFrame(JDesktopPane dtp) {
@@ -103,10 +107,45 @@ public class ModifyDatabaseStructureInternalFrame extends javax.swing.JInternalF
                     Globals.REGIONS[9]
                 }));
         setListeners();
+        personSearchVariablesPanel.setTrainingAllowed(false);
+        personSearchVariablesPanel.setDefaultButtonVisibility(false);
+        emParametersPanel = new FellegiSunterParametersPanel();
+        emParametersTabTitle = java.util.ResourceBundle.getBundle(
+                "canreg/client/gui/management/systemeditor/resources/ModifyDatabaseStructureInternalFrame")
+                .getString("emParametersTab.title");
+        personSearchVariablesPanel.addPropertyChangeListener(
+                PersonSearchVariablesPanel.PROP_LINKAGE_CONFIG_CHANGED,
+                evt -> syncEmParametersTab());
+        jTabbedPane1.addChangeListener(e -> {
+            if (jTabbedPane1.getSelectedComponent() == emParametersPanel) {
+                emParametersPanel.setModel(personSearchVariablesPanel.getCurrentFellegiSunterModel());
+            } else if (jTabbedPane1.getSelectedComponent() == searchVariablesScrollPane) {
+                personSearchVariablesPanel.updateDatabaseVariables(
+                        (DatabaseVariablesListElement[]) databaseVariablePanel.getDatabaseElements());
+            }
+        });
+        syncEmParametersTab();
         // searchVariablesPanel.setEnabled(true);
         // databaseIndexPanel.setVisible(false);
         codingPanel.setVisible(false);
         settingsPanel.setVisible(false);
+    }
+
+    private void syncEmParametersTab() {
+        boolean fsSelected = personSearchVariablesPanel.isFellegiSunterSelected();
+        int idx = jTabbedPane1.indexOfComponent(emParametersPanel);
+        if (fsSelected) {
+            emParametersPanel.setModel(personSearchVariablesPanel.getCurrentFellegiSunterModel());
+            if (idx == -1) {
+                int insertIdx = jTabbedPane1.indexOfComponent(searchVariablesScrollPane) + 1;
+                if (insertIdx <= 0 || insertIdx > jTabbedPane1.getTabCount()) {
+                    insertIdx = jTabbedPane1.getTabCount();
+                }
+                jTabbedPane1.insertTab(emParametersTabTitle, null, emParametersPanel, null, insertIdx);
+            }
+        } else if (idx != -1) {
+            jTabbedPane1.removeTabAt(idx);
+        }
     }
     
     public JComponent getMainPanel() {
@@ -598,80 +637,86 @@ public class ModifyDatabaseStructureInternalFrame extends javax.swing.JInternalF
     @Action
     public void saveXML() {
         saveXML.setEnabled(false);
-        
-        if(! adHoc) {
-            // first check to see if all minimum required variables are present
-            Set<String> missingStandardVariables = Tools.getMissingStandardVariables((DatabaseVariablesListElement[]) databaseVariablePanel.getDatabaseElements());
-            // In this editor we only warn - during database boot we will stop if not all variables are there...
-            if (!missingStandardVariables.isEmpty()) {
-                String warning = "Warning! The following variables are missing from the minimum required set of variables:";
-                for (String variable : missingStandardVariables) {
-                    warning += "\n" + variable;
-                }
-                warning += "\n\nDo you still want to save?";
-                int option = JOptionPane.showConfirmDialog(this, warning, "Warning!", JOptionPane.YES_NO_OPTION);
-                if (option == JOptionPane.NO_OPTION) {
-                    return;
-                }
-            }
-            if (checkCode(registryCodeTextField.getText())) {
-                // overwriting the XML of a running system
-                if (structureChanged) {
-                    // don't let the user save their new XML
-                    JOptionPane.showMessageDialog(this, "Database '" + registryCodeTextField.getText() + "' exists and you have done changes to the structure of the database.\n"
-                            + "You can't save this XML with this code before you have deleted the old database files.\n"
-                            + "Please refer to the handbook for more information on this.", "Database exists", JOptionPane.ERROR_MESSAGE);
-                    return;
-                }
-            }
-        }
-        
-        // refresh the doc
-        // set the system stuff
-        systemDescription.setRegistryName(registryNameTextField.getText());
-        systemDescription.setRegistryCode(registryCodeTextField.getText());
-        systemDescription.setRegionCode(Arrays.asList(Globals.REGIONS).indexOf(regionComboBox.getSelectedItem()));
-        systemDescription.setDictionaries((DatabaseDictionaryListElement[]) databaseDictionaryPanel.getDatabaseElements());
-        systemDescription.setGroups((DatabaseGroupsListElement[]) databaseGroupPanel.getDatabaseElements());
-        systemDescription.setVariables((DatabaseVariablesListElement[]) databaseVariablePanel.getDatabaseElements());
-        systemDescription.setIndexes((DatabaseIndexesListElement[]) databaseIndexPanel.getDatabaseElements());
-        systemDescription.setPersonSearcher((PersonSearcher) personSearchVariablesPanel.getSearcher());
-        
-        File oldFile = null;
-        File file = new File(fileName);
-        if(! adHoc) {
-            fileName = Globals.CANREG_SERVER_SYSTEM_CONFIG_FOLDER + File.separator + registryCodeTextField.getText().trim() + ".xml";
-                
-            if (file.exists()) {
-                int i = 0;
-                oldFile = new File(fileName + "." + i);
-                while (oldFile.exists()) {
-                    i++;
-                    oldFile = new File(fileName + "." + i);
-                }
-                file.renameTo(oldFile.getAbsoluteFile());
-            }
-        }
-        
         try {
-            systemDescription.saveSystemDescriptionXML(fileName);
-            String message = java.util.ResourceBundle.getBundle("canreg/client/gui/management/systemeditor/resources/ModifyDatabaseStructureInternalFrame").getString("SYSTEM_DEFINITION_SAVED_AS_") + " " + fileName + ".";
-            if (oldFile != null) {
-                message += "\n" + java.util.ResourceBundle.getBundle("canreg/client/gui/management/systemeditor/resources/ModifyDatabaseStructureInternalFrame").getString("OLD_FILE_BACKED_UP_AS_") + oldFile.getAbsolutePath();
+            if (!adHoc) {
+                // first check to see if all minimum required variables are present
+                Set<String> missingStandardVariables = Tools.getMissingStandardVariables((DatabaseVariablesListElement[]) databaseVariablePanel.getDatabaseElements());
+                // In this editor we only warn - during database boot we will stop if not all variables are there...
+                if (!missingStandardVariables.isEmpty()) {
+                    String warning = "Warning! The following variables are missing from the minimum required set of variables:";
+                    for (String variable : missingStandardVariables) {
+                        warning += "\n" + variable;
+                    }
+                    warning += "\n\nDo you still want to save?";
+                    int option = JOptionPane.showConfirmDialog(this, warning, "Warning!", JOptionPane.YES_NO_OPTION);
+                    if (option == JOptionPane.NO_OPTION) {
+                        return;
+                    }
+                }
+                if (checkCode(registryCodeTextField.getText())) {
+                    // overwriting the XML of a running system
+                    if (structureChanged) {
+                        // don't let the user save their new XML
+                        JOptionPane.showMessageDialog(this, "Database '" + registryCodeTextField.getText() + "' exists and you have done changes to the structure of the database.\n"
+                                + "You can't save this XML with this code before you have deleted the old database files.\n"
+                                + "Please refer to the handbook for more information on this.", "Database exists", JOptionPane.ERROR_MESSAGE);
+                        return;
+                    }
+                }
             }
-            JOptionPane.showMessageDialog(this, message, "Saved", JOptionPane.INFORMATION_MESSAGE);
-        } catch(Exception ex) {
-             // Rename XML to error...
-            file = new File(fileName);
-            file.renameTo(new File(fileName + "-error.xml"));
-            // Restore old xml if possible...
-            if (oldFile != null) {
-                oldFile.renameTo(new File(fileName));
+
+            // refresh the doc
+            // set the system stuff
+            DatabaseVariablesListElement[] dbVariables =
+                    (DatabaseVariablesListElement[]) databaseVariablePanel.getDatabaseElements();
+            personSearchVariablesPanel.updateDatabaseVariables(dbVariables);
+            systemDescription.setRegistryName(registryNameTextField.getText());
+            systemDescription.setRegistryCode(registryCodeTextField.getText());
+            systemDescription.setRegionCode(Arrays.asList(Globals.REGIONS).indexOf(regionComboBox.getSelectedItem()));
+            systemDescription.setDictionaries((DatabaseDictionaryListElement[]) databaseDictionaryPanel.getDatabaseElements());
+            systemDescription.setGroups((DatabaseGroupsListElement[]) databaseGroupPanel.getDatabaseElements());
+            systemDescription.setVariables(dbVariables);
+            systemDescription.setIndexes((DatabaseIndexesListElement[]) databaseIndexPanel.getDatabaseElements());
+            systemDescription.setPersonSearcher((PersonSearcher) personSearchVariablesPanel.getSearcher());
+
+            File oldFile = null;
+            File file = new File(fileName);
+            if (!adHoc) {
+                fileName = Globals.CANREG_SERVER_SYSTEM_CONFIG_FOLDER + File.separator + registryCodeTextField.getText().trim() + ".xml";
+
+                if (file.exists()) {
+                    int i = 0;
+                    oldFile = new File(fileName + "." + i);
+                    while (oldFile.exists()) {
+                        i++;
+                        oldFile = new File(fileName + "." + i);
+                    }
+                    file.renameTo(oldFile.getAbsoluteFile());
+                }
             }
-            String message = "Something went wrong... Please look into the links between dictionaries, indexes, person search and variables";
-            JOptionPane.showMessageDialog(this, message, "Not saved", JOptionPane.INFORMATION_MESSAGE);
+
+            try {
+                systemDescription.saveSystemDescriptionXML(fileName);
+                String message = java.util.ResourceBundle.getBundle("canreg/client/gui/management/systemeditor/resources/ModifyDatabaseStructureInternalFrame").getString("SYSTEM_DEFINITION_SAVED_AS_") + " " + fileName + ".";
+                if (oldFile != null) {
+                    message += "\n" + java.util.ResourceBundle.getBundle("canreg/client/gui/management/systemeditor/resources/ModifyDatabaseStructureInternalFrame").getString("OLD_FILE_BACKED_UP_AS_") + oldFile.getAbsolutePath();
+                }
+                JOptionPane.showMessageDialog(this, message, "Saved", JOptionPane.INFORMATION_MESSAGE);
+            } catch (Exception ex) {
+                LOGGER.log(Level.SEVERE, "Error saving system description XML", ex);
+                // Rename XML to error...
+                file = new File(fileName);
+                file.renameTo(new File(fileName + "-error.xml"));
+                // Restore old xml if possible...
+                if (oldFile != null) {
+                    oldFile.renameTo(new File(fileName));
+                }
+                String message = "Something went wrong... Please look into the links between dictionaries, indexes, person search and variables";
+                JOptionPane.showMessageDialog(this, message, "Not saved", JOptionPane.INFORMATION_MESSAGE);
+            }
+        } finally {
+            saveXML.setEnabled(true);
         }
-        saveXML.setEnabled(true);
     }
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JCheckBox basisCodesCheckBox;

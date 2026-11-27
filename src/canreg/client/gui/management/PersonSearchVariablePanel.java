@@ -43,6 +43,8 @@ public class PersonSearchVariablePanel extends javax.swing.JPanel {
 
     private static final Logger LOGGER = Logger.getLogger(PersonSearchVariable.class.getName());
     private ActionListener listener;
+    private boolean active = true;
+    private boolean fellegiSunterMode = false;
 
     /** Creates new form PersonSearchVariablePanel */
     public PersonSearchVariablePanel() {
@@ -54,14 +56,23 @@ public class PersonSearchVariablePanel extends javax.swing.JPanel {
 
         compareAlgorithmComboBox.setModel(new javax.swing.DefaultComboBoxModel(CompareAlgorithms.values()));
         compareAlgorithmComboBox.addActionListener(e -> {
-            if (((JComboBox) e.getSource()).getModel().getSelectedItem().equals(CompareAlgorithms.valueOf("date"))) {
+            Object selected = ((JComboBox) e.getSource()).getModel().getSelectedItem();
+            if (CompareAlgorithms.valueOf("date").equals(selected)) {
                 yearMarginTextField.setVisible(true);
                 yearMarginLabel.setVisible(true);
             } else {
                 yearMarginTextField.setVisible(false);
                 yearMarginLabel.setVisible(false);
             }
+            fireChanged();
         });
+        variablesComboBox.addActionListener(e -> fireChanged());
+    }
+
+    private void fireChanged() {
+        if (listener != null) {
+            listener.actionPerformed(new ActionEvent(this, 0, "changed"));
+        }
     }
 
     /**
@@ -69,7 +80,9 @@ public class PersonSearchVariablePanel extends javax.swing.JPanel {
      * @param variables
      */
     public void setDatabaseVariables(DatabaseVariablesListElement[] variables) {
-        variablesComboBox.setModel(new javax.swing.DefaultComboBoxModel(variables));
+        DatabaseVariablesListElement[] safeVars =
+                (variables != null) ? variables : new DatabaseVariablesListElement[0];
+        variablesComboBox.setModel(new javax.swing.DefaultComboBoxModel(safeVars));
     }
 
     /**
@@ -149,12 +162,34 @@ public class PersonSearchVariablePanel extends javax.swing.JPanel {
     }
 
     public void setActive(boolean enabled) {
+        this.active = enabled;
         removeButton.setEnabled(enabled);
-        weightTextField.setEnabled(enabled);
         variablesComboBox.setEnabled(enabled);
         compareAlgorithmComboBox.setEnabled(enabled);
         discPowerTextField.setEnabled(enabled);
-        blockCheckBox.setEnabled(enabled);
+        yearMarginTextField.setEnabled(enabled);
+        updateModeDependentFields();
+    }
+
+    /**
+     * Enables or disables legacy-only fields (manual weight and single-pass block flag)
+     * depending on whether Fellegi–Sunter linkage mode is active.
+     */
+    public void setFellegiSunterMode(boolean fsMode) {
+        this.fellegiSunterMode = fsMode;
+        updateModeDependentFields();
+        if (fsMode) {
+            weightTextField.setToolTipText("Not used in Fellegi-Sunter mode (EM m/u weights are used)");
+            blockCheckBox.setToolTipText("Not used in Fellegi-Sunter mode (multi-pass blocking rules are used)");
+        } else {
+            weightTextField.setToolTipText(null);
+            blockCheckBox.setToolTipText(null);
+        }
+    }
+
+    private void updateModeDependentFields() {
+        weightTextField.setEnabled(active && !fellegiSunterMode);
+        blockCheckBox.setEnabled(active && !fellegiSunterMode);
     }
 
     /** This method is called from within the constructor to
@@ -326,7 +361,12 @@ public class PersonSearchVariablePanel extends javax.swing.JPanel {
     }
 
     private int getYearRange() {
-        return Integer.parseInt(yearMarginTextField.getText());
+        try {
+            return Integer.parseInt(yearMarginTextField.getText().trim());
+        } catch (NumberFormatException nfe) {
+            LOGGER.log(Level.WARNING, null, nfe);
+            return 0;
+        }
     }
 
     private boolean getBlocked(){

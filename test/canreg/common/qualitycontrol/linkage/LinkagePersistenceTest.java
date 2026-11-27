@@ -118,5 +118,32 @@ public class LinkagePersistenceTest {
         assertEquals(1, reloadedModel.getBlockingRules().size());
         assertEquals(2500, reloadedModel.getBlockingRules().get(0).getMaxBucketSize());
         assertEquals("Var0Exact", reloadedModel.getBlockingRules().get(0).getName());
+
+        // 3. Save Fellegi-Sunter XML to file and reload via SystemDescription
+        File tempXml = Files.createTempFile("canreg-sys-fs-", ".xml").toFile();
+        tempXml.deleteOnExit();
+        sysDesc.saveSystemDescriptionXML(tempXml.getAbsolutePath());
+
+        SystemDescription reloadedFsDesc = new SystemDescription(tempXml.getAbsolutePath());
+        assertEquals("fellegi_sunter",
+                Tools.getPersonSearchLinkageMethod(reloadedFsDesc.getSystemDescriptionDocument(), Globals.NAMESPACE));
+        PersonSearcher fileFsSearcher = Tools.createPersonSearcher(
+                reloadedFsDesc.getSystemDescriptionDocument(), Globals.NAMESPACE);
+        assertTrue(fileFsSearcher instanceof FellegiSunterPersonSearch);
+
+        // 4. Switch back to legacy, persist to XML file, and verify explicit "legacy" linkage_method
+        DefaultPersonSearch legacySearcher = new DefaultPersonSearch(vars);
+        legacySearcher.setSearchVariables(psvs);
+        legacySearcher.setThreshold(65.0f);
+        reloadedFsDesc.setPersonSearcher(legacySearcher);
+        reloadedFsDesc.saveSystemDescriptionXML(tempXml.getAbsolutePath());
+
+        SystemDescription reloadedLegacyDesc = new SystemDescription(tempXml.getAbsolutePath());
+        assertEquals("legacy",
+                Tools.getPersonSearchLinkageMethod(reloadedLegacyDesc.getSystemDescriptionDocument(), Globals.NAMESPACE));
+        PersonSearcher fileLegacySearcher = Tools.createPersonSearcher(
+                reloadedLegacyDesc.getSystemDescriptionDocument(), Globals.NAMESPACE);
+        assertTrue(fileLegacySearcher instanceof DefaultPersonSearch);
+        assertEquals(65.0f, fileLegacySearcher.getThreshold(), 0.01f);
     }
 }

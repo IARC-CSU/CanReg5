@@ -402,6 +402,12 @@ class CanRegServerProxy extends UnicastRemoteObject implements CanRegServerInter
     }
 
     @Override
+    public FellegiSunterModel getPersonSearchModel() throws RemoteException, SecurityException {
+        checkPermission("performPersonSearch");
+        return theServer.getPersonSearchModel();
+    }
+
+    @Override
     public MatchExplanation explainPersonSearchMatch(
             Patient patient1,
             Patient patient2,

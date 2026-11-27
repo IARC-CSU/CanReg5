@@ -58,6 +58,7 @@ import org.w3c.dom.Document;
  */
 public class PersonSearchVariablesPanel extends javax.swing.JPanel implements ActionListener {
 
+    public static final String PROP_LINKAGE_CONFIG_CHANGED = "linkageConfigChanged";
     private static final Logger LOGGER = Logger.getLogger(PersonSearchVariablesPanel.class.getName());
     private static final String MODE_LEGACY = "Weighted Similarity (Legacy)";
     private static final String MODE_FELLEGI_SUNTER = "Fellegi-Sunter (Probabilistic)";
@@ -68,6 +69,7 @@ public class PersonSearchVariablesPanel extends javax.swing.JPanel implements Ac
     private PersonSearcher searcher;
     private FellegiSunterModel currentFsModel;
     private boolean updatingUi = false;
+    private boolean trainingAllowed = true;
 
     /** Creates new form PersonSearchVariablesPanel */
     public PersonSearchVariablesPanel() {
@@ -77,8 +79,33 @@ public class PersonSearchVariablesPanel extends javax.swing.JPanel implements Ac
         linkageMethodComboBox.addActionListener(e -> {
             if (!updatingUi) {
                 updateModeControlsVisibility();
+                notifyLinkageConfigChanged();
             }
         });
+        javax.swing.event.DocumentListener thresholdListener = new javax.swing.event.DocumentListener() {
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                onThresholdEdited();
+            }
+
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                onThresholdEdited();
+            }
+
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                onThresholdEdited();
+            }
+
+            private void onThresholdEdited() {
+                if (!updatingUi) {
+                    notifyLinkageConfigChanged();
+                }
+            }
+        };
+        thresholdTextField.getDocument().addDocumentListener(thresholdListener);
+        upperThresholdTextField.getDocument().addDocumentListener(thresholdListener);
         setEditable(false);
         updateModeControlsVisibility();
     }
@@ -96,6 +123,7 @@ public class PersonSearchVariablesPanel extends javax.swing.JPanel implements Ac
             currentFsModel = Tools.getFellegiSunterModel(doc, Globals.NAMESPACE);
         }
         setSearcher(searcher);
+        notifyLinkageConfigChanged();
     }
 
     private void setSearcher(PersonSearcher searcher) {
@@ -137,8 +165,78 @@ public class PersonSearchVariablesPanel extends javax.swing.JPanel implements Ac
         return buildSearcher();
     }
 
-    private boolean isFellegiSunterSelected() {
+    /**
+     * Returns whether Fellegi–Sunter probabilistic linkage is currently selected.
+     */
+    public boolean isFellegiSunterSelected() {
         return linkageMethodComboBox != null && linkageMethodComboBox.getSelectedIndex() == 1;
+    }
+
+    /**
+     * Controls whether the EM parameter estimation action is exposed (e.g. disabled in offline System XML Editor).
+     */
+    public void setTrainingAllowed(boolean trainingAllowed) {
+        this.trainingAllowed = trainingAllowed;
+        updateModeControlsVisibility();
+    }
+
+    /**
+     * Updates the cached list of patient-table database variables (e.g. before saving from the System XML Editor).
+     */
+    public void updateDatabaseVariables(DatabaseVariablesListElement[] allVariables) {
+        if (allVariables == null) {
+            return;
+        }
+        List<DatabaseVariablesListElement> patientVars = new ArrayList<>();
+        for (DatabaseVariablesListElement el : allVariables) {
+            if (el != null && Globals.PATIENT_TABLE_NAME.equalsIgnoreCase(el.getTable())) {
+                patientVars.add(el);
+            }
+        }
+        this.variablesInDB = patientVars.toArray(new DatabaseVariablesListElement[0]);
+    }
+
+    /**
+     * Builds or returns the {@link FellegiSunterModel} reflecting the current UI variables and thresholds.
+     */
+    public FellegiSunterModel getCurrentFellegiSunterModel() {
+        PersonSearchVariable[] variables = collectUiVariables();
+        float lowerThreshold = parseFloatField(thresholdTextField.getText(), 50.0f);
+        float upperThreshold = parseFloatField(upperThresholdTextField.getText(), 85.0f);
+        FellegiSunterModel model = buildOrMergeFsModel(variables, lowerThreshold, upperThreshold);
+        currentFsModel = model;
+        return model;
+    }
+
+    /**
+     * Merges live server-side EM diagnostics and term-frequency tables into the current model state.
+     */
+    public void mergeServerModelMetadata(FellegiSunterModel serverModel) {
+        if (serverModel == null) {
+            return;
+        }
+        if (currentFsModel == null) {
+            currentFsModel = serverModel;
+        } else {
+            if (serverModel.getDiagnostics() != null) {
+                currentFsModel.setDiagnostics(serverModel.getDiagnostics());
+            }
+            if (serverModel.getTermFrequencyTable() != null) {
+                currentFsModel.setTermFrequencyTable(serverModel.getTermFrequencyTable());
+            }
+            if (serverModel.getDiagnostics() != null && currentFsModel.getVariables().isEmpty()) {
+                currentFsModel.setVariables(serverModel.getVariables());
+                currentFsModel.setPriorLambda(serverModel.getPriorLambda());
+            }
+            if (currentFsModel.getBlockingRules() == null || currentFsModel.getBlockingRules().isEmpty()) {
+                currentFsModel.setBlockingRules(serverModel.getBlockingRules());
+            }
+        }
+        notifyLinkageConfigChanged();
+    }
+
+    private void notifyLinkageConfigChanged() {
+        firePropertyChange(PROP_LINKAGE_CONFIG_CHANGED, null, Boolean.valueOf(isFellegiSunterSelected()));
     }
 
     private PersonSearchVariable[] collectUiVariables() {
@@ -196,6 +294,9 @@ public class PersonSearchVariablesPanel extends javax.swing.JPanel implements Ac
 
         List<FellegiSunterVariableConfig> mergedConfigs = new ArrayList<>(uiVars.length);
         for (PersonSearchVariable psv : uiVars) {
+            if (psv == null || psv.getName() == null) {
+                continue;
+            }
             String key = psv.getName().toUpperCase(Locale.ROOT);
             FellegiSunterVariableConfig prev = existingByName.get(key);
             if (prev != null && prev.getAlgorithm() == psv.getCompareAlgorithm()) {
@@ -227,10 +328,15 @@ public class PersonSearchVariablesPanel extends javax.swing.JPanel implements Ac
         upperThresholdLabel.setVisible(fsMode);
         upperThresholdTextField.setVisible(fsMode);
         upperPercentLabel.setVisible(fsMode);
-        trainModelButton.setVisible(fsMode);
+        trainModelButton.setVisible(fsMode && trainingAllowed);
         boolean editable = thresholdTextField.isEnabled();
         upperThresholdTextField.setEnabled(editable && fsMode);
-        trainModelButton.setEnabled(editable && fsMode);
+        trainModelButton.setEnabled(editable && fsMode && trainingAllowed);
+        if (personSearchVariablePanelList != null) {
+            for (PersonSearchVariablePanel panel : personSearchVariablePanelList) {
+                panel.setFellegiSunterMode(fsMode);
+            }
+        }
         revalidate();
         repaint();
     }
@@ -275,8 +381,14 @@ public class PersonSearchVariablesPanel extends javax.swing.JPanel implements Ac
                     FellegiSunterModel trained = get();
                     if (trained != null) {
                         currentFsModel = trained;
-                        thresholdTextField.setText(trained.getLowerThreshold() + "");
-                        upperThresholdTextField.setText(trained.getUpperThreshold() + "");
+                        updatingUi = true;
+                        try {
+                            thresholdTextField.setText(trained.getLowerThreshold() + "");
+                            upperThresholdTextField.setText(trained.getUpperThreshold() + "");
+                        } finally {
+                            updatingUi = false;
+                        }
+                        notifyLinkageConfigChanged();
                         JOptionPane.showMessageDialog(
                                 PersonSearchVariablesPanel.this,
                                 formatTrainingSummary(trained),
@@ -473,11 +585,13 @@ public class PersonSearchVariablesPanel extends javax.swing.JPanel implements Ac
     public void addVariableAction() {
         PersonSearchVariablePanel psvp = new PersonSearchVariablePanel();
         addPersonSearchVariablePanel(psvp);
+        notifyLinkageConfigChanged();
     }
 
     private void addPersonSearchVariablePanel(PersonSearchVariablePanel psvp) {
         psvp.setActionListener(this);
         psvp.setDatabaseVariables(variablesInDB);
+        psvp.setFellegiSunterMode(isFellegiSunterSelected());
         variablesListPanel.add(psvp);
         personSearchVariablePanelList.add(psvp);
         psvp.setVisible(true);
@@ -510,6 +624,9 @@ public class PersonSearchVariablesPanel extends javax.swing.JPanel implements Ac
             personSearchVariablePanelList.remove((PersonSearchVariablePanel) e.getSource());
             variablesListPanel.revalidate();
             variablesListPanel.repaint();
+            notifyLinkageConfigChanged();
+        } else if ("changed".equalsIgnoreCase(command) && !updatingUi) {
+            notifyLinkageConfigChanged();
         }
     }
 
@@ -536,7 +653,7 @@ public class PersonSearchVariablesPanel extends javax.swing.JPanel implements Ac
         linkageMethodComboBox.setEnabled(editable);
         thresholdTextField.setEnabled(editable);
         upperThresholdTextField.setEnabled(editable && isFellegiSunterSelected());
-        trainModelButton.setEnabled(editable && isFellegiSunterSelected());
+        trainModelButton.setEnabled(editable && isFellegiSunterSelected() && trainingAllowed);
         setVariableListEnabled(editable);
         addVariableButton.setEnabled(editable);
     }

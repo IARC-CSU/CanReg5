@@ -38,6 +38,7 @@ import canreg.common.GlobalToolBox;
 import canreg.common.Globals;
 import canreg.common.Tools;
 import canreg.common.qualitycontrol.PersonSearcher;
+import canreg.common.qualitycontrol.linkage.FellegiSunterModel;
 import canreg.common.database.DatabaseRecord;
 import canreg.common.database.Patient;
 import canreg.common.database.Tumour;
@@ -99,6 +100,8 @@ public class PersonSearchFrame extends javax.swing.JInternalFrame implements Act
     private String tumourIDlookupVariable;
     private LocalSettings localSettings;
     private PersonSearcher lastUsedSearcher;
+    private final FellegiSunterParametersPanel emParametersPanel;
+    private final String emParametersTabTitle;
 
     /**
      * Creates new form PersonSearchFrame
@@ -141,6 +144,26 @@ public class PersonSearchFrame extends javax.swing.JInternalFrame implements Act
         listener.setActionListener(this);
         doc = canreg.client.CanRegClientApp.getApplication().getDatabseDescription();
         personSearchVariablesPanel1.setDoc(doc);
+        emParametersPanel = new FellegiSunterParametersPanel();
+        emParametersTabTitle = java.util.ResourceBundle.getBundle(
+                "canreg/client/gui/management/resources/PersonSearchFrame").getString("emParametersTab.title");
+        try {
+            FellegiSunterModel serverModel = CanRegClientApp.getApplication().getPersonSearchModel(null);
+            if (serverModel != null) {
+                personSearchVariablesPanel1.mergeServerModelMetadata(serverModel);
+            }
+        } catch (Exception ex) {
+            LOGGER.log(Level.FINE, "Could not fetch server Fellegi-Sunter model metadata", ex);
+        }
+        personSearchVariablesPanel1.addPropertyChangeListener(
+                PersonSearchVariablesPanel.PROP_LINKAGE_CONFIG_CHANGED,
+                evt -> syncEmParametersTab());
+        jTabbedPane1.addChangeListener(e -> {
+            if (jTabbedPane1.getSelectedComponent() == emParametersPanel) {
+                refreshEmParametersPanel();
+            }
+        });
+        syncEmParametersTab();
         // personSearchVariablesPanel1.setSearcher(searcher);
         resultTable.getTableHeader().setReorderingAllowed(false);
 
@@ -619,6 +642,27 @@ public class PersonSearchFrame extends javax.swing.JInternalFrame implements Act
     /**
      *
      */
+    private void syncEmParametersTab() {
+        boolean fsSelected = personSearchVariablesPanel1.isFellegiSunterSelected();
+        int idx = jTabbedPane1.indexOfComponent(emParametersPanel);
+        if (fsSelected) {
+            refreshEmParametersPanel();
+            if (idx == -1) {
+                int insertIdx = jTabbedPane1.indexOfComponent(jPanel2) + 1;
+                if (insertIdx <= 0 || insertIdx > jTabbedPane1.getTabCount()) {
+                    insertIdx = jTabbedPane1.getTabCount();
+                }
+                jTabbedPane1.insertTab(emParametersTabTitle, null, emParametersPanel, null, insertIdx);
+            }
+        } else if (idx != -1) {
+            jTabbedPane1.removeTabAt(idx);
+        }
+    }
+
+    private void refreshEmParametersPanel() {
+        emParametersPanel.setModel(personSearchVariablesPanel1.getCurrentFellegiSunterModel());
+    }
+
     private void close() {
         this.dispose();
     }
