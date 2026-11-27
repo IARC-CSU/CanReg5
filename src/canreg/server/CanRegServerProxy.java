@@ -21,6 +21,7 @@ package canreg.server;
 
 import canreg.common.DatabaseFilter;
 import canreg.common.Globals.UserRightLevels;
+import canreg.common.PersonSearchVariable;
 import canreg.common.cachingtableapi.DistributedTableDescription;
 import canreg.common.cachingtableapi.DistributedTableDescriptionException;
 import canreg.common.database.DatabaseRecord;
@@ -32,6 +33,9 @@ import canreg.common.database.PopulationDataset;
 import canreg.common.database.Tumour;
 import canreg.common.database.User;
 import canreg.common.qualitycontrol.PersonSearcher;
+import canreg.common.qualitycontrol.linkage.BlockingRule;
+import canreg.common.qualitycontrol.linkage.FellegiSunterModel;
+import canreg.common.qualitycontrol.linkage.MatchExplanation;
 import canreg.server.database.CanRegDAO;
 import canreg.server.database.RecordLockedException;
 import canreg.server.database.UnknownTableException;
@@ -369,6 +373,41 @@ class CanRegServerProxy extends UnicastRemoteObject implements CanRegServerInter
     public void interuptGlobalPersonSearch(String idString) throws RemoteException, SecurityException {
         checkPermission("interuptGlobalPersonSearch:" + idString);
         theServer.interuptGlobalPersonSearch(idString);
+    }
+
+    static void ensureSupervisorPrivilege(Subject user) throws SecurityException {
+        if (user == null || user.getPrincipals().isEmpty()) {
+            throw new SecurityException("Authenticated user required.");
+        }
+        Object firstPrincipal = user.getPrincipals().iterator().next();
+        if (!(firstPrincipal instanceof RMILoginPrincipal)) {
+            throw new SecurityException("Supervisor privileges required to train person search model.");
+        }
+        UserRightLevels level = ((RMILoginPrincipal) firstPrincipal).getUserRightLevel();
+        if (level != UserRightLevels.SUPERVISOR) {
+            throw new SecurityException("Supervisor privileges required to train person search model.");
+        }
+    }
+
+    @Override
+    public FellegiSunterModel trainPersonSearchModel(
+            PersonSearchVariable[] searchVariables,
+            List<BlockingRule> blockingRules,
+            boolean computeTermFrequencies,
+            boolean persistModel) throws RemoteException, SecurityException {
+        ensureSupervisorPrivilege(theUser);
+        checkPermission("trainPersonSearchModel");
+        return theServer.trainPersonSearchModel(
+                searchVariables, blockingRules, computeTermFrequencies, persistModel);
+    }
+
+    @Override
+    public MatchExplanation explainPersonSearchMatch(
+            Patient patient1,
+            Patient patient2,
+            PersonSearcher searcher) throws RemoteException, SecurityException {
+        checkPermission("performPersonSearch");
+        return theServer.explainPersonSearchMatch(patient1, patient2, searcher);
     }
 
     @Override

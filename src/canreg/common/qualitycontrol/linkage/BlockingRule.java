@@ -17,6 +17,8 @@
  */
 package canreg.common.qualitycontrol.linkage;
 
+import canreg.common.DatabaseVariablesListElement;
+import canreg.common.Globals;
 import canreg.common.PersonSearchVariable;
 import canreg.common.qualitycontrol.PersonSearcher.CompareAlgorithms;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -243,5 +245,85 @@ public class BlockingRule implements Serializable {
             nameBuilder.append('_').append(psv.getName());
         }
         return specs.isEmpty() ? null : new BlockingRule(nameBuilder.toString(), specs, 0);
+    }
+
+    /**
+     * Constructs default complementary disjunctive blocking passes from standard
+     * patient variables present in {@code searchVars}.
+     */
+    public static List<BlockingRule> defaultMultiPassRules(
+            DatabaseVariablesListElement[] dbVars,
+            PersonSearchVariable[] searchVars) {
+        if (searchVars == null || searchVars.length == 0) {
+            return Collections.emptyList();
+        }
+
+        int surnameIdx = findVariableIndex(dbVars, searchVars, Globals.StandardVariableNames.Surname, "FAMN", "SURNAME");
+        int firstNameIdx = findVariableIndex(dbVars, searchVars, Globals.StandardVariableNames.FirstName, "FIRSTN", "FIRSTNAME");
+        int birthDateIdx = findVariableIndex(dbVars, searchVars, Globals.StandardVariableNames.BirthDate, "BIRTHD", "BIRTHDATE");
+        int sexIdx = findVariableIndex(dbVars, searchVars, Globals.StandardVariableNames.Sex, "SEX");
+        int addrIdx = findVariableIndex(dbVars, searchVars, Globals.StandardVariableNames.AddressCode, "ADDR", "ADDRESS");
+
+        List<BlockingRule> rules = new ArrayList<>();
+        if (surnameIdx >= 0 && birthDateIdx >= 0) {
+            List<KeySpec> pass1 = new ArrayList<>();
+            if (sexIdx >= 0) {
+                pass1.add(new KeySpec(sexIdx, searchVars[sexIdx].getName(), KeyTransform.EXACT, 0));
+            }
+            pass1.add(new KeySpec(birthDateIdx, searchVars[birthDateIdx].getName(), KeyTransform.YEAR, 1));
+            pass1.add(new KeySpec(surnameIdx, searchVars[surnameIdx].getName(), KeyTransform.DOUBLE_METAPHONE, 0));
+            rules.add(new BlockingRule("Pass1_PhoneticSurname_BirthYear", pass1, 5000));
+        }
+
+        if (birthDateIdx >= 0 && firstNameIdx >= 0) {
+            rules.add(new BlockingRule("Pass2_ExactBirthDate_FirstPrefix", Arrays.asList(
+                    new KeySpec(birthDateIdx, searchVars[birthDateIdx].getName(), KeyTransform.EXACT, 0),
+                    new KeySpec(firstNameIdx, searchVars[firstNameIdx].getName(), KeyTransform.PREFIX_3, 0)), 5000));
+        }
+
+        if (birthDateIdx >= 0 && addrIdx >= 0) {
+            rules.add(new BlockingRule("Pass3_ExactBirthDate_Address", Arrays.asList(
+                    new KeySpec(birthDateIdx, searchVars[birthDateIdx].getName(), KeyTransform.EXACT, 0),
+                    new KeySpec(addrIdx, searchVars[addrIdx].getName(), KeyTransform.EXACT, 0)), 5000));
+        }
+
+        if (rules.isEmpty()) {
+            BlockingRule legacy = fromLegacyBlockedVariables(searchVars);
+            if (legacy != null) {
+                rules.add(legacy);
+            } else {
+                rules.add(new BlockingRule("Pass1_DefaultExact_" + searchVars[0].getName(),
+                        Collections.singletonList(
+                                new KeySpec(0, searchVars[0].getName(), KeyTransform.EXACT, 0)), 5000));
+            }
+        }
+        return rules;
+    }
+
+    private static int findVariableIndex(
+            DatabaseVariablesListElement[] dbVars,
+            PersonSearchVariable[] searchVars,
+            Globals.StandardVariableNames standardName,
+            String... fallbackNames) {
+        if (dbVars != null && standardName != null) {
+            String std = standardName.toString();
+            for (DatabaseVariablesListElement dbVar : dbVars) {
+                if (dbVar != null && std.equalsIgnoreCase(dbVar.getStandardVariableName())) {
+                    for (int i = 0; i < searchVars.length; i++) {
+                        if (searchVars[i] != null && dbVar.getShortName().equalsIgnoreCase(searchVars[i].getName())) {
+                            return i;
+                        }
+                    }
+                }
+            }
+        }
+        for (String fallback : fallbackNames) {
+            for (int i = 0; i < searchVars.length; i++) {
+                if (searchVars[i] != null && fallback.equalsIgnoreCase(searchVars[i].getName())) {
+                    return i;
+                }
+            }
+        }
+        return -1;
     }
 }

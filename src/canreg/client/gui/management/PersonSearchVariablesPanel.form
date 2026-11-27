@@ -19,36 +19,69 @@
   <Layout>
     <DimensionLayout dim="0">
       <Group type="103" groupAlignment="0" attributes="0">
-          <Group type="102" alignment="1" attributes="0">
-              <EmptySpace pref="118" max="32767" attributes="0"/>
-              <Component id="minumumMatchLabel" min="-2" max="-2" attributes="0"/>
+          <Component id="jPanel1" alignment="0" max="32767" attributes="0"/>
+          <Group type="102" attributes="0">
               <EmptySpace max="-2" attributes="0"/>
               <Group type="103" groupAlignment="0" attributes="0">
-                  <Group type="102" attributes="0">
-                      <Component id="defaultSettingsToggleButton" min="-2" max="-2" attributes="0"/>
+                  <Group type="102" alignment="0" attributes="0">
+                      <Component id="linkageMethodLabel" min="-2" max="-2" attributes="0"/>
                       <EmptySpace max="-2" attributes="0"/>
-                      <Component id="addVariableButton" min="-2" max="-2" attributes="0"/>
+                      <Component id="linkageMethodComboBox" pref="180" max="32767" attributes="0"/>
+                      <EmptySpace max="-2" attributes="0"/>
+                      <Component id="trainModelButton" min="-2" max="-2" attributes="0"/>
                   </Group>
-                  <Group type="102" attributes="0">
-                      <Component id="thresholdTextField" min="-2" pref="181" max="-2" attributes="1"/>
+                  <Group type="102" alignment="1" attributes="0">
+                      <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
+                      <Group type="103" groupAlignment="1" attributes="0">
+                          <Component id="upperThresholdLabel" min="-2" max="-2" attributes="0"/>
+                          <Component id="minumumMatchLabel" min="-2" max="-2" attributes="0"/>
+                      </Group>
                       <EmptySpace max="-2" attributes="0"/>
-                      <Component id="percentLabel" min="-2" max="-2" attributes="0"/>
+                      <Group type="103" groupAlignment="0" attributes="0">
+                          <Group type="102" attributes="0">
+                              <Component id="defaultSettingsToggleButton" min="-2" max="-2" attributes="0"/>
+                              <EmptySpace max="-2" attributes="0"/>
+                              <Component id="addVariableButton" min="-2" max="-2" attributes="0"/>
+                          </Group>
+                          <Group type="102" attributes="0">
+                              <Component id="thresholdTextField" min="-2" pref="181" max="-2" attributes="1"/>
+                              <EmptySpace max="-2" attributes="0"/>
+                              <Component id="percentLabel" min="-2" max="-2" attributes="0"/>
+                          </Group>
+                          <Group type="102" attributes="0">
+                              <Component id="upperThresholdTextField" min="-2" pref="181" max="-2" attributes="1"/>
+                              <EmptySpace max="-2" attributes="0"/>
+                              <Component id="upperPercentLabel" min="-2" max="-2" attributes="0"/>
+                          </Group>
+                      </Group>
                   </Group>
               </Group>
               <EmptySpace max="-2" attributes="0"/>
           </Group>
-          <Component id="jPanel1" alignment="0" max="32767" attributes="0"/>
       </Group>
     </DimensionLayout>
     <DimensionLayout dim="1">
       <Group type="103" groupAlignment="0" attributes="0">
           <Group type="102" alignment="1" attributes="0">
+              <EmptySpace max="-2" attributes="0"/>
+              <Group type="103" groupAlignment="3" attributes="0">
+                  <Component id="linkageMethodLabel" alignment="3" min="-2" max="-2" attributes="0"/>
+                  <Component id="linkageMethodComboBox" alignment="3" min="-2" max="-2" attributes="0"/>
+                  <Component id="trainModelButton" alignment="3" min="-2" max="-2" attributes="0"/>
+              </Group>
+              <EmptySpace max="-2" attributes="0"/>
               <Component id="jPanel1" max="32767" attributes="0"/>
               <EmptySpace max="-2" attributes="0"/>
               <Group type="103" groupAlignment="3" attributes="0">
                   <Component id="minumumMatchLabel" alignment="3" min="-2" max="-2" attributes="0"/>
                   <Component id="percentLabel" alignment="3" min="-2" max="-2" attributes="0"/>
                   <Component id="thresholdTextField" alignment="3" min="-2" max="-2" attributes="0"/>
+              </Group>
+              <EmptySpace max="-2" attributes="0"/>
+              <Group type="103" groupAlignment="3" attributes="0">
+                  <Component id="upperThresholdLabel" alignment="3" min="-2" max="-2" attributes="0"/>
+                  <Component id="upperPercentLabel" alignment="3" min="-2" max="-2" attributes="0"/>
+                  <Component id="upperThresholdTextField" alignment="3" min="-2" max="-2" attributes="0"/>
               </Group>
               <EmptySpace max="-2" attributes="0"/>
               <Group type="103" groupAlignment="3" attributes="0">
@@ -61,6 +94,26 @@
     </DimensionLayout>
   </Layout>
   <SubComponents>
+    <Component class="javax.swing.JLabel" name="linkageMethodLabel">
+      <Properties>
+        <Property name="text" type="java.lang.String" resourceKey="linkageMethodLabel.text"/>
+        <Property name="name" type="java.lang.String" value="linkageMethodLabel" noResource="true"/>
+      </Properties>
+    </Component>
+    <Component class="javax.swing.JComboBox" name="linkageMethodComboBox">
+      <Properties>
+        <Property name="name" type="java.lang.String" value="linkageMethodComboBox" noResource="true"/>
+      </Properties>
+    </Component>
+    <Component class="javax.swing.JButton" name="trainModelButton">
+      <Properties>
+        <Property name="action" type="javax.swing.Action" editor="org.netbeans.modules.swingapp.ActionEditor">
+          <action class="canreg.client.gui.management.PersonSearchVariablesPanel" id="trainModelAction" methodName="trainModelAction"/>
+        </Property>
+        <Property name="enabled" type="boolean" value="false"/>
+        <Property name="name" type="java.lang.String" value="trainModelButton" noResource="true"/>
+      </Properties>
+    </Component>
     <Component class="javax.swing.JButton" name="addVariableButton">
       <Properties>
         <Property name="action" type="javax.swing.Action" editor="org.netbeans.modules.swingapp.ActionEditor">
@@ -82,7 +135,7 @@
         </DimensionLayout>
         <DimensionLayout dim="1">
           <Group type="103" groupAlignment="0" attributes="0">
-              <Component id="jScrollPane1" alignment="0" pref="234" max="32767" attributes="0"/>
+              <Component id="jScrollPane1" alignment="0" pref="180" max="32767" attributes="0"/>
           </Group>
         </DimensionLayout>
       </Layout>
@@ -129,6 +182,25 @@
       <Properties>
         <Property name="text" type="java.lang.String" resourceKey="percentLabel.text"/>
         <Property name="name" type="java.lang.String" value="percentLabel" noResource="true"/>
+      </Properties>
+    </Component>
+    <Component class="javax.swing.JLabel" name="upperThresholdLabel">
+      <Properties>
+        <Property name="text" type="java.lang.String" resourceKey="upperThresholdLabel.text"/>
+        <Property name="name" type="java.lang.String" value="upperThresholdLabel" noResource="true"/>
+      </Properties>
+    </Component>
+    <Component class="javax.swing.JTextField" name="upperThresholdTextField">
+      <Properties>
+        <Property name="text" type="java.lang.String" resourceKey="upperThresholdTextField.text"/>
+        <Property name="enabled" type="boolean" value="false"/>
+        <Property name="name" type="java.lang.String" value="upperThresholdTextField" noResource="true"/>
+      </Properties>
+    </Component>
+    <Component class="javax.swing.JLabel" name="upperPercentLabel">
+      <Properties>
+        <Property name="text" type="java.lang.String" resourceKey="upperPercentLabel.text"/>
+        <Property name="name" type="java.lang.String" value="upperPercentLabel" noResource="true"/>
       </Properties>
     </Component>
     <Component class="javax.swing.JToggleButton" name="defaultSettingsToggleButton">

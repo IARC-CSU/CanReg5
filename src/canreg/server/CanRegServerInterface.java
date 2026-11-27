@@ -25,7 +25,11 @@ import canreg.common.cachingtableapi.DistributedTableDescription;
 import canreg.common.cachingtableapi.DistributedTableDescriptionException;
 import canreg.common.DatabaseFilter;
 import canreg.common.Globals.UserRightLevels;
+import canreg.common.PersonSearchVariable;
 import canreg.common.qualitycontrol.PersonSearcher;
+import canreg.common.qualitycontrol.linkage.BlockingRule;
+import canreg.common.qualitycontrol.linkage.FellegiSunterModel;
+import canreg.common.qualitycontrol.linkage.MatchExplanation;
 import canreg.server.database.CanRegDAO;
 import canreg.common.database.DatabaseRecord;
 import canreg.common.database.Dictionary;
@@ -485,6 +489,23 @@ public interface CanRegServerInterface extends Remote {
      * @throws SecurityException
      */
     public void interuptGlobalPersonSearch(String idString) throws RemoteException, SecurityException;
+
+    /**
+     * Trains a Fellegi–Sunter probabilistic linkage model on the server database (Supervisor only).
+     */
+    public FellegiSunterModel trainPersonSearchModel(
+            PersonSearchVariable[] searchVariables,
+            List<BlockingRule> blockingRules,
+            boolean computeTermFrequencies,
+            boolean persistModel) throws RemoteException, SecurityException;
+
+    /**
+     * Explains per-variable matching scores/weights between two patients using the active or supplied searcher.
+     */
+    public MatchExplanation explainPersonSearchMatch(
+            Patient patient1,
+            Patient patient2,
+            PersonSearcher searcher) throws RemoteException, SecurityException;
 
     /**
      *

@@ -42,6 +42,10 @@ import canreg.common.database.User;
 import canreg.common.qualitycontrol.CheckResult;
 import canreg.common.qualitycontrol.Checker;
 import canreg.common.qualitycontrol.PersonSearcher;
+import canreg.common.qualitycontrol.linkage.BlockingRule;
+import canreg.common.qualitycontrol.linkage.FellegiSunterModel;
+import canreg.common.qualitycontrol.linkage.MatchExplanation;
+import canreg.common.PersonSearchVariable;
 import canreg.exceptions.WrongCanRegVersionException;
 import canreg.server.CanRegLoginImpl;
 import canreg.server.CanRegLoginInterface;
@@ -1718,6 +1722,52 @@ public class CanRegClientApp extends SingleFrameApplication {
             if (!handlePotentialDisconnect(ex)) {
                 throw ex;
             }
+        }
+    }
+
+    /**
+     * Trains a Fellegi–Sunter record linkage model on the active server (requires Supervisor privileges).
+     */
+    public FellegiSunterModel trainPersonSearchModel(
+            PersonSearchVariable[] searchVariables,
+            List<BlockingRule> blockingRules,
+            boolean computeTermFrequencies,
+            boolean persistModel,
+            CanRegServerInterface server) throws SecurityException, RemoteException {
+        if (server == null) {
+            server = this.mainServer;
+        }
+        try {
+            return server.trainPersonSearchModel(
+                    searchVariables, blockingRules, computeTermFrequencies, persistModel);
+        } catch (RemoteException ex) {
+            LOGGER.log(Level.SEVERE, null, ex);
+            if (!handlePotentialDisconnect(ex)) {
+                throw ex;
+            }
+            return null;
+        }
+    }
+
+    /**
+     * Computes a detailed per-variable match explanation between {@code patient1} and {@code patient2}.
+     */
+    public MatchExplanation explainPersonSearchMatch(
+            Patient patient1,
+            Patient patient2,
+            PersonSearcher searcher,
+            CanRegServerInterface server) throws SecurityException, RemoteException {
+        if (server == null) {
+            server = this.mainServer;
+        }
+        try {
+            return server.explainPersonSearchMatch(patient1, patient2, searcher);
+        } catch (RemoteException ex) {
+            LOGGER.log(Level.SEVERE, null, ex);
+            if (!handlePotentialDisconnect(ex)) {
+                throw ex;
+            }
+            return null;
         }
     }
 

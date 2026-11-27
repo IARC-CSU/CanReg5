@@ -41,6 +41,10 @@ import canreg.common.cachingtableapi.DistributedTableDescriptionException;
 import canreg.common.database.DatabaseRecord;
 import canreg.common.database.Patient;
 import canreg.common.database.Tumour;
+import canreg.common.qualitycontrol.PersonSearcher;
+import canreg.common.qualitycontrol.linkage.FellegiSunterPersonSearch;
+import canreg.common.qualitycontrol.linkage.MatchExplanation;
+import canreg.common.qualitycontrol.linkage.MatchExplanationFormatter;
 import canreg.server.database.RecordLockedException;
 import canreg.server.database.UnknownTableException;
 import java.awt.Component;
@@ -88,11 +92,14 @@ public class ComparePatientsInternalFrame extends javax.swing.JInternalFrame {
     private String firstColumnName;
     private JTable resultTable;
     private LocalSettings localSettings;
+    private PersonSearcher activeSearcher;
+    private final String baseInstructionsText;
 
     /** Creates new form ComparePatientsInternalFrame */
     public ComparePatientsInternalFrame(JDesktopPane desktopPane) {
         this.desktopPane = desktopPane;
         initComponents();
+        this.baseInstructionsText = jTextArea1.getText();
         firstColumnName = "Merge";
         firstColumnName = "-----";
         globalToolBox = canreg.client.CanRegClientApp.getApplication().getGlobalToolBox();
@@ -117,11 +124,56 @@ public class ComparePatientsInternalFrame extends javax.swing.JInternalFrame {
         defaultColumns = columnNames;
     }
 
+    /**
+     * Sets the {@link PersonSearcher} used to display per-variable match explanations.
+     */
+    public void setPersonSearcher(PersonSearcher searcher) {
+        this.activeSearcher = searcher;
+        if (!recordSets.isEmpty() && mainRecord != null) {
+            updateExplanationForRow(0);
+        }
+    }
+
+    private PersonSearcher getOrInitSearcher() {
+        if (activeSearcher == null && globalToolBox != null && globalToolBox.getDocument() != null) {
+            activeSearcher = Tools.createPersonSearcher(globalToolBox.getDocument(), Globals.NAMESPACE);
+        }
+        return activeSearcher;
+    }
+
+    private void updateExplanationForRow(int candidateIndex) {
+        if (mainRecord == null || candidateIndex < 0 || candidateIndex >= recordSets.size()) {
+            return;
+        }
+        Patient mainPatient = mainRecord.getFirst();
+        Patient candidatePatient = recordSets.get(candidateIndex).getFirst();
+        PersonSearcher s = getOrInitSearcher();
+        if (mainPatient == null || candidatePatient == null || s == null) {
+            return;
+        }
+        MatchExplanation explanation = null;
+        try {
+            explanation = CanRegClientApp.getApplication().explainPersonSearchMatch(
+                    mainPatient, candidatePatient, s, null);
+        } catch (Exception ex) {
+            LOGGER.log(Level.FINE, "Falling back to local match explanation computation", ex);
+        }
+        if (explanation == null) {
+            explanation = s.explain(mainPatient, candidatePatient);
+        }
+        FellegiSunterPersonSearch fs = (s instanceof FellegiSunterPersonSearch)
+                ? (FellegiSunterPersonSearch) s
+                : null;
+        String formatted = MatchExplanationFormatter.format(explanation, fs);
+        jTextArea1.setText(formatted + "\n" + baseInstructionsText);
+        jTextArea1.setCaretPosition(0);
+    }
+
     private void rowClicked(java.awt.event.MouseEvent evt) {
         JTable target = (JTable) evt.getSource();
+        int rowNumber = target.rowAtPoint(evt.getPoint());
         if (evt.getClickCount() == 2) {  
-            if (target.columnAtPoint(evt.getPoint()) != 0) {
-                int rowNumber = target.rowAtPoint(evt.getPoint());
+            if (target.columnAtPoint(evt.getPoint()) != 0 && rowNumber >= 0) {
                 TableModel model = target.getModel();
                 int columnNumber = 0;
                 String lookUpVariable;
@@ -134,12 +186,14 @@ public class ComparePatientsInternalFrame extends javax.swing.JInternalFrame {
                 }
                 editPatientID("" + model.getValueAt(rowNumber, columnNumber));
             }
-        } else if (evt.getClickCount() == 1) {
+        } else if (evt.getClickCount() == 1 && rowNumber >= 0) {
             int columnNumber = target.columnAtPoint(evt.getPoint());
             if (columnNumber == 0) {
-                int rowNumber = target.rowAtPoint(evt.getPoint());
                 Boolean oldValue = (Boolean) tableModel.getValueAt(rowNumber, columnNumber);
                 tableModel.setValueAt(!oldValue, rowNumber, columnNumber);
+            }
+            if (rowNumber >= 1) {
+                updateExplanationForRow(rowNumber - 1);
             }
         }
     }
@@ -186,6 +240,8 @@ public class ComparePatientsInternalFrame extends javax.swing.JInternalFrame {
         jScrollPane1.setName("jScrollPane1"); // NOI18N
 
         jTextArea1.setColumns(20);
+        jTextArea1.setEditable(false);
+        jTextArea1.setFont(new java.awt.Font("Monospaced", java.awt.Font.PLAIN, 12));
         jTextArea1.setRows(5);
         jTextArea1.setText(resourceMap.getString("jTextArea1.text")); // NOI18N
         jTextArea1.setName("jTextArea1"); // NOI18N
@@ -338,6 +394,9 @@ public class ComparePatientsInternalFrame extends javax.swing.JInternalFrame {
         // tca.setOnlyAdjustLarger(true);
         // tca.adjustColumns();
         resultScrollPane.setViewportView(resultTable);
+        if (!recordSets.isEmpty()) {
+            updateExplanationForRow(0);
+        }
         // jSplitPane1.setTopComponent(new JScrollPane(resultTable));
     }
 

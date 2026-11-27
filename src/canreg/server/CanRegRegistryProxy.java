@@ -21,6 +21,7 @@ package canreg.server;
 
 import canreg.common.DatabaseFilter;
 import canreg.common.Globals;
+import canreg.common.PersonSearchVariable;
 import canreg.common.cachingtableapi.DistributedTableDescription;
 import canreg.common.cachingtableapi.DistributedTableDescriptionException;
 import canreg.common.database.DatabaseRecord;
@@ -32,6 +33,9 @@ import canreg.common.database.PopulationDataset;
 import canreg.common.database.Tumour;
 import canreg.common.database.User;
 import canreg.common.qualitycontrol.PersonSearcher;
+import canreg.common.qualitycontrol.linkage.BlockingRule;
+import canreg.common.qualitycontrol.linkage.FellegiSunterModel;
+import canreg.common.qualitycontrol.linkage.MatchExplanation;
 import canreg.server.database.CanRegDAO;
 import canreg.server.database.RecordLockedException;
 import canreg.server.database.UnknownTableException;
@@ -456,6 +460,34 @@ public class CanRegRegistryProxy implements CanRegServerInterface, Serializable 
         changeRegistryDB(registryCode);
         serverProxy.interuptGlobalPersonSearch(idString);
         resetRegistryDB();
+    }
+
+    @Override
+    public FellegiSunterModel trainPersonSearchModel(
+            PersonSearchVariable[] searchVariables,
+            List<BlockingRule> blockingRules,
+            boolean computeTermFrequencies,
+            boolean persistModel) throws RemoteException, SecurityException {
+        changeRegistryDB(registryCode);
+        try {
+            return serverProxy.trainPersonSearchModel(
+                    searchVariables, blockingRules, computeTermFrequencies, persistModel);
+        } finally {
+            resetRegistryDB();
+        }
+    }
+
+    @Override
+    public MatchExplanation explainPersonSearchMatch(
+            Patient patient1,
+            Patient patient2,
+            PersonSearcher searcher) throws RemoteException, SecurityException {
+        changeRegistryDB(registryCode);
+        try {
+            return serverProxy.explainPersonSearchMatch(patient1, patient2, searcher);
+        } finally {
+            resetRegistryDB();
+        }
     }
 
     @Override
