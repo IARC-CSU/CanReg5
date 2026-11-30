@@ -1405,47 +1405,52 @@ public class CanRegClientApp extends SingleFrameApplication {
         lookUpColumnName = Globals.TUMOUR_TABLE_RECORD_ID_VARIABLE_NAME;
         Object[][] rows;
 
-        DistributedTableDescription distributedTableDescription = 
+        DistributedTableDescription distributedTableDescription =
                 CanRegClientApp.getApplication().getDistributedTableDescription(filter, lookUpTableName, server);
-        int numberOfRecords = distributedTableDescription.getRowCount();
+        try {
+            int numberOfRecords = distributedTableDescription.getRowCount();
 
-        if (numberOfRecords > 0) {
-            // Retrieve all rows
-            rows = retrieveRows(distributedTableDescription.getResultSetID(), 0, numberOfRecords, server);
+            if (numberOfRecords > 0) {
+                // Retrieve all rows
+                rows = retrieveRows(distributedTableDescription.getResultSetID(), 0, numberOfRecords, server);
 
-            String[] columnNames = distributedTableDescription.getColumnNames();
+                String[] columnNames = distributedTableDescription.getColumnNames();
 
-            boolean found = false;
-            int idColumnNumber = 0;
-            while (!found && idColumnNumber < columnNames.length) {
-                found = columnNames[idColumnNumber++].equalsIgnoreCase(lookUpColumnName);
-            }
+                boolean found = false;
+                int idColumnNumber = 0;
+                while (!found && idColumnNumber < columnNames.length) {
+                    found = columnNames[idColumnNumber++].equalsIgnoreCase(lookUpColumnName);
+                }
 
-            if (found) {
-                int id = 0;
-                records = new Tumour[numberOfRecords];
-                idColumnNumber--;
-                for (int j = 0; j < numberOfRecords; j++) {
-                    try {
-                        id = (Integer) rows[j][idColumnNumber];
-                        records[j] = (Tumour) getRecord(id, lookUpTableName, lock, server);
-                    } catch (RemoteException ex) {
-                       LOGGER.log(Level.SEVERE, null, ex);
-                        if (!handlePotentialDisconnect(ex)) {
-                            throw ex;
+                if (found) {
+                    int id = 0;
+                    records = new Tumour[numberOfRecords];
+                    idColumnNumber--;
+                    for (int j = 0; j < numberOfRecords; j++) {
+                        try {
+                            id = (Integer) rows[j][idColumnNumber];
+                            records[j] = (Tumour) getRecord(id, lookUpTableName, lock, server);
+                        } catch (RemoteException ex) {
+                            LOGGER.log(Level.SEVERE, null, ex);
+                            if (!handlePotentialDisconnect(ex)) {
+                                throw ex;
+                            }
                         }
                     }
+                    try {
+                        tumourToReturn = records[0];
+                    } catch (java.lang.ArrayIndexOutOfBoundsException aiobe) {
+                        LOGGER.log(Level.WARNING, String.format("Tumour record %d already locked ?", id), aiobe);
+                    }
                 }
-                try {
-                    tumourToReturn = records[0];
-                } catch (java.lang.ArrayIndexOutOfBoundsException aiobe) {
-                    LOGGER.log(Level.WARNING,String.format("Tumour record %d already locked ?",id), aiobe);
-                }
+            } else {
+                LOGGER.log(Level.WARNING, "Tumour record {0} not found", idString);
             }
-        } else {
-           LOGGER.log(Level.WARNING, "Tumour record {0} not found", idString);
+        } finally {
+            if (distributedTableDescription != null) {
+                releaseResultSet(distributedTableDescription.getResultSetID(), server);
+            }
         }
-        releaseResultSet(distributedTableDescription.getResultSetID(), server);
         return tumourToReturn;
     }
 

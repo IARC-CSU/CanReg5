@@ -58,10 +58,14 @@ import java.io.Writer;
 import java.rmi.RemoteException;
 import java.sql.SQLException;
 import java.text.ParseException;
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Enumeration;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -729,6 +733,18 @@ public class ExportReportInternalFrame extends javax.swing.JInternalFrame implem
         return new WriteFileActionTask(fileName, org.jdesktop.application.Application.getInstance(canreg.client.CanRegClientApp.class), separatingString);
     }
 
+    static int findModelColumnIndex(javax.swing.table.TableModel model, String columnName) {
+        if (model == null || columnName == null) {
+            return -1;
+        }
+        for (int i = 0; i < model.getColumnCount(); i++) {
+            if (columnName.equalsIgnoreCase(model.getColumnName(i))) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     private class WriteFileActionTask extends org.jdesktop.application.Task<Object, Void> {
 
         CSVPrinter csvPrinter;
@@ -738,7 +754,7 @@ public class ExportReportInternalFrame extends javax.swing.JInternalFrame implem
         private boolean correctUnknown = false;
         private boolean exportSources = false;
         int maxNumberOfSourcesPerTumour = 0;
-        private int tumourIDcolumn;
+        private int tumourIDModelColumn = -1;
         private Set<String> sourceVariableNames;
 
         WriteFileActionTask(String fileName, org.jdesktop.application.Application app, String separatingString) {
@@ -777,26 +793,17 @@ public class ExportReportInternalFrame extends javax.swing.JInternalFrame implem
             rowCount = resultTable.getRowCount();
             columnCount = resultTable.getColumnCount();
 
-            // Export the sorces?
+            // Export the sources?
             if (exportSourceInformationCheckBox.isSelected()) {
                 try {
                     exportSources = true;
                     maxNumberOfSourcesPerTumour = CanRegClientApp.getApplication().getDatabaseStats(null).getMaxNumberOfSourcesPerTumourRecord();
-                    Enumeration<TableColumn> columns = tableColumnModel.getColumns(false);
-                    boolean found = false;
-
-                    while (tumourIDdbvle != null && !found && columns.hasMoreElements()) {
-                        TableColumn column = columns.nextElement();
-                        String header = column.getIdentifier().toString();
-                        found = tumourIDdbvle.getDatabaseVariableName().equalsIgnoreCase(header);
-                        if (found) {
-                            for (int i = 0; i < columnCount; i++) {
-                                String name = resultTable.getColumnName(i);
-                                if (name.equalsIgnoreCase(header)) {
-                                    tumourIDcolumn = i;
-                                }
-                            }
-                        }
+                    tumourIDModelColumn = (tumourIDdbvle != null)
+                            ? findModelColumnIndex(tableDataModel, tumourIDdbvle.getDatabaseVariableName())
+                            : -1;
+                    if (tumourIDModelColumn < 0) {
+                        LOGGER.log(Level.WARNING, "TumourID column not found in export table model; skipping source export.");
+                        exportSources = false;
                     }
                     sourceVariableNames = new LinkedHashSet<String>();
                     DatabaseVariablesListElement[] dbvls = CanRegClientApp.getApplication().getGlobalToolBox().getVariables();
@@ -805,7 +812,7 @@ public class ExportReportInternalFrame extends javax.swing.JInternalFrame implem
                             sourceVariableNames.add(dbvle.getDatabaseVariableName());
                         }
                     }
-                    LOGGER.log(Level.INFO, null,String.format("Max number of Sources: %d",maxNumberOfSourcesPerTumour));
+                    LOGGER.log(Level.INFO, "Max number of Sources: {0}", maxNumberOfSourcesPerTumour);
                 } catch (RemoteException | SecurityException ex) {
                     LOGGER.log(Level.SEVERE, null, ex);
                     new TechnicalError().errorDialog();
@@ -890,9 +897,87 @@ public class ExportReportInternalFrame extends javax.swing.JInternalFrame implem
 
         }
 
+        private Map<String, List<String[]>> loadSourcesByTumourId() {
+            Map<String, List<String[]>> map = new HashMap<>();
+            DatabaseVariablesListElement tumourIdSourceVar = CanRegClientApp.getApplication()
+                    .getGlobalToolBox()
+                    .translateStandardVariableNameToDatabaseListElement(
+                            Globals.StandardVariableNames.TumourIDSourceTable.toString());
+            if (tumourIdSourceVar == null || sourceVariableNames == null || sourceVariableNames.isEmpty()) {
+                return map;
+            }
+            String tumourIdSourceColName = tumourIdSourceVar.getDatabaseVariableName();
+            DistributedTableDescription srcDesc = null;
+            try {
+                srcDesc = CanRegClientApp.getApplication().getDistributedTableDescription(
+                        new DatabaseFilter(), Globals.SOURCE_TABLE_NAME, null);
+                if (srcDesc == null || srcDesc.getRowCount() <= 0) {
+                    return map;
+                }
+                int tumourIdIdx = -1;
+                String[] colNames = srcDesc.getColumnNames();
+                Map<String, Integer> colIdxByName = new HashMap<>();
+                for (int i = 0; i < colNames.length; i++) {
+                    if (tumourIdSourceColName.equalsIgnoreCase(colNames[i])) {
+                        tumourIdIdx = i;
+                    }
+                    colIdxByName.put(colNames[i].toUpperCase(java.util.Locale.ROOT), i);
+                }
+                if (tumourIdIdx < 0) {
+                    return map;
+                }
+                int[] varColIndices = new int[sourceVariableNames.size()];
+                int v = 0;
+                for (String varName : sourceVariableNames) {
+                    Integer idx = colIdxByName.get(varName.toUpperCase(java.util.Locale.ROOT));
+                    varColIndices[v++] = (idx != null) ? idx : -1;
+                }
+
+                int totalRows = srcDesc.getRowCount();
+                int batchSize = 1000;
+                for (int offset = 0; offset < totalRows; offset += batchSize) {
+                    int end = Math.min(offset + batchSize, totalRows);
+                    Object[][] rows = CanRegClientApp.getApplication().retrieveRows(
+                            srcDesc.getResultSetID(), offset, end, null);
+                    if (rows == null) {
+                        continue;
+                    }
+                    for (Object[] row : rows) {
+                        Object tIdObj = (tumourIdIdx < row.length) ? row[tumourIdIdx] : null;
+                        if (tIdObj == null) {
+                            continue;
+                        }
+                        String tId = tIdObj.toString();
+                        String[] sourceVals = new String[varColIndices.length];
+                        for (int j = 0; j < varColIndices.length; j++) {
+                            int cIdx = varColIndices[j];
+                            Object val = (cIdx >= 0 && cIdx < row.length) ? row[cIdx] : null;
+                            sourceVals[j] = (val != null) ? val.toString() : "";
+                        }
+                        map.computeIfAbsent(tId, k -> new ArrayList<>()).add(sourceVals);
+                    }
+                }
+            } catch (DistributedTableDescriptionException | UnknownTableException | SecurityException | RemoteException | SQLException ex) {
+                LOGGER.log(Level.SEVERE, "Failed to preload source records for wide export", ex);
+                new TechnicalError().errorDialog();
+            } finally {
+                if (srcDesc != null) {
+                    try {
+                        CanRegClientApp.getApplication().releaseResultSet(srcDesc.getResultSetID(), null);
+                    } catch (SecurityException | RemoteException | SQLException ex) {
+                        LOGGER.log(Level.WARNING, "Failed to release source export result set", ex);
+                    }
+                }
+            }
+            return map;
+        }
+
         @Override
         protected Object doInBackground() {
             try {
+                Map<String, List<String[]>> sourcesByTumourId = exportSources
+                        ? loadSourcesByTumourId()
+                        : Collections.emptyMap();
                 // Your Task's code here.  This method runs
                 // on a background thread, so don't reference
                 // the Swing GUI from here.
@@ -978,33 +1063,26 @@ public class ExportReportInternalFrame extends javax.swing.JInternalFrame implem
                     }
                     // if we should export the sources we do that here...
                     if (exportSources) {
-                        Object tumourIDobj = resultTable.getValueAt(row, tumourIDcolumn);
+                        int modelRow = resultTable.convertRowIndexToModel(row);
+                        Object tumourIDobj = tableDataModel.getValueAt(modelRow, tumourIDModelColumn);
 
-                        String tumourID = null;
                         if (tumourIDobj != null) {
-                            tumourID = tumourIDobj.toString();
-                            Tumour tumour;
+                            String tumourID = tumourIDobj.toString();
                             int numberOfSourcesWritten = 0;
-                            try {
-                                tumour = CanRegClientApp.getApplication().getTumourRecordBasedOnTumourID(tumourID, false, null);
-                                if (tumour != null && tumour.getSources() != null) {
-                                    for (Source source : tumour.getSources()) {
-                                        for (String variableName : sourceVariableNames) {
-                                            line.add(source.getVariable(variableName).toString());
-                                        }
-                                        numberOfSourcesWritten++;
-                                    }
-                                }
-                            } catch (DistributedTableDescriptionException | RecordLockedException | UnknownTableException | SecurityException | RemoteException | SQLException ex) {
-                                LOGGER.log(Level.SEVERE, null, ex);
-                                new TechnicalError().errorDialog();
-                            } finally {
-                                for (; numberOfSourcesWritten < maxNumberOfSourcesPerTumour;) {
-                                    for (String variableName : sourceVariableNames) {
-                                        line.add("");
+                            List<String[]> sourceRows = sourcesByTumourId.get(tumourID);
+                            if (sourceRows != null) {
+                                for (String[] sourceVals : sourceRows) {
+                                    for (String val : sourceVals) {
+                                        line.add(val);
                                     }
                                     numberOfSourcesWritten++;
                                 }
+                            }
+                            while (numberOfSourcesWritten < maxNumberOfSourcesPerTumour) {
+                                for (String variableName : sourceVariableNames) {
+                                    line.add("");
+                                }
+                                numberOfSourcesWritten++;
                             }
                         } else {
                             return false;
