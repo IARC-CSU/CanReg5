@@ -1,12 +1,14 @@
 package canreg.common;
 
 import canreg.TestFixtures;
+import canreg.common.qualitycontrol.PersonSearcher.CompareAlgorithms;
 import canreg.server.management.SystemDescription;
 import java.util.Map;
 import java.util.TreeMap;
 import org.junit.Test;
 import static org.junit.Assert.*;
 import org.w3c.dom.Document;
+import org.w3c.dom.NodeList;
 
 /**
  * Unit tests for {@link canreg.common.Tools}.
@@ -74,6 +76,23 @@ public class CommonToolsTest {
 
         String[] varNames = Tools.getVariableNames(doc, Globals.NAMESPACE);
         assertEquals(allVars.length, varNames.length);
+    }
+
+    @Test
+    public void testGetPersonSearchVariablesFallsBackOnUnknownCompareAlgorithm() {
+        SystemDescription sd = TestFixtures.loadTestSystemDescription();
+        Document doc = sd.getSystemDescriptionDocument();
+
+        NodeList algNodes = doc.getElementsByTagName(Globals.NAMESPACE + "compare_algorithm");
+        assertTrue("Expected at least one compare_algorithm element in test system XML", algNodes.getLength() > 0);
+        algNodes.item(0).setTextContent("unknown_future_algorithm");
+
+        PersonSearchVariable[] searchVars = Tools.getPersonSearchVariables(doc, Globals.NAMESPACE);
+        assertNotNull(searchVars);
+        assertTrue(searchVars.length > 0);
+        assertNotNull("Unknown compare_algorithm should fall back to default algorithm",
+                searchVars[0].getCompareAlgorithm());
+        assertEquals(CompareAlgorithms.alpha, searchVars[0].getCompareAlgorithm());
     }
 }
 
