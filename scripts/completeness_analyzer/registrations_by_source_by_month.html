@@ -43,7 +43,7 @@
             display: flex;
             align-items: center;
             margin-right: 15px;
-            margin-bottom: 5px; /* Added for better wrapping */
+            margin-bottom: 5px;
             font-size: 12px;
             cursor: pointer;
             transition: opacity 0.2s;
@@ -52,8 +52,8 @@
             border-radius: 6px;
         }
         .legend-item.active {
-            border-color: #3b82f6; /* Blue-500 */
-            background-color: #eff6ff; /* Blue-50 */
+            border-color: #3b82f6;
+            background-color: #eff6ff;
         }
         .legend-item.inactive {
             opacity: 0.5;
@@ -66,7 +66,7 @@
         }
         .trend-line {
             fill: none;
-            stroke: #ef4444; /* red-500 */
+            stroke: #ef4444;
             stroke-width: 3;
             stroke-dasharray: 6 4;
         }
@@ -81,7 +81,7 @@
         </header>
 
         <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200">
-            
+
             <!-- CanReg5 Export Instructions Banner -->
             <div class="mb-6 p-5 bg-blue-50 border border-blue-200 rounded-xl">
                 <div class="flex items-start">
@@ -93,37 +93,28 @@
                     <div class="ml-3 flex-1">
                         <h3 class="text-base font-semibold text-blue-950">How to get your data from CanReg5</h3>
                         <p class="text-sm text-blue-800 mt-1">
-                            This tool evaluates cancer registry completeness over time by plotting notifications per month across reporting sources. To export your data from CanReg5:
+                            This tool evaluates cancer registry completeness over time by plotting notifications per month across reporting sources. You can export your data from CanReg5 using <strong>either</strong> of these layouts:
                         </p>
-                        <ol class="mt-2 text-sm text-blue-800 list-decimal list-inside space-y-1.5">
-                            <li>In CanReg5, open <strong>Analysis &rarr; Export Data &amp; Reports...</strong> (or click the <strong>Export</strong> button on the toolbar).</li>
-                            <li>Under <strong>Table Selection</strong>, select <strong>Source + Tumour</strong> (or <em>Patient + Tumour + Source</em>).</li>
-                            <li>Include the following required columns in your export list:
-                                <div class="mt-2 grid sm:grid-cols-3 gap-3">
-                                    <div class="bg-white p-3 rounded-lg border border-blue-200 shadow-sm">
-                                        <div class="font-semibold text-blue-950 text-xs uppercase tracking-wide">1. Source Column</div>
-                                        <div class="text-xs text-gray-500 mt-0.5">From the <strong>Source</strong> table</div>
-                                        <div class="text-xs text-blue-700 font-mono mt-1 bg-blue-50 px-1.5 py-0.5 rounded inline-block font-semibold">Source</div>
-                                        <div class="text-xs text-gray-600 mt-1">Reporting facility, hospital, or clinic code/name</div>
-                                    </div>
-                                    <div class="bg-white p-3 rounded-lg border border-blue-200 shadow-sm">
-                                        <div class="font-semibold text-blue-950 text-xs uppercase tracking-wide">2. Source Date Column</div>
-                                        <div class="text-xs text-gray-500 mt-0.5">From the <strong>Source</strong> table</div>
-                                        <div class="text-xs text-blue-700 font-mono mt-1 bg-blue-50 px-1.5 py-0.5 rounded inline-block font-semibold">Date</div>
-                                        <div class="text-xs text-gray-600 mt-1">Date of notification, report, admission, or lab result</div>
-                                    </div>
-                                    <div class="bg-white p-3 rounded-lg border border-blue-200 shadow-sm">
-                                        <div class="font-semibold text-blue-950 text-xs uppercase tracking-wide">3. Incidence Date Column</div>
-                                        <div class="text-xs text-gray-500 mt-0.5">From the <strong>Tumour</strong> table</div>
-                                        <div class="text-xs text-blue-700 font-mono mt-1 bg-blue-50 px-1.5 py-0.5 rounded inline-block font-semibold">IncidenceDate</div>
-                                        <div class="text-xs text-gray-600 mt-1">Date of cancer diagnosis (used as fallback if Source Date is empty)</div>
-                                    </div>
-                                </div>
-                            </li>
-                            <li class="mt-2">Choose <strong>Character Separated (CSV / TSV)</strong> format, ensure <strong>Include Header</strong> is checked, and export the file.</li>
-                        </ol>
+                        <div class="mt-3 grid md:grid-cols-2 gap-3 text-xs text-blue-900">
+                            <div class="bg-white p-3 rounded-lg border border-blue-200 shadow-sm">
+                                <div class="font-semibold text-blue-950 uppercase tracking-wide">Option A: Source-Level Export (1 row per source)</div>
+                                <ol class="mt-1.5 list-decimal list-inside space-y-1 text-blue-800">
+                                    <li>Open <strong>Analysis &rarr; Export Data &amp; Reports...</strong> (or <strong>Browse &rarr; Export</strong>).</li>
+                                    <li>Under <strong>Table Selection</strong>, choose <strong>Source + Tumour</strong> (or <em>Patient + Tumour + Source</em>).</li>
+                                    <li>Include <code class="font-mono bg-blue-50 px-1 rounded">Source</code>, <code class="font-mono bg-blue-50 px-1 rounded">Date</code> (Source Date), and <code class="font-mono bg-blue-50 px-1 rounded">IncidenceDate</code> (fallback if Source Date is blank).</li>
+                                </ol>
+                            </div>
+                            <div class="bg-white p-3 rounded-lg border border-blue-200 shadow-sm">
+                                <div class="font-semibold text-blue-950 uppercase tracking-wide">Option B: Tumour-Level Export (numbered source columns)</div>
+                                <ol class="mt-1.5 list-decimal list-inside space-y-1 text-blue-800">
+                                    <li>Open <strong>Analysis &rarr; Export Data &amp; Reports...</strong></li>
+                                    <li>Choose <strong>Tumour</strong> (or <em>Patient + Tumour</em>) with <code class="font-mono bg-blue-50 px-1 rounded">TumourID</code> &amp; <code class="font-mono bg-blue-50 px-1 rounded">IncidenceDate</code>, and enable <strong>Export sources</strong>.</li>
+                                    <li>CanReg5 appends numbered columns such as <code class="font-mono bg-blue-50 px-1 rounded">SOURCE1</code>, <code class="font-mono bg-blue-50 px-1 rounded">SOURCE2</code>, <code class="font-mono bg-blue-50 px-1 rounded">DATE1</code>, <code class="font-mono bg-blue-50 px-1 rounded">DATE2</code>, etc.</li>
+                                </ol>
+                            </div>
+                        </div>
                         <p class="text-xs text-blue-700 mt-2.5 italic">
-                            Tip: Once exported, select your file in Step 1 below. Delimiter, header row, and date format will be detected automatically.
+                            Tip: Export in <strong>Character Separated (CSV / TSV)</strong> format with <strong>Include Header</strong> checked. Delimiter, file layout (source-level vs. numbered tumour-level columns), and date format are detected automatically.
                         </p>
                     </div>
                 </div>
@@ -142,7 +133,7 @@
                         <input type="text" id="delimiter" placeholder="Auto-detected" class="p-2 border border-gray-300 rounded-lg w-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                     </div>
                 </div>
-                 <div class="mt-4">
+                <div class="mt-4">
                     <input type="checkbox" id="hasHeader" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" checked>
                     <label for="hasHeader" class="ml-2 text-sm font-medium text-gray-700">My file has a header row</label>
                 </div>
@@ -151,24 +142,59 @@
             <!-- Step 2: Column Mapping -->
             <div id="mappingSection" class="mb-6 hidden">
                 <h2 class="text-xl font-semibold text-gray-800 border-b pb-2 mb-4">Step 2: Map Your Data Columns</h2>
-                <p class="text-sm text-gray-600 mb-4">Select columns and specify the date format. The Incidence Date is a fallback if the Source Date is missing.</p>
+
+                <!-- File Layout Selector -->
+                <div class="mb-4 p-4 bg-gray-50 border border-gray-200 rounded-xl">
+                    <div class="text-sm font-medium text-gray-800 mb-2">File Layout:</div>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-gray-200 bg-white cursor-pointer flex-1 hover:border-blue-400">
+                            <input type="radio" name="layoutMode" id="layoutModeRow" value="row" class="mt-0.5 h-4 w-4 text-blue-600 focus:ring-blue-500" checked>
+                            <span>
+                                <span class="block text-sm font-medium text-gray-900">One row per source record</span>
+                                <span class="block text-xs text-gray-500">Standard <code class="font-mono">Source + Tumour</code> export with single Source &amp; Date columns</span>
+                            </span>
+                        </label>
+                        <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-gray-200 bg-white cursor-pointer flex-1 hover:border-blue-400">
+                            <input type="radio" name="layoutMode" id="layoutModeTumour" value="tumour" class="mt-0.5 h-4 w-4 text-blue-600 focus:ring-blue-500">
+                            <span>
+                                <span class="block text-sm font-medium text-gray-900">One row per tumour (numbered source columns)</span>
+                                <span class="block text-xs text-gray-500"><code class="font-mono">Tumour</code> export with repeated numbered columns (<code class="font-mono">source1, source2, ...</code>)</span>
+                            </span>
+                        </label>
+                    </div>
+                    <div id="layoutDetectionInfo" class="mt-2.5 text-xs hidden"></div>
+                </div>
+
+                <p class="text-sm text-gray-600 mb-4">Select columns and verify the date format. Incidence Date is used as a fallback whenever a Source Date is missing or omitted.</p>
                 <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div>
-                        <label for="sourceColumn" class="block text-sm font-medium text-gray-700">Source Column:</label>
+                        <label id="sourceColumnLabel" for="sourceColumn" class="block text-sm font-medium text-gray-700">Source Column:</label>
                         <select id="sourceColumn" class="mt-1 block w-full p-2 border border-gray-300 bg-white rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"></select>
                     </div>
                     <div>
-                        <label for="sourceDateColumn" class="block text-sm font-medium text-gray-700">Source Date Column:</label>
+                        <label id="sourceDateColumnLabel" for="sourceDateColumn" class="block text-sm font-medium text-gray-700">Source Date Column:</label>
                         <select id="sourceDateColumn" class="mt-1 block w-full p-2 border border-gray-300 bg-white rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"></select>
                     </div>
                     <div>
-                        <label for="incidenceDateColumn" class="block text-sm font-medium text-gray-700">Incidence Date Column:</label>
+                        <label id="incidenceDateColumnLabel" for="incidenceDateColumn" class="block text-sm font-medium text-gray-700">Incidence Date Column:</label>
                         <select id="incidenceDateColumn" class="mt-1 block w-full p-2 border border-gray-300 bg-white rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"></select>
                     </div>
                     <div>
                         <label for="dateFormat" class="block text-sm font-medium text-gray-700">Date Format (auto):</label>
                         <input type="text" id="dateFormat" placeholder="e.g., YYYYMMDD" class="mt-1 block w-full p-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                     </div>
+                </div>
+
+                <!-- Tumour-level Options & Slot Mapping Preview -->
+                <div id="tumourOptionsBar" class="mt-4 p-3.5 bg-blue-50/60 border border-blue-200 rounded-xl hidden">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+                        <label class="inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="deduplicatePerTumour" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                            <span class="ml-2 text-sm font-medium text-gray-800">Count each source at most once per tumour</span>
+                            <span class="ml-1.5 text-xs text-gray-500">(when checked, repeated slots with the same source on one tumour use the earliest month once)</span>
+                        </label>
+                    </div>
+                    <div id="slotMappingPreview" class="mt-2 text-xs text-blue-900 font-mono break-words"></div>
                 </div>
             </div>
 
@@ -185,8 +211,8 @@
 
         <!-- Visualization Area -->
         <div id="chartContainer" class="mt-8 bg-white p-4 rounded-2xl shadow-lg border border-gray-200 hidden">
-             <h3 class="text-xl font-semibold text-gray-800 mb-2 text-center">Records per Month by Source</h3>
-             <p class="text-center text-sm text-gray-500 mb-4">Click a legend item to filter. The red dashed line shows the yearly average trend.</p>
+            <h3 id="chartTitle" class="text-xl font-semibold text-gray-800 mb-2 text-center">Records per Month by Source</h3>
+            <p class="text-center text-sm text-gray-500 mb-4">Click a legend item to filter. The red dashed line shows the yearly average trend.</p>
             <div id="legend" class="flex flex-wrap justify-center mb-4"></div>
             <svg id="chart"></svg>
         </div>
@@ -195,178 +221,75 @@
     </div>
 
     <script>
-        // --- State Variables ---
-        let fileTextContent = '';
-        let fileHeaders = [];
-        let originalAggregatedData = {};
-        let activeSourceFilter = null;
-        let colorScale = d3.scaleOrdinal(d3.schemeCategory10);
+        // --- Core Parsing & Aggregation Helpers (pure functions, testable offline) ---
 
-        // --- DOM Element References ---
-        const fileInput = document.getElementById('fileInput');
-        const delimiterInput = document.getElementById('delimiter');
-        const hasHeaderCheckbox = document.getElementById('hasHeader');
-        const mappingSection = document.getElementById('mappingSection');
-        const processButton = document.getElementById('processButton');
-        const messageArea = document.getElementById('messageArea');
-        const chartContainer = document.getElementById('chartContainer');
-        const sourceColumnSelect = document.getElementById('sourceColumn');
-        const sourceDateColumnSelect = document.getElementById('sourceDateColumn');
-        const incidenceDateColumnSelect = document.getElementById('incidenceDateColumn');
-        const dateFormatInput = document.getElementById('dateFormat');
-        
-        // --- Event Listeners ---
-        fileInput.addEventListener('change', handleFileSelect);
-        sourceDateColumnSelect.addEventListener('change', updateDateFormatDetection);
-        incidenceDateColumnSelect.addEventListener('change', updateDateFormatDetection);
-        processButton.addEventListener('click', handleProcessData);
+        const SOURCE_NAME_HINTS = ['source', 'src', 'hosp', 'hospital', 'reporting source', 'unit', 'facility', 'lab'];
+        const SOURCE_DATE_HINTS = ['source date', 'sourcedate', 'source_date', 'date', 'notif', 'report'];
+        const INCIDENCE_DATE_HINTS = ['incid', 'incidence', 'diag', 'diagnosis'];
 
-
-        /**
-         * Main handler for file selection. Reads the file and sets up the UI.
-         */
-        function handleFileSelect(event) {
-            const file = event.target.files[0];
-            if (!file) {
-                resetUI();
-                return;
-            }
-
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                fileTextContent = e.target.result;
-
-                const detectedDelimiter = detectDelimiter(fileTextContent);
-                delimiterInput.value = detectedDelimiter === '\t' ? 'Tab' : detectedDelimiter;
-                
-                const delimiter = getDelimiter();
-                const firstLine = fileTextContent.split('\n')[0].trim();
-                const headers = firstLine.split(delimiter);
-
-                if (headers.length <= 1 && fileTextContent.length > 0) {
-                     displayMessage('Could not detect columns. Is the auto-detected delimiter correct?', 'error');
-                     resetUI();
-                     return;
-                }
-                
-                fileHeaders = hasHeaderCheckbox.checked ? headers : headers.map((_, i) => `Column ${i + 1}`);
-                populateMappingDropdowns(fileHeaders);
-                updateDateFormatDetection();
-                
-                mappingSection.classList.remove('hidden');
-                processButton.disabled = false;
-                messageArea.innerHTML = '';
-            };
-            reader.onerror = () => {
-                displayMessage('Error reading file.', 'error');
-                resetUI();
-            };
-            reader.readAsText(file);
+        function splitLines(text) {
+            if (!text) return [];
+            const cleaned = text.charCodeAt(0) === 0xFEFF ? text.slice(1) : text;
+            return cleaned.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
         }
-        
-        /**
-         * Main handler for processing data and triggering visualization.
-         */
-        function handleProcessData() {
-            try {
-                const delimiter = getDelimiter();
-                const sourceCol = sourceColumnSelect.value;
-                const sourceDateCol = sourceDateColumnSelect.value;
-                const incidenceDateCol = incidenceDateColumnSelect.value;
-                const dateFormat = dateFormatInput.value.trim();
 
-                const sourceIndex = fileHeaders.indexOf(sourceCol);
-                const sourceDateIndex = fileHeaders.indexOf(sourceDateCol);
-                const incidenceDateIndex = fileHeaders.indexOf(incidenceDateCol);
-                
-                if (sourceIndex === -1 || sourceDateIndex === -1 || incidenceDateIndex === -1) {
-                    throw new Error("Invalid column mapping. Please re-check your selections.");
-                }
-                if (!dateFormat) {
-                    throw new Error("Date format is required. Please specify it (e.g., YYYYMMDD).");
-                }
+        function parseDelimitedLine(line, delimiter) {
+            if (line == null) return [];
+            if (!delimiter) return [line.trim()];
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+            const dLen = delimiter.length;
 
-                const lines = fileTextContent.split('\n');
-                const startLine = hasHeaderCheckbox.checked ? 1 : 0;
-                
-                const records = [];
-                for (let i = startLine; i < lines.length; i++) {
-                    const line = lines[i].trim();
-                    if (line) {
-                       const values = line.split(delimiter);
-                       if (values.length > Math.max(sourceIndex, sourceDateIndex, incidenceDateIndex)) {
-                           records.push(values);
-                       }
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === '"') {
+                    if (inQuotes && i + 1 < line.length && line[i + 1] === '"') {
+                        current += '"';
+                        i++;
+                    } else if (inQuotes) {
+                        inQuotes = false;
+                    } else if (current.trim().length === 0) {
+                        current = '';
+                        inQuotes = true;
+                    } else {
+                        current += '"';
                     }
-                }
-
-                originalAggregatedData = aggregateData(records, sourceIndex, sourceDateIndex, incidenceDateIndex, dateFormat);
-                activeSourceFilter = null;
-                
-                if (Object.keys(originalAggregatedData).length === 0) {
-                    displayMessage('No valid data found to visualize. Check your data, mappings, and date format.', 'error');
-                    chartContainer.classList.add('hidden');
+                } else if (!inQuotes && line.slice(i, i + dLen) === delimiter) {
+                    result.push(current.trim());
+                    current = '';
+                    i += dLen - 1;
                 } else {
-                    displayMessage('Data processed successfully. Chart generated below.', 'success');
-                    chartContainer.classList.remove('hidden');
-                    colorScale.domain(Object.keys(originalAggregatedData));
-                    drawLegend();
-                    drawChart(originalAggregatedData);
+                    current += ch;
                 }
-            } catch (error) {
-                console.error("Processing Error:", error);
-                displayMessage(`An error occurred: ${error.message}`, 'error');
-                chartContainer.classList.add('hidden');
             }
-        }
-        
-        /**
-         * Aggregates raw data into counts per source per month.
-         */
-        function aggregateData(records, srcIdx, srcDateIdx, incDateIdx, dateFormat) {
-            const monthlyCounts = {};
-            records.forEach(record => {
-                const source = record[srcIdx]?.trim();
-                let dateStr = record[srcDateIdx]?.trim();
-                if (!dateStr) {
-                    dateStr = record[incDateIdx]?.trim();
-                }
-                
-                const yearMonth = parseDate(dateStr, dateFormat);
-
-                if (source && yearMonth) {
-                    if (!monthlyCounts[source]) monthlyCounts[source] = {};
-                    if (!monthlyCounts[source][yearMonth]) monthlyCounts[source][yearMonth] = 0;
-                    monthlyCounts[source][yearMonth]++;
-                }
-            });
-            return monthlyCounts;
+            result.push(current.trim());
+            return result;
         }
 
-        // --- Auto-Detection Functions ---
         function detectDelimiter(text) {
             const delimiters = [',', '\t', '|', ';'];
-            const lines = text.split('\n').slice(0, 10);
+            const lines = splitLines(text).slice(0, 15);
             let bestDelimiter = ',';
             let maxConsistentCount = 0;
 
             delimiters.forEach(delimiter => {
-                let firstLineCount = -1;
+                let firstLineColCount = -1;
                 let consistentLines = 0;
-                for(const line of lines) {
+                for (const line of lines) {
                     const trimmedLine = line.trim();
                     if (trimmedLine === '') continue;
-                    const count = trimmedLine.split(delimiter).length - 1;
-                    if (count > 0) {
-                        if (firstLineCount === -1) {
-                            firstLineCount = count;
+                    const cols = parseDelimitedLine(trimmedLine, delimiter).length;
+                    if (cols > 1) {
+                        if (firstLineColCount === -1) {
+                            firstLineColCount = cols;
                             consistentLines = 1;
-                        } else if (count === firstLineCount) {
+                        } else if (cols === firstLineColCount) {
                             consistentLines++;
                         }
                     }
                 }
-                if (consistentLines > maxConsistentCount && firstLineCount > 0) {
+                if (consistentLines > maxConsistentCount && firstLineColCount > 1) {
                     maxConsistentCount = consistentLines;
                     bestDelimiter = delimiter;
                 }
@@ -374,25 +297,123 @@
             return bestDelimiter;
         }
 
+        /**
+         * Groups headers matching `<baseName><sep><integerSlot>` (e.g. source1/source2,
+         * source_date1/source_date2, HOSP_1/HOSP_2) when at least 2 distinct slot numbers exist.
+         */
+        function detectNumberedColumnGroups(headers) {
+            if (!Array.isArray(headers)) return [];
+            const rawGroups = new Map();
+            const pattern = /^(.+?)([_\-\s]?)(\d+)$/;
+
+            headers.forEach((rawHeader, index) => {
+                const header = (rawHeader || '').trim();
+                const match = pattern.exec(header);
+                if (!match) return;
+                const baseRaw = match[1].trim();
+                const sep = match[2] || '';
+                const slot = parseInt(match[3], 10);
+                if (!baseRaw || isNaN(slot) || slot < 1) return;
+
+                const key = `${baseRaw.toLowerCase()}::${sep}`;
+                if (!rawGroups.has(key)) {
+                    rawGroups.set(key, {
+                        key,
+                        baseName: baseRaw,
+                        separator: sep,
+                        lowestSlotSeen: slot,
+                        slotEntries: new Map()
+                    });
+                }
+                const entry = rawGroups.get(key);
+                if (slot < entry.lowestSlotSeen) {
+                    entry.lowestSlotSeen = slot;
+                    entry.baseName = baseRaw;
+                }
+                if (!entry.slotEntries.has(slot)) {
+                    entry.slotEntries.set(slot, { slot, index, header });
+                }
+            });
+
+            const groups = [];
+            rawGroups.forEach(entry => {
+                if (entry.slotEntries.size < 2) return;
+                const slots = Array.from(entry.slotEntries.values()).sort((a, b) => a.slot - b.slot);
+                const slotMap = new Map();
+                slots.forEach(s => slotMap.set(s.slot, s.index));
+                groups.push({
+                    key: entry.key,
+                    baseName: entry.baseName,
+                    separator: entry.separator,
+                    slots,
+                    slotMap
+                });
+            });
+            return groups;
+        }
+
+        function findBestGroup(groups, hints) {
+            if (!groups || groups.length === 0) return null;
+            for (const hint of hints) {
+                const found = groups.find(g => g.baseName.toLowerCase().includes(hint));
+                if (found) return found;
+            }
+            return null;
+        }
+
+        function shouldDefaultToTumourMode(groups) {
+            if (!groups || groups.length === 0) return false;
+            if (findBestGroup(groups, SOURCE_NAME_HINTS)) return true;
+            if (groups.some(g => g.slots[0]?.slot === 1 && (findBestGroup(groups, SOURCE_DATE_HINTS) !== null))) {
+                return true;
+            }
+            return groups.filter(g => g.slots[0]?.slot === 1).length >= 2;
+        }
+
         function detectDateFormat(sampleValues) {
             const formatScores = {
-                'YYYYMMDD': 0, 'YYYY-MM-DD': 0, 'MM/DD/YYYY': 0, 'DD.MM.YYYY': 0
+                'YYYYMMDD': 0,
+                'YYYY-MM-DD': 0,
+                'YYYY/MM/DD': 0,
+                'DD/MM/YYYY': 0,
+                'MM/DD/YYYY': 0,
+                'DD.MM.YYYY': 0
             };
             const formatRegex = {
                 'YYYYMMDD': /^\d{8}$/,
-                'YYYY-MM-DD': /^\d{4}-\d{2}-\d{2}$/,
-                'MM/DD/YYYY': /^\d{1,2}\/\d{1,2}\/\d{4}$/,
+                'YYYY-MM-DD': /^\d{4}-\d{1,2}-\d{1,2}$/,
+                'YYYY/MM/DD': /^\d{4}\/\d{1,2}\/\d{1,2}$/,
                 'DD.MM.YYYY': /^\d{1,2}\.\d{1,2}\.\d{4}$/
             };
-            
-            sampleValues.forEach(val => {
+            let slashFirstGt12 = 0;
+            let slashSecondGt12 = 0;
+            let slashMatches = 0;
+
+            (sampleValues || []).forEach(rawVal => {
+                const val = (rawVal || '').trim();
                 if (!val) return;
                 for (const format in formatRegex) {
                     if (formatRegex[format].test(val)) {
                         formatScores[format]++;
                     }
                 }
+                if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(val)) {
+                    slashMatches++;
+                    const parts = val.split('/');
+                    const p0 = parseInt(parts[0], 10);
+                    const p1 = parseInt(parts[1], 10);
+                    if (p0 > 12 && p0 <= 31) slashFirstGt12++;
+                    if (p1 > 12 && p1 <= 31) slashSecondGt12++;
+                }
             });
+
+            if (slashMatches > 0) {
+                if (slashFirstGt12 > slashSecondGt12) {
+                    formatScores['DD/MM/YYYY'] = slashMatches;
+                } else {
+                    formatScores['MM/DD/YYYY'] = slashMatches;
+                }
+            }
 
             let bestFormat = 'YYYYMMDD';
             let maxScore = 0;
@@ -405,228 +426,796 @@
             return bestFormat;
         }
 
-        function updateDateFormatDetection() {
-            if (!fileTextContent) return;
-            
-            const lines = fileTextContent.split('\n');
-            const startLine = hasHeaderCheckbox.checked ? 1 : 0;
-            const delimiter = getDelimiter();
-            const dateColumnName = sourceDateColumnSelect.value;
-            const dateColumnIndex = fileHeaders.indexOf(dateColumnName);
+        function parseDate(dateStr, format) {
+            if (!dateStr || !format) return null;
+            const trimmed = dateStr.trim();
+            if (!trimmed) return null;
+            let yearStr, monthStr, dayStr;
+            try {
+                switch (format.toUpperCase()) {
+                    case 'YYYYMMDD':
+                        if (!/^\d{8}$/.test(trimmed)) return null;
+                        yearStr = trimmed.substring(0, 4);
+                        monthStr = trimmed.substring(4, 6);
+                        dayStr = trimmed.substring(6, 8);
+                        break;
+                    case 'YYYY-MM-DD': {
+                        const parts = trimmed.split('-');
+                        if (parts.length !== 3) return null;
+                        yearStr = parts[0];
+                        monthStr = parts[1].padStart(2, '0');
+                        dayStr = parts[2];
+                        break;
+                    }
+                    case 'YYYY/MM/DD': {
+                        const parts = trimmed.split('/');
+                        if (parts.length !== 3 || parts[0].length !== 4) return null;
+                        yearStr = parts[0];
+                        monthStr = parts[1].padStart(2, '0');
+                        dayStr = parts[2];
+                        break;
+                    }
+                    case 'MM/DD/YYYY': {
+                        const parts = trimmed.split('/');
+                        if (parts.length !== 3 || parts[2].length !== 4) return null;
+                        yearStr = parts[2];
+                        monthStr = parts[0].padStart(2, '0');
+                        dayStr = parts[1];
+                        break;
+                    }
+                    case 'DD/MM/YYYY': {
+                        const parts = trimmed.split('/');
+                        if (parts.length !== 3 || parts[2].length !== 4) return null;
+                        yearStr = parts[2];
+                        monthStr = parts[1].padStart(2, '0');
+                        dayStr = parts[0];
+                        break;
+                    }
+                    case 'DD.MM.YYYY': {
+                        const parts = trimmed.split('.');
+                        if (parts.length !== 3 || parts[2].length !== 4) return null;
+                        yearStr = parts[2];
+                        monthStr = parts[1].padStart(2, '0');
+                        dayStr = parts[0];
+                        break;
+                    }
+                    default:
+                        return null;
+                }
+                const year = parseInt(yearStr, 10);
+                const month = parseInt(monthStr, 10);
+                const day = parseInt(dayStr, 10);
+                if (isNaN(year) || year < 1800 || year > 2200) return null;
+                if (isNaN(month) || month < 1 || month > 12) return null;
+                if (isNaN(day) || day < 1 || day > 99) return null; // allow CanReg unknown day 99 if valid month
+                return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}`;
+            } catch (e) {
+                return null;
+            }
+        }
 
-            if (dateColumnIndex === -1) return;
+        function parseDateWithFallback(dateStr, primaryFormat, secondaryFormat) {
+            if (!dateStr) return null;
+            let parsed = parseDate(dateStr, primaryFormat);
+            if (parsed) return parsed;
+            if (secondaryFormat && secondaryFormat.toUpperCase() !== (primaryFormat || '').toUpperCase()) {
+                parsed = parseDate(dateStr, secondaryFormat);
+                if (parsed) return parsed;
+            }
+            // CanReg5 source exports sometimes emit raw YYYYMMDD even when tumour dates are formatted
+            if ((primaryFormat || '').toUpperCase() !== 'YYYYMMDD') {
+                parsed = parseDate(dateStr, 'YYYYMMDD');
+                if (parsed) return parsed;
+            }
+            if ((primaryFormat || '').toUpperCase() !== 'YYYY-MM-DD') {
+                parsed = parseDate(dateStr, 'YYYY-MM-DD');
+                if (parsed) return parsed;
+            }
+            return null;
+        }
 
-            const sampleValues = [];
-            for (let i = startLine; i < Math.min(lines.length, startLine + 50); i++) {
-                const line = lines[i]?.trim();
-                if (line) {
-                    const values = line.split(delimiter);
-                    if (values.length > dateColumnIndex) {
-                        sampleValues.push(values[dateColumnIndex].trim());
+        function incrementMonthlyCount(monthlyCounts, source, yearMonth) {
+            if (!monthlyCounts[source]) monthlyCounts[source] = {};
+            if (!monthlyCounts[source][yearMonth]) monthlyCounts[source][yearMonth] = 0;
+            monthlyCounts[source][yearMonth]++;
+        }
+
+        function aggregateRowLevelData(records, srcIdx, srcDateIdx, incDateIdx, dateFormat, incDateFormat) {
+            const monthlyCounts = {};
+            let notificationsCounted = 0;
+            let fallbackUsedCount = 0;
+
+            records.forEach(record => {
+                if (srcIdx < 0 || srcIdx >= record.length) return;
+                const source = (record[srcIdx] || '').trim();
+                if (!source) return;
+
+                let yearMonth = null;
+                let usedFallback = false;
+                if (srcDateIdx >= 0 && srcDateIdx < record.length) {
+                    yearMonth = parseDateWithFallback(record[srcDateIdx], dateFormat, incDateFormat);
+                }
+                if (!yearMonth && incDateIdx >= 0 && incDateIdx < record.length) {
+                    yearMonth = parseDateWithFallback(record[incDateIdx], incDateFormat || dateFormat, dateFormat);
+                    if (yearMonth && srcDateIdx >= 0) {
+                        usedFallback = true;
+                    }
+                }
+
+                if (yearMonth) {
+                    incrementMonthlyCount(monthlyCounts, source, yearMonth);
+                    notificationsCounted++;
+                    if (usedFallback) fallbackUsedCount++;
+                }
+            });
+
+            return {
+                monthlyCounts,
+                stats: {
+                    rowsProcessed: records.length,
+                    notificationsCounted,
+                    fallbackUsedCount,
+                    deduplicatedSkippedCount: 0
+                }
+            };
+        }
+
+        function aggregateTumourLevelData(
+            records,
+            sourceGroup,
+            sourceDateGroup,
+            incDateIdx,
+            dateFormat,
+            incDateFormat,
+            deduplicatePerTumour
+        ) {
+            const monthlyCounts = {};
+            let notificationsCounted = 0;
+            let fallbackUsedCount = 0;
+            let deduplicatedSkippedCount = 0;
+
+            if (!sourceGroup || !Array.isArray(sourceGroup.slots)) {
+                return {
+                    monthlyCounts,
+                    stats: {
+                        rowsProcessed: records.length,
+                        notificationsCounted: 0,
+                        fallbackUsedCount: 0,
+                        deduplicatedSkippedCount: 0
+                    }
+                };
+            }
+
+            records.forEach(record => {
+                const incDateStr = (incDateIdx >= 0 && incDateIdx < record.length) ? record[incDateIdx] : '';
+                const incYearMonth = incDateStr
+                    ? parseDateWithFallback(incDateStr, incDateFormat || dateFormat, dateFormat)
+                    : null;
+
+                if (!deduplicatePerTumour) {
+                    for (const slotInfo of sourceGroup.slots) {
+                        if (slotInfo.index < 0 || slotInfo.index >= record.length) continue;
+                        const source = (record[slotInfo.index] || '').trim();
+                        if (!source) continue;
+
+                        const dateColIdx = (sourceDateGroup && sourceDateGroup.slotMap.has(slotInfo.slot))
+                            ? sourceDateGroup.slotMap.get(slotInfo.slot)
+                            : -1;
+                        let yearMonth = null;
+                        let usedFallback = false;
+
+                        if (dateColIdx >= 0 && dateColIdx < record.length) {
+                            yearMonth = parseDateWithFallback(record[dateColIdx], dateFormat, incDateFormat);
+                        }
+                        if (!yearMonth && incYearMonth) {
+                            yearMonth = incYearMonth;
+                            if (sourceDateGroup) usedFallback = true;
+                        }
+
+                        if (yearMonth) {
+                            incrementMonthlyCount(monthlyCounts, source, yearMonth);
+                            notificationsCounted++;
+                            if (usedFallback) fallbackUsedCount++;
+                        }
+                    }
+                } else {
+                    const perSource = new Map();
+                    for (const slotInfo of sourceGroup.slots) {
+                        if (slotInfo.index < 0 || slotInfo.index >= record.length) continue;
+                        const source = (record[slotInfo.index] || '').trim();
+                        if (!source) continue;
+
+                        const dateColIdx = (sourceDateGroup && sourceDateGroup.slotMap.has(slotInfo.slot))
+                            ? sourceDateGroup.slotMap.get(slotInfo.slot)
+                            : -1;
+                        let yearMonth = null;
+                        let usedFallback = false;
+
+                        if (dateColIdx >= 0 && dateColIdx < record.length) {
+                            yearMonth = parseDateWithFallback(record[dateColIdx], dateFormat, incDateFormat);
+                        }
+                        if (!yearMonth && incYearMonth) {
+                            yearMonth = incYearMonth;
+                            if (sourceDateGroup) usedFallback = true;
+                        }
+                        if (!yearMonth) continue;
+
+                        if (!perSource.has(source)) {
+                            perSource.set(source, { yearMonth, usedFallback });
+                        } else {
+                            deduplicatedSkippedCount++;
+                            const existing = perSource.get(source);
+                            if (yearMonth < existing.yearMonth) {
+                                perSource.set(source, { yearMonth, usedFallback });
+                            }
+                        }
+                    }
+
+                    perSource.forEach((entry, source) => {
+                        incrementMonthlyCount(monthlyCounts, source, entry.yearMonth);
+                        notificationsCounted++;
+                        if (entry.usedFallback) fallbackUsedCount++;
+                    });
+                }
+            });
+
+            return {
+                monthlyCounts,
+                stats: {
+                    rowsProcessed: records.length,
+                    notificationsCounted,
+                    fallbackUsedCount,
+                    deduplicatedSkippedCount
+                }
+            };
+        }
+
+        // --- Browser Application Wiring ---
+        if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+            let fileTextContent = '';
+            let fileHeaders = [];
+            let numberedGroups = [];
+            let detectedIncidenceDateFormat = 'YYYYMMDD';
+            let originalAggregatedData = {};
+            let activeSourceFilter = null;
+            const colorScale = typeof d3 !== 'undefined' ? d3.scaleOrdinal(d3.schemeCategory10) : (() => '#3b82f6');
+
+            const fileInput = document.getElementById('fileInput');
+            const delimiterInput = document.getElementById('delimiter');
+            const hasHeaderCheckbox = document.getElementById('hasHeader');
+            const mappingSection = document.getElementById('mappingSection');
+            const layoutModeRowRadio = document.getElementById('layoutModeRow');
+            const layoutModeTumourRadio = document.getElementById('layoutModeTumour');
+            const layoutDetectionInfo = document.getElementById('layoutDetectionInfo');
+            const processButton = document.getElementById('processButton');
+            const messageArea = document.getElementById('messageArea');
+            const chartContainer = document.getElementById('chartContainer');
+            const chartTitle = document.getElementById('chartTitle');
+            const sourceColumnLabel = document.getElementById('sourceColumnLabel');
+            const sourceDateColumnLabel = document.getElementById('sourceDateColumnLabel');
+            const sourceColumnSelect = document.getElementById('sourceColumn');
+            const sourceDateColumnSelect = document.getElementById('sourceDateColumn');
+            const incidenceDateColumnSelect = document.getElementById('incidenceDateColumn');
+            const dateFormatInput = document.getElementById('dateFormat');
+            const tumourOptionsBar = document.getElementById('tumourOptionsBar');
+            const deduplicatePerTumourCheckbox = document.getElementById('deduplicatePerTumour');
+            const slotMappingPreview = document.getElementById('slotMappingPreview');
+
+            fileInput.addEventListener('change', handleFileSelect);
+            delimiterInput.addEventListener('change', () => {
+                if (fileTextContent) initializeLoadedFile(false);
+            });
+            hasHeaderCheckbox.addEventListener('change', () => {
+                if (fileTextContent) initializeLoadedFile(true);
+            });
+            layoutModeRowRadio.addEventListener('change', handleLayoutModeChange);
+            layoutModeTumourRadio.addEventListener('change', handleLayoutModeChange);
+            sourceColumnSelect.addEventListener('change', updateSlotMappingPreview);
+            sourceDateColumnSelect.addEventListener('change', () => {
+                updateDateFormatDetection();
+                updateSlotMappingPreview();
+            });
+            incidenceDateColumnSelect.addEventListener('change', () => {
+                updateDateFormatDetection();
+                updateSlotMappingPreview();
+            });
+            processButton.addEventListener('click', handleProcessData);
+
+            function getLayoutMode() {
+                return layoutModeTumourRadio.checked ? 'tumour' : 'row';
+            }
+
+            function getDelimiter() {
+                const val = delimiterInput.value;
+                return val.toLowerCase() === 'tab' ? '\t' : val;
+            }
+
+            function handleFileSelect(event) {
+                const file = event.target.files[0];
+                if (!file) {
+                    resetUI();
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    fileTextContent = e.target.result || '';
+                    const detectedDelimiter = detectDelimiter(fileTextContent);
+                    delimiterInput.value = detectedDelimiter === '\t' ? 'Tab' : detectedDelimiter;
+                    initializeLoadedFile(true);
+                };
+                reader.onerror = () => {
+                    displayMessage('Error reading file.', 'error');
+                    resetUI();
+                };
+                reader.readAsText(file);
+            }
+
+            function initializeLoadedFile(autoChooseMode) {
+                const delimiter = getDelimiter();
+                const lines = splitLines(fileTextContent);
+                const firstNonEmpty = lines.find(l => l.trim().length > 0) || '';
+                const parsedFirst = parseDelimitedLine(firstNonEmpty, delimiter);
+
+                if (parsedFirst.length <= 1 && fileTextContent.trim().length > 0) {
+                    displayMessage('Could not detect columns. Is the auto-detected delimiter correct?', 'error');
+                    mappingSection.classList.add('hidden');
+                    processButton.disabled = true;
+                    return;
+                }
+
+                fileHeaders = hasHeaderCheckbox.checked
+                    ? parsedFirst
+                    : parsedFirst.map((_, i) => `Column ${i + 1}`);
+                numberedGroups = hasHeaderCheckbox.checked ? detectNumberedColumnGroups(fileHeaders) : [];
+
+                if (autoChooseMode) {
+                    const useTumour = shouldDefaultToTumourMode(numberedGroups);
+                    layoutModeTumourRadio.checked = useTumour;
+                    layoutModeRowRadio.checked = !useTumour;
+                }
+
+                renderLayoutModeUI();
+                mappingSection.classList.remove('hidden');
+                processButton.disabled = false;
+                messageArea.innerHTML = '';
+            }
+
+            function handleLayoutModeChange() {
+                if (!fileHeaders.length) return;
+                renderLayoutModeUI();
+            }
+
+            function renderLayoutModeUI() {
+                const mode = getLayoutMode();
+                updateLayoutDetectionBanner(mode);
+                populateMappingDropdowns(mode);
+                updateDateFormatDetection();
+                updateSlotMappingPreview();
+            }
+
+            function updateLayoutDetectionBanner(mode) {
+                layoutDetectionInfo.classList.remove('hidden', 'text-blue-700', 'text-amber-700', 'text-gray-600');
+                if (!hasHeaderCheckbox.checked) {
+                    layoutDetectionInfo.textContent = 'Header row is unchecked — numbered source columns require a header row.';
+                    layoutDetectionInfo.classList.add('text-amber-700');
+                    return;
+                }
+                if (numberedGroups.length > 0) {
+                    const summary = numberedGroups
+                        .slice(0, 3)
+                        .map(g => `${g.baseName} (${g.slots.length} slots: ${g.slots[0].header}..${g.slots[g.slots.length - 1].header})`)
+                        .join('; ');
+                    layoutDetectionInfo.textContent = `Detected repeating numbered series: ${summary}${numberedGroups.length > 3 ? '; ...' : ''}.`;
+                    layoutDetectionInfo.classList.add('text-blue-700');
+                } else if (mode === 'tumour') {
+                    layoutDetectionInfo.textContent = 'No repeating numbered column series (e.g. source1, source2) were found in the header row. Switch to "One row per source record" if this is a Source + Tumour export.';
+                    layoutDetectionInfo.classList.add('text-amber-700');
+                } else {
+                    layoutDetectionInfo.textContent = 'Detected single-row-per-source layout (no repeating numbered source columns).';
+                    layoutDetectionInfo.classList.add('text-gray-600');
+                }
+            }
+
+            function populateMappingDropdowns(mode) {
+                const addOption = (select, value, label) => {
+                    const opt = document.createElement('option');
+                    opt.value = value;
+                    opt.textContent = label;
+                    select.appendChild(opt);
+                };
+                const selectFirstMatching = (select, hints) => {
+                    for (const hint of hints) {
+                        const match = Array.from(select.options).find(
+                            o => o.value !== '' && o.textContent.toLowerCase().includes(hint)
+                        );
+                        if (match) {
+                            select.value = match.value;
+                            return true;
+                        }
+                    }
+                    return false;
+                };
+
+                sourceColumnSelect.innerHTML = '';
+                sourceDateColumnSelect.innerHTML = '';
+                incidenceDateColumnSelect.innerHTML = '';
+
+                if (mode === 'tumour') {
+                    sourceColumnLabel.textContent = 'Source Column Series:';
+                    sourceDateColumnLabel.textContent = 'Source Date Column Series:';
+                    tumourOptionsBar.classList.remove('hidden');
+
+                    addOption(sourceDateColumnSelect, '', '(None \u2014 always use Incidence Date)');
+                    numberedGroups.forEach(group => {
+                        const first = group.slots[0].header;
+                        const last = group.slots[group.slots.length - 1].header;
+                        const label = `${group.baseName} (${group.slots.length} slots: ${first} \u2026 ${last})`;
+                        addOption(sourceColumnSelect, group.key, label);
+                        addOption(sourceDateColumnSelect, group.key, label);
+                    });
+
+                    // Auto-select Source series & Source Date series
+                    const bestSrc = findBestGroup(numberedGroups, SOURCE_NAME_HINTS);
+                    if (bestSrc) sourceColumnSelect.value = bestSrc.key;
+
+                    const remainingGroups = numberedGroups.filter(g => !bestSrc || g.key !== bestSrc.key);
+                    const bestDate = findBestGroup(remainingGroups, SOURCE_DATE_HINTS)
+                        || findBestGroup(numberedGroups, ['source_date', 'sourcedate', 'notif']);
+                    if (bestDate) {
+                        sourceDateColumnSelect.value = bestDate.key;
+                    } else {
+                        sourceDateColumnSelect.value = '';
+                    }
+
+                    // Incidence date dropdown: non-repeating columns first, then all others
+                    const repeatingIndices = new Set();
+                    numberedGroups.forEach(g => g.slots.forEach(s => repeatingIndices.add(s.index)));
+                    addOption(incidenceDateColumnSelect, '', '(None)');
+                    fileHeaders.forEach((header, idx) => {
+                        if (!repeatingIndices.has(idx)) addOption(incidenceDateColumnSelect, header, header);
+                    });
+                    fileHeaders.forEach((header, idx) => {
+                        if (repeatingIndices.has(idx)) addOption(incidenceDateColumnSelect, header, `${header} (numbered)`);
+                    });
+                    if (!selectFirstMatching(incidenceDateColumnSelect, INCIDENCE_DATE_HINTS)) {
+                        incidenceDateColumnSelect.value = '';
+                    }
+                } else {
+                    sourceColumnLabel.textContent = 'Source Column:';
+                    sourceDateColumnLabel.textContent = 'Source Date Column:';
+                    tumourOptionsBar.classList.add('hidden');
+
+                    addOption(sourceDateColumnSelect, '', '(None \u2014 always use Incidence Date)');
+                    addOption(incidenceDateColumnSelect, '', '(None)');
+
+                    fileHeaders.forEach(header => {
+                        addOption(sourceColumnSelect, header, header);
+                        addOption(sourceDateColumnSelect, header, header);
+                        addOption(incidenceDateColumnSelect, header, header);
+                    });
+
+                    selectFirstMatching(sourceColumnSelect, SOURCE_NAME_HINTS);
+                    if (!selectFirstMatching(sourceDateColumnSelect, SOURCE_DATE_HINTS)) {
+                        sourceDateColumnSelect.value = '';
+                    }
+                    if (!selectFirstMatching(incidenceDateColumnSelect, INCIDENCE_DATE_HINTS)) {
+                        incidenceDateColumnSelect.value = '';
                     }
                 }
             }
-            const detectedFormat = detectDateFormat(sampleValues);
-            dateFormatInput.value = detectedFormat;
-        }
-        
-        function parseDate(dateStr, format) {
-            if (!dateStr) return null;
-            let year, month;
-            try {
-                switch(format.toUpperCase()) {
-                    case 'YYYYMMDD':
-                        if (dateStr.length !== 8) return null;
-                        year = dateStr.substring(0, 4);
-                        month = dateStr.substring(4, 6);
-                        break;
-                    case 'YYYY-MM-DD':
-                        const partsYMD = dateStr.split('-');
-                        if(partsYMD.length !== 3) return null;
-                        year = partsYMD[0];
-                        month = partsYMD[1];
-                        break;
-                    case 'MM/DD/YYYY':
-                        const partsMDY = dateStr.split('/');
-                        if(partsMDY.length !== 3) return null;
-                        year = partsMDY[2];
-                        month = partsMDY[0].padStart(2, '0');
-                        break;
-                    case 'DD.MM.YYYY':
-                         const partsDMY = dateStr.split('.');
-                        if(partsDMY.length !== 3) return null;
-                        year = partsDMY[2];
-                        month = partsDMY[1].padStart(2, '0');
-                        break;
-                    default: return null;
+
+            function updateSlotMappingPreview() {
+                if (getLayoutMode() !== 'tumour') {
+                    slotMappingPreview.textContent = '';
+                    return;
                 }
-                if (isNaN(parseInt(year)) || isNaN(parseInt(month)) || parseInt(month) < 1 || parseInt(month) > 12) return null;
-                return `${year}-${month}`;
-            } catch (e) { return null; }
-        }
-        
-        // --- UI and Charting Functions ---
-        function drawLegend() {
-            const allSources = Object.keys(originalAggregatedData);
-            const legend = d3.select("#legend");
-            legend.selectAll("*").remove();
+                const srcGroup = numberedGroups.find(g => g.key === sourceColumnSelect.value);
+                const dateGroup = numberedGroups.find(g => g.key === sourceDateColumnSelect.value) || null;
+                const incCol = incidenceDateColumnSelect.value;
 
-            const legendItems = legend.selectAll(".legend-item")
-                .data(allSources).enter().append("div")
-                .attr("class", "legend-item")
-                .on("click", (event, d) => {
-                    activeSourceFilter = activeSourceFilter === d ? null : d;
-                    drawChart(activeSourceFilter ? { [d]: originalAggregatedData[d] } : originalAggregatedData);
-                    drawLegend();
+                if (!srcGroup) {
+                    slotMappingPreview.textContent = 'No source column series selected.';
+                    return;
+                }
+
+                const maxShow = 6;
+                const slotStrings = srcGroup.slots.slice(0, maxShow).map(slotInfo => {
+                    const dateHeader = (dateGroup && dateGroup.slotMap.has(slotInfo.slot))
+                        ? fileHeaders[dateGroup.slotMap.get(slotInfo.slot)]
+                        : (incCol ? `${incCol} (fallback)` : 'no date');
+                    return `[${slotInfo.slot}] ${slotInfo.header} \u2192 ${dateHeader}`;
                 });
-
-            legendItems.append("div").attr("class", "legend-color").style("background-color", d => colorScale(d));
-            legendItems.append("span").text(d => d);
-            
-            legendItems.each(function(d) {
-                d3.select(this)
-                  .classed("active", activeSourceFilter && d === activeSourceFilter)
-                  .classed("inactive", activeSourceFilter && d !== activeSourceFilter);
-            });
-        }
-
-        /**
-         * Draws the bar chart and trend line.
-         */
-        function drawChart(data) {
-            const chartSvg = d3.select("#chart");
-            chartSvg.selectAll("*").remove(); 
-            d3.select(".tooltip").style("opacity", 0);
-
-            // --- Data preparation for chart ---
-            const allMonths = new Set();
-            Object.keys(originalAggregatedData).forEach(source => Object.keys(originalAggregatedData[source]).forEach(month => allMonths.add(month)));
-            const sortedMonths = Array.from(allMonths).sort();
-            const sources = Object.keys(data);
-            
-            const stackedData = sortedMonths.map(month => {
-                const entry = { month, total: 0 };
-                sources.forEach(source => {
-                    const value = data[source]?.[month] || 0;
-                    entry[source] = value;
-                    entry.total += value;
-                });
-                return entry;
-            });
-            
-            const series = d3.stack().keys(sources)(stackedData);
-            
-            // --- Chart setup ---
-            const margin = { top: 20, right: 30, bottom: 60, left: 60 };
-            const containerWidth = document.getElementById('chartContainer').clientWidth;
-            const width = containerWidth > 0 ? containerWidth - margin.left - margin.right : 600;
-            const height = 500 - margin.top - margin.bottom;
-
-            chartSvg.attr("width", width + margin.left + margin.right).attr("height", height + margin.top + margin.bottom);
-            const g = chartSvg.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
-
-            // --- Scales ---
-            const xScale = d3.scaleBand().domain(sortedMonths).range([0, width]).padding(0.2);
-            const yScale = d3.scaleLinear().domain([0, d3.max(series, d => d3.max(d, d => d[1]))]).nice().range([height, 0]);
-
-            // --- Axes ---
-            const xAxis = g.append("g").attr("transform", `translate(0,${height})`).call(d3.axisBottom(xScale).tickFormat((d,i) => i % Math.ceil(sortedMonths.length / (width/80)) === 0 ? d : ""));
-            xAxis.selectAll("text").attr("transform", "rotate(-45)").style("text-anchor", "end");
-            g.append("g").call(d3.axisLeft(yScale));
-
-            // --- Axis Labels ---
-            chartSvg.append("text").attr("class", "axis-label").attr("text-anchor", "middle").attr("x", margin.left + width / 2).attr("y", height + margin.top + margin.bottom - 5).text("Month (YYYY-MM)");
-            chartSvg.append("text").attr("class", "axis-label").attr("text-anchor", "middle").attr("transform", "rotate(-90)").attr("y", 15).attr("x", -height / 2 - margin.top).text("Number of Records");
-
-            // --- Tooltip ---
-            const tooltip = d3.select(".tooltip");
-            
-            // --- Draw Bars ---
-            g.selectAll("g.layer").data(series).enter().append("g")
-                .attr("class", "layer").attr("fill", d => colorScale(d.key))
-                .selectAll("rect").data(d => d).enter().append("rect")
-                .attr("x", d => xScale(d.data.month))
-                .attr("y", d => yScale(d[1]))
-                .attr("height", d => yScale(d[0]) - yScale(d[1]))
-                .attr("width", xScale.bandwidth())
-                .on("mouseover", function(event, d) {
-                    const sourceKey = d3.select(this.parentNode).datum().key;
-                    const count = d.data[sourceKey];
-                    tooltip.transition().duration(200).style("opacity", .9);
-                    tooltip.html(`Source: ${sourceKey}<br>Month: ${d.data.month}<br>Records: ${count}`)
-                        .style("left", (event.pageX + 5) + "px").style("top", (event.pageY - 28) + "px");
-                })
-                .on("mouseout", () => tooltip.transition().duration(500).style("opacity", 0));
-                
-            // --- Trend Line Calculation ---
-            const yearlyAverages = d3.rollup(stackedData, 
-                v => d3.mean(v, d => d.total), 
-                d => d.month.substring(0, 4)
-            );
-            
-            const trendLineData = Array.from(yearlyAverages, ([year, avg]) => {
-                // Find all months for the current year to calculate the midpoint X
-                const monthsOfYear = sortedMonths.filter(m => m.startsWith(year));
-                const firstMonthX = xScale(monthsOfYear[0]) + xScale.bandwidth() / 2;
-                const lastMonthX = xScale(monthsOfYear[monthsOfYear.length - 1]) + xScale.bandwidth() / 2;
-                
-                return {
-                    x: (firstMonthX + lastMonthX) / 2,
-                    y: yScale(avg)
-                };
-            }).filter(d => !isNaN(d.x)); // Filter out any potential NaN values if a year has no data
-            
-            // --- Draw Trend Line ---
-            if (trendLineData.length > 1) {
-                const line = d3.line().x(d => d.x).y(d => d.y);
-                g.append("path")
-                    .datum(trendLineData)
-                    .attr("class", "trend-line")
-                    .attr("d", line);
+                const more = srcGroup.slots.length > maxShow ? ` \u2026 (+${srcGroup.slots.length - maxShow} more)` : '';
+                const fallbackText = incCol ? ` | Fallback: ${incCol}` : ' | No fallback column';
+                slotMappingPreview.textContent = `Slots (${srcGroup.slots.length}): ${slotStrings.join(' \u00b7 ')}${more}${fallbackText}`;
             }
-        }
 
-        function getDelimiter() {
-            const val = delimiterInput.value;
-            return val.toLowerCase() === 'tab' ? '\t' : val;
-        }
-        
-        function populateMappingDropdowns(headers) {
-            [sourceColumnSelect, sourceDateColumnSelect, incidenceDateColumnSelect].forEach(select => {
-                select.innerHTML = '';
-                headers.forEach(header => {
-                    const option = document.createElement('option');
-                    option.value = header;
-                    option.textContent = header;
-                    select.appendChild(option);
-                });
-            });
-            const selectIfPresent = (select, names) => {
-                for (const name of names) {
-                    const opt = Array.from(select.options).find(o => o.value.toLowerCase().includes(name));
-                    if(opt) { select.value = opt.value; break; }
+            function collectSampleValuesForColumns(colIndices, maxLines = 80) {
+                const lines = splitLines(fileTextContent);
+                const startLine = hasHeaderCheckbox.checked ? 1 : 0;
+                const delimiter = getDelimiter();
+                const samples = [];
+                const endLine = Math.min(lines.length, startLine + maxLines);
+
+                for (let i = startLine; i < endLine; i++) {
+                    const line = (lines[i] || '').trim();
+                    if (!line) continue;
+                    const values = parseDelimitedLine(line, delimiter);
+                    for (const idx of colIndices) {
+                        if (idx >= 0 && idx < values.length && values[idx]) {
+                            samples.push(values[idx]);
+                        }
+                    }
                 }
-            };
-            selectIfPresent(sourceColumnSelect, ['source', 'src', 'hosp', 'hospital', 'reporting source', 'unit']);
-            selectIfPresent(sourceDateColumnSelect, ['source date', 'sourcedate', 'date', 'notif']);
-            selectIfPresent(incidenceDateColumnSelect, ['incid', 'incidence', 'diag', 'diagnosis']);
-        }
+                return samples;
+            }
 
-        function displayMessage(text, type) {
-            const colorClass = type === 'error' ? 'text-red-600' : 'text-green-600';
-            messageArea.innerHTML = `<p class="p-3 rounded-lg bg-${type === 'error' ? 'red' : 'green'}-100 ${colorClass}">${text}</p>`;
-        }
-        
-        function resetUI() {
-            mappingSection.classList.add('hidden');
-            chartContainer.classList.add('hidden');
-            processButton.disabled = true;
-            fileInput.value = '';
-            delimiterInput.value = '';
-            dateFormatInput.value = '';
-            fileTextContent = '';
-            originalAggregatedData = {};
-            activeSourceFilter = null;
+            function updateDateFormatDetection() {
+                if (!fileTextContent) return;
+
+                const incCol = incidenceDateColumnSelect.value;
+                const incIdx = incCol ? fileHeaders.indexOf(incCol) : -1;
+                if (incIdx >= 0) {
+                    const incSamples = collectSampleValuesForColumns([incIdx]);
+                    detectedIncidenceDateFormat = incSamples.length > 0 ? detectDateFormat(incSamples) : 'YYYYMMDD';
+                } else {
+                    detectedIncidenceDateFormat = 'YYYYMMDD';
+                }
+
+                let primaryColIndices = [];
+                if (getLayoutMode() === 'tumour') {
+                    const dateGroup = numberedGroups.find(g => g.key === sourceDateColumnSelect.value);
+                    if (dateGroup) {
+                        primaryColIndices = dateGroup.slots.map(s => s.index);
+                    }
+                } else if (sourceDateColumnSelect.value) {
+                    const idx = fileHeaders.indexOf(sourceDateColumnSelect.value);
+                    if (idx >= 0) primaryColIndices = [idx];
+                }
+
+                let samples = primaryColIndices.length > 0 ? collectSampleValuesForColumns(primaryColIndices) : [];
+                if (samples.length === 0 && incIdx >= 0) {
+                    samples = collectSampleValuesForColumns([incIdx]);
+                }
+                dateFormatInput.value = detectDateFormat(samples);
+            }
+
+            function handleProcessData() {
+                try {
+                    const delimiter = getDelimiter();
+                    const mode = getLayoutMode();
+                    const dateFormat = dateFormatInput.value.trim();
+                    const incCol = incidenceDateColumnSelect.value;
+                    const incDateIdx = incCol ? fileHeaders.indexOf(incCol) : -1;
+
+                    if (!dateFormat) {
+                        throw new Error('Date format is required. Please specify it (e.g., YYYYMMDD).');
+                    }
+
+                    const lines = splitLines(fileTextContent);
+                    const startLine = hasHeaderCheckbox.checked ? 1 : 0;
+                    const records = [];
+                    for (let i = startLine; i < lines.length; i++) {
+                        const line = lines[i].trim();
+                        if (line) {
+                            records.push(parseDelimitedLine(line, delimiter));
+                        }
+                    }
+
+                    let result;
+                    if (mode === 'tumour') {
+                        const sourceGroup = numberedGroups.find(g => g.key === sourceColumnSelect.value);
+                        const sourceDateGroup = numberedGroups.find(g => g.key === sourceDateColumnSelect.value) || null;
+                        if (!sourceGroup) {
+                            throw new Error('No numbered Source Column Series is available for tumour-level mode.');
+                        }
+                        if (!sourceDateGroup && incDateIdx === -1) {
+                            throw new Error('Select a Source Date Column Series or an Incidence Date Column.');
+                        }
+                        result = aggregateTumourLevelData(
+                            records,
+                            sourceGroup,
+                            sourceDateGroup,
+                            incDateIdx,
+                            dateFormat,
+                            detectedIncidenceDateFormat,
+                            deduplicatePerTumourCheckbox.checked
+                        );
+                    } else {
+                        const srcIdx = fileHeaders.indexOf(sourceColumnSelect.value);
+                        const srcDateIdx = sourceDateColumnSelect.value ? fileHeaders.indexOf(sourceDateColumnSelect.value) : -1;
+                        if (srcIdx === -1) {
+                            throw new Error('Please select a valid Source Column.');
+                        }
+                        if (srcDateIdx === -1 && incDateIdx === -1) {
+                            throw new Error('Select a Source Date Column or an Incidence Date Column.');
+                        }
+                        result = aggregateRowLevelData(
+                            records,
+                            srcIdx,
+                            srcDateIdx,
+                            incDateIdx,
+                            dateFormat,
+                            detectedIncidenceDateFormat
+                        );
+                    }
+
+                    originalAggregatedData = result.monthlyCounts;
+                    activeSourceFilter = null;
+                    const numSources = Object.keys(originalAggregatedData).length;
+
+                    if (numSources === 0) {
+                        displayMessage('No valid data found to visualize. Check your data, mappings, and date format.', 'error');
+                        chartContainer.classList.add('hidden');
+                    } else {
+                        const st = result.stats;
+                        const rowWord = mode === 'tumour' ? 'tumours' : 'rows';
+                        const parts = [
+                            `Processed ${st.rowsProcessed.toLocaleString()} ${rowWord} \u2192 ${st.notificationsCounted.toLocaleString()} notifications across ${numSources} sources`
+                        ];
+                        if (st.fallbackUsedCount > 0) {
+                            parts.push(`${st.fallbackUsedCount.toLocaleString()} used Incidence Date fallback`);
+                        }
+                        if (st.deduplicatedSkippedCount > 0) {
+                            parts.push(`${st.deduplicatedSkippedCount.toLocaleString()} repeated tumour-source slots merged`);
+                        }
+                        displayMessage(`${parts.join(' \u00b7 ')}. Chart generated below.`, 'success');
+
+                        chartTitle.textContent = (mode === 'tumour' && deduplicatePerTumourCheckbox.checked)
+                            ? 'Unique Tumour-Source Registrations per Month by Source'
+                            : 'Records per Month by Source';
+                        chartContainer.classList.remove('hidden');
+                        colorScale.domain(Object.keys(originalAggregatedData));
+                        drawLegend();
+                        drawChart(originalAggregatedData);
+                    }
+                } catch (error) {
+                    console.error('Processing Error:', error);
+                    displayMessage(`An error occurred: ${error.message}`, 'error');
+                    chartContainer.classList.add('hidden');
+                }
+            }
+
+            function drawLegend() {
+                const allSources = Object.keys(originalAggregatedData);
+                const legend = d3.select('#legend');
+                legend.selectAll('*').remove();
+
+                const legendItems = legend.selectAll('.legend-item')
+                    .data(allSources).enter().append('div')
+                    .attr('class', 'legend-item')
+                    .on('click', (event, d) => {
+                        activeSourceFilter = activeSourceFilter === d ? null : d;
+                        drawChart(activeSourceFilter ? { [d]: originalAggregatedData[d] } : originalAggregatedData);
+                        drawLegend();
+                    });
+
+                legendItems.append('div').attr('class', 'legend-color').style('background-color', d => colorScale(d));
+                legendItems.append('span').text(d => d);
+
+                legendItems.each(function (d) {
+                    d3.select(this)
+                        .classed('active', activeSourceFilter && d === activeSourceFilter)
+                        .classed('inactive', activeSourceFilter && d !== activeSourceFilter);
+                });
+            }
+
+            function drawChart(data) {
+                const chartSvg = d3.select('#chart');
+                chartSvg.selectAll('*').remove();
+                d3.select('.tooltip').style('opacity', 0);
+
+                const allMonths = new Set();
+                Object.keys(originalAggregatedData).forEach(source =>
+                    Object.keys(originalAggregatedData[source]).forEach(month => allMonths.add(month))
+                );
+                const sortedMonths = Array.from(allMonths).sort();
+                const sources = Object.keys(data);
+
+                const stackedData = sortedMonths.map(month => {
+                    const entry = { month, total: 0 };
+                    sources.forEach(source => {
+                        const value = data[source]?.[month] || 0;
+                        entry[source] = value;
+                        entry.total += value;
+                    });
+                    return entry;
+                });
+
+                const series = d3.stack().keys(sources)(stackedData);
+
+                const margin = { top: 20, right: 30, bottom: 60, left: 60 };
+                const containerWidth = document.getElementById('chartContainer').clientWidth;
+                const width = containerWidth > 0 ? containerWidth - margin.left - margin.right : 600;
+                const height = 500 - margin.top - margin.bottom;
+
+                chartSvg.attr('width', width + margin.left + margin.right).attr('height', height + margin.top + margin.bottom);
+                const g = chartSvg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+                const xScale = d3.scaleBand().domain(sortedMonths).range([0, width]).padding(0.2);
+                const yMax = d3.max(series, d => d3.max(d, d => d[1])) || 0;
+                const yScale = d3.scaleLinear().domain([0, yMax]).nice().range([height, 0]);
+
+                const step = Math.max(1, Math.ceil(sortedMonths.length / Math.max(1, width / 80)));
+                const xAxis = g.append('g')
+                    .attr('transform', `translate(0,${height})`)
+                    .call(d3.axisBottom(xScale).tickFormat((d, i) => i % step === 0 ? d : ''));
+                xAxis.selectAll('text').attr('transform', 'rotate(-45)').style('text-anchor', 'end');
+                g.append('g').call(d3.axisLeft(yScale));
+
+                chartSvg.append('text').attr('class', 'axis-label').attr('text-anchor', 'middle')
+                    .attr('x', margin.left + width / 2).attr('y', height + margin.top + margin.bottom - 5).text('Month (YYYY-MM)');
+                chartSvg.append('text').attr('class', 'axis-label').attr('text-anchor', 'middle')
+                    .attr('transform', 'rotate(-90)').attr('y', 15).attr('x', -height / 2 - margin.top).text('Number of Records');
+
+                const tooltip = d3.select('.tooltip');
+
+                g.selectAll('g.layer').data(series).enter().append('g')
+                    .attr('class', 'layer').attr('fill', d => colorScale(d.key))
+                    .selectAll('rect').data(d => d).enter().append('rect')
+                    .attr('x', d => xScale(d.data.month))
+                    .attr('y', d => yScale(d[1]))
+                    .attr('height', d => yScale(d[0]) - yScale(d[1]))
+                    .attr('width', xScale.bandwidth())
+                    .on('mouseover', function (event, d) {
+                        const sourceKey = d3.select(this.parentNode).datum().key;
+                        const count = d.data[sourceKey];
+                        tooltip.transition().duration(200).style('opacity', 0.9);
+                        tooltip.html(`Source: ${sourceKey}<br>Month: ${d.data.month}<br>Records: ${count}`)
+                            .style('left', (event.pageX + 5) + 'px')
+                            .style('top', (event.pageY - 28) + 'px');
+                    })
+                    .on('mouseout', () => tooltip.transition().duration(500).style('opacity', 0));
+
+                const yearlyAverages = d3.rollup(
+                    stackedData,
+                    v => d3.mean(v, d => d.total),
+                    d => d.month.substring(0, 4)
+                );
+
+                const trendLineData = Array.from(yearlyAverages, ([year, avg]) => {
+                    const monthsOfYear = sortedMonths.filter(m => m.startsWith(year));
+                    const firstMonthX = xScale(monthsOfYear[0]) + xScale.bandwidth() / 2;
+                    const lastMonthX = xScale(monthsOfYear[monthsOfYear.length - 1]) + xScale.bandwidth() / 2;
+                    return {
+                        x: (firstMonthX + lastMonthX) / 2,
+                        y: yScale(avg)
+                    };
+                }).filter(d => !isNaN(d.x));
+
+                if (trendLineData.length > 1) {
+                    const line = d3.line().x(d => d.x).y(d => d.y);
+                    g.append('path')
+                        .datum(trendLineData)
+                        .attr('class', 'trend-line')
+                        .attr('d', line);
+                }
+            }
+
+            function displayMessage(text, type) {
+                const classes = type === 'error'
+                    ? 'p-3 rounded-lg bg-red-100 text-red-700 border border-red-200'
+                    : 'p-3 rounded-lg bg-green-100 text-green-700 border border-green-200';
+                messageArea.innerHTML = `<p class="${classes}"></p>`;
+                messageArea.firstElementChild.textContent = text;
+            }
+
+            function resetUI() {
+                mappingSection.classList.add('hidden');
+                chartContainer.classList.add('hidden');
+                layoutDetectionInfo.classList.add('hidden');
+                tumourOptionsBar.classList.add('hidden');
+                processButton.disabled = true;
+                fileInput.value = '';
+                delimiterInput.value = '';
+                dateFormatInput.value = '';
+                fileTextContent = '';
+                fileHeaders = [];
+                numberedGroups = [];
+                originalAggregatedData = {};
+                activeSourceFilter = null;
+            }
         }
     </script>
 </body>
