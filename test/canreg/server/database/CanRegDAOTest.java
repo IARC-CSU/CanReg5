@@ -454,4 +454,126 @@ public class CanRegDAOTest {
             canreg.common.Tools.deleteFolderRecursively(tempRoot);
         }
     }
+
+    @Test
+    public void testGetDatabaseStatsMaxSourcesPerTumour() throws Exception {
+        assertEquals("Empty SOURCE table should report 0 max sources per tumour",
+                0, dao.getDatabaseStats().getMaxNumberOfSourcesPerTumourRecord());
+
+        Patient patient = new Patient();
+        patient.setVariable("RegNo", "20200010");
+        patient.setVariable("PatientRecordID", "2020001001");
+        assertTrue(dao.savePatient(patient) > 0);
+
+        Tumour t1 = new Tumour();
+        t1.setVariable("PatientIDtumourtable", "20200010");
+        t1.setVariable("PatientRecordIDtumourtable", "2020001001");
+        t1.setVariable("TumourID", "202000100101");
+        t1.setVariable("Top", "619");
+        t1.setVariable("Mor", "8140");
+        t1.setVariable("Beh", "3");
+        Source s1 = new Source();
+        s1.setVariable("TumourIDsourcetable", "202000100101");
+        s1.setVariable("SourceRecordID", "20200010010101");
+        Set<Source> sources1 = new LinkedHashSet<Source>();
+        sources1.add(s1);
+        t1.setSources(sources1);
+        assertTrue(dao.saveTumour(t1) > 0);
+
+        assertEquals(1, dao.getDatabaseStats().getMaxNumberOfSourcesPerTumourRecord());
+
+        Tumour t2 = new Tumour();
+        t2.setVariable("PatientIDtumourtable", "20200010");
+        t2.setVariable("PatientRecordIDtumourtable", "2020001001");
+        t2.setVariable("TumourID", "202000100102");
+        t2.setVariable("Top", "509");
+        t2.setVariable("Mor", "8500");
+        t2.setVariable("Beh", "3");
+        Set<Source> sources3 = new LinkedHashSet<Source>();
+        for (int i = 1; i <= 3; i++) {
+            Source s = new Source();
+            s.setVariable("TumourIDsourcetable", "202000100102");
+            s.setVariable("SourceRecordID", "2020001001020" + i);
+            sources3.add(s);
+        }
+        t2.setSources(sources3);
+        assertTrue(dao.saveTumour(t2) > 0);
+
+        assertEquals("Max sources per tumour should match tumour with 3 sources",
+                3, dao.getDatabaseStats().getMaxNumberOfSourcesPerTumourRecord());
+    }
+
+    @Test
+    public void testScrollableResultSetSurvivesInterleavedQueriesAndRelease() throws Exception {
+        for (int i = 1; i <= 15; i++) {
+            String patRegNo = String.format("2025%04d", i);
+            String patRecId = patRegNo + "01";
+            String tumId = patRecId + "01";
+
+            Patient p = new Patient();
+            p.setVariable("RegNo", patRegNo);
+            p.setVariable("PatientRecordID", patRecId);
+            assertTrue(dao.savePatient(p) > 0);
+
+            Tumour t = new Tumour();
+            t.setVariable("PatientIDtumourtable", patRegNo);
+            t.setVariable("PatientRecordIDtumourtable", patRecId);
+            t.setVariable("TumourID", tumId);
+            t.setVariable("Top", "619");
+            t.setVariable("Mor", "8140");
+            t.setVariable("Beh", "3");
+            Set<Source> srcs = new LinkedHashSet<Source>();
+            int numSrc = (i % 2) + 1;
+            for (int sIdx = 1; sIdx <= numSrc; sIdx++) {
+                Source s = new Source();
+                s.setVariable("TumourIDsourcetable", tumId);
+                s.setVariable("SourceRecordID", tumId + "0" + sIdx);
+                srcs.add(s);
+            }
+            t.setSources(srcs);
+            assertTrue(dao.saveTumour(t) > 0);
+        }
+
+        canreg.common.DatabaseFilter filter = new canreg.common.DatabaseFilter();
+        String mainRsId = dao.generateResultSetID();
+        canreg.common.cachingtableapi.DistributedTableDescription mainDesc =
+                dao.getDistributedTableDescriptionAndInitiateDatabaseQuery(
+                        filter, Globals.TUMOUR_AND_PATIENT_JOIN_TABLE_NAME, mainRsId);
+        assertEquals(15, mainDesc.getRowCount());
+
+        int tumIdCol = -1;
+        String[] cols = mainDesc.getColumnNames();
+        for (int c = 0; c < cols.length; c++) {
+            if ("TUMOURID".equalsIgnoreCase(cols[c])) {
+                tumIdCol = c;
+                break;
+            }
+        }
+        assertTrue(tumIdCol >= 0);
+
+        int totalRead = 0;
+        for (int offset = 0; offset < 15; offset += 3) {
+            Object[][] chunk = dao.retrieveRows(mainRsId, offset, Math.min(offset + 3, 15));
+            assertNotNull(chunk);
+            totalRead += chunk.length;
+            for (Object[] row : chunk) {
+                String tid = row[tumIdCol].toString();
+                Tumour fetched = dao.getTumourByTumourID(tid);
+                assertNotNull(fetched);
+                assertTrue(fetched.getSources().size() >= 1);
+
+                String secId = dao.generateResultSetID();
+                canreg.common.DatabaseFilter secFilter = new canreg.common.DatabaseFilter();
+                secFilter.setFilterString("TUMOURIDSOURCETABLE = '" + tid + "'");
+                canreg.common.cachingtableapi.DistributedTableDescription secDesc =
+                        dao.getDistributedTableDescriptionAndInitiateDatabaseQuery(
+                                secFilter, Globals.SOURCE_TABLE_NAME, secId);
+                Object[][] secRows = dao.retrieveRows(secId, 0, secDesc.getRowCount());
+                assertEquals(fetched.getSources().size(), secRows.length);
+                dao.releaseResultSet(secId);
+            }
+        }
+        assertEquals(15, totalRead);
+        dao.releaseResultSet(mainRsId);
+    }
 }

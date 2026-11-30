@@ -684,7 +684,10 @@ public class CanRegDAO {
             throws SQLException, UnknownTableException, DistributedTableDescriptionException {
         // distributedDataSources.remove(theUser);
         // ResultSet result;
-        Statement statement = connection.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);
+        Statement statement = connection.createStatement(
+                ResultSet.TYPE_SCROLL_INSENSITIVE,
+                ResultSet.CONCUR_READ_ONLY,
+                ResultSet.HOLD_CURSORS_OVER_COMMIT);
         // int rowCount = 0;
         DistributedTableDataSource dataSource;
 
@@ -2767,42 +2770,52 @@ public class CanRegDAO {
     }
 
     private Set<Source> getSourcesByTumourID(Object tumourID, boolean lock) throws SQLException, DistributedTableDescriptionException, UnknownTableException, RecordLockedException {
-        String recordIDVariableName = globalToolBox.translateStandardVariableNameToDatabaseListElement(Globals.StandardVariableNames.TumourIDSourceTable.toString()).getDatabaseVariableName();
+        Set<Source> sources = Collections.synchronizedSet(new LinkedHashSet<Source>());
+        if (tumourID == null) {
+            return sources;
+        }
+        String recordIDVariableName = globalToolBox.translateStandardVariableNameToDatabaseListElement(
+                Globals.StandardVariableNames.TumourIDSourceTable.toString()).getDatabaseVariableName();
+        String sql = "SELECT * FROM " + Globals.SCHEMA_NAME + "." + Globals.SOURCE_TABLE_NAME
+                + " WHERE " + recordIDVariableName + " = ?";
 
-        DatabaseFilter filter = new DatabaseFilter();
-        filter.setFilterString(recordIDVariableName + " = '" + tumourID + "' ");
-        DistributedTableDescription distributedTableDescription;
-        Object[][] rows;
-        try (Connection connection = getDbConnection()) {
-            distributedTableDescription = getDistributedTableDescriptionAndInitiateDatabaseQuery(
-                    connection, filter, Globals.SOURCE_TABLE_NAME, generateResultSetID());
-            int numberOfRecords = distributedTableDescription.getRowCount();
-
-            rows = retrieveRows(distributedTableDescription.getResultSetID(), 0, numberOfRecords);
-            releaseResultSet(distributedTableDescription.getResultSetID());
-
-            Set<Source> sources = Collections.synchronizedSet(new LinkedHashSet<Source>());
-
-            String[] columnNames = distributedTableDescription.getColumnNames();
-            int ids[] = new int[numberOfRecords];
-            boolean found = false;
-            int idColumnNumber = 0;
-
-            while (!found && idColumnNumber < columnNames.length) {
-                found = columnNames[idColumnNumber++].equalsIgnoreCase(Globals.SOURCE_TABLE_RECORD_ID_VARIABLE_NAME);
-            }
-            if (found) {
-                idColumnNumber--;
-                Source source;
-                for (Object[] row : rows) {
-                    int id = (Integer) row[idColumnNumber];
-                    source = (Source) getRecord(id, Globals.SOURCE_TABLE_NAME, lock);
+        Connection connection = getDbConnection();
+        try {
+            PreparedStatement stmt = getCachedPreparedStatement(connection, sql, false);
+            stmt.clearParameters();
+            stmt.setString(1, tumourID.toString());
+            try (ResultSet result = stmt.executeQuery()) {
+                ResultSetMetaData metadata = result.getMetaData();
+                int numberOfColumns = metadata.getColumnCount();
+                while (result.next()) {
+                    Source source = new Source();
+                    for (int i = 1; i <= numberOfColumns; i++) {
+                        String colName = metadata.getColumnName(i);
+                        if (metadata.getColumnType(i) == java.sql.Types.VARCHAR) {
+                            source.setVariable(colName, result.getString(i));
+                        } else if (metadata.getColumnType(i) == java.sql.Types.INTEGER) {
+                            int val = result.getInt(i);
+                            if (!result.wasNull()) {
+                                source.setVariable(colName, val);
+                            }
+                        }
+                    }
+                    if (lock) {
+                        Object sridObj = source.getVariable(Globals.SOURCE_TABLE_RECORD_ID_VARIABLE_NAME);
+                        if (sridObj instanceof Integer) {
+                            if (checkAndLockRecord((Integer) sridObj, Globals.SOURCE_TABLE_NAME)) {
+                                throw new RecordLockedException();
+                            }
+                        }
+                    }
                     sources.add(source);
                 }
             }
-
-            return sources;
+        } catch (SQLException sqle) {
+            invalidatePreparedStatement(sql, false);
+            throw sqle;
         }
+        return sources;
     }
 
     /**
@@ -3000,13 +3013,13 @@ public class CanRegDAO {
     public DatabaseStats getDatabaseStats() {
         DatabaseStats dbs = new DatabaseStats();
         try (Connection connection = getDbConnection();
-             Statement stmtMaxNumberOfSourcesPerTumourRecord = connection.prepareStatement
-                     (strMaxNumberOfSourcesPerTumourRecord)) {
-            ResultSet result = stmtMaxNumberOfSourcesPerTumourRecord.executeQuery(strMaxNumberOfSourcesPerTumourRecord);
-            result.next();
-            int maxNumberOfSourcesPerTumourRecord = result.getInt(1);
-            dbs.setMaxNumberOfSourcesPerTumourRecord(maxNumberOfSourcesPerTumourRecord);
-
+             PreparedStatement stmtMaxNumberOfSourcesPerTumourRecord = connection.prepareStatement(
+                     strMaxNumberOfSourcesPerTumourRecord);
+             ResultSet result = stmtMaxNumberOfSourcesPerTumourRecord.executeQuery()) {
+            if (result.next()) {
+                int maxNumberOfSourcesPerTumourRecord = result.getInt(1);
+                dbs.setMaxNumberOfSourcesPerTumourRecord(maxNumberOfSourcesPerTumourRecord);
+            }
         } catch (SQLException ex) {
             LOGGER.log(Level.SEVERE, null, ex);
         }
@@ -3234,20 +3247,14 @@ public class CanRegDAO {
             LOGGER.log(Level.INFO, "counterString: {}", counterStringBuilder);
         }
 
-        ResultSet countRowSet;
-        try {
-            // already a declared statement
-            countRowSet = statement.executeQuery(counterStringBuilder.toString() + " " + filterStringBuilder.toString());
+        try (ResultSet countRowSet = statement.executeQuery(counterStringBuilder.toString() + " " + filterStringBuilder.toString())) {
+            // Count the rows...
+            if (countRowSet.next()) {
+                rowCount = countRowSet.getInt(1);
+            }
         } catch (java.sql.SQLSyntaxErrorException ex) {
             throw ex;
         }
-
-        // Count the rows...
-        if (countRowSet.next()) {
-            rowCount = countRowSet.getInt(1);
-        }
-        // feed it to the garbage dump
-        countRowSet = null;
         if (filter.getSortByVariable() != null) {
             filterStringBuilder.append(" ORDER BY \"").append(canreg.common.Tools.toUpperCaseStandardized(filter.getSortByVariable())).append("\"");
         }
