@@ -77,10 +77,33 @@
     <div class="container mx-auto p-4 md:p-8">
         <header class="text-center mb-8">
             <h1 class="text-3xl md:text-4xl font-bold text-gray-900">Cancer Registry Completeness Analyzer</h1>
-            <p class="text-md text-gray-600 mt-2">Upload your data file to visualize the number of records per month by source.</p>
+            <p class="text-md text-gray-600 mt-2">Open a local CanReg5 export file to visualize the number of records per month by source.</p>
         </header>
 
         <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200">
+
+            <!-- Local Privacy & Security Disclaimer Banner -->
+            <div role="note" aria-label="Local browser processing privacy notice" class="mb-6 p-5 bg-emerald-50 border-2 border-emerald-400 rounded-xl shadow-sm">
+                <div class="flex items-start">
+                    <div class="flex-shrink-0 mt-0.5">
+                        <svg class="h-7 w-7 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                    </div>
+                    <div class="ml-3 flex-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 class="text-base md:text-lg font-bold text-emerald-950">100% Local Browser Processing &mdash; Your Data Never Leaves Your Computer</h2>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-200 text-emerald-900">Offline-Ready</span>
+                        </div>
+                        <p class="text-sm text-emerald-900 mt-1.5 leading-relaxed">
+                            All file reading, calculations, and charts run <strong>exclusively inside your web browser</strong>. No registry data is ever uploaded, transmitted to IARC, GitHub, or any external server, or stored once you close this tab.
+                        </p>
+                        <p class="text-xs text-emerald-800 mt-2">
+                            Once this page is open, you can disconnect from the internet and it will continue to work. As good practice, you only need to export non-identifying fields (<code class="font-mono bg-emerald-100 px-1 rounded">Source</code>, <code class="font-mono bg-emerald-100 px-1 rounded">Date</code>, <code class="font-mono bg-emerald-100 px-1 rounded">IncidenceDate</code>, and optionally <code class="font-mono bg-emerald-100 px-1 rounded">TumourID</code>).
+                        </p>
+                    </div>
+                </div>
+            </div>
 
             <!-- CanReg5 Export Instructions Banner -->
             <div class="mb-6 p-5 bg-blue-50 border border-blue-200 rounded-xl">
@@ -120,9 +143,17 @@
                 </div>
             </div>
 
-            <!-- Step 1: File Upload -->
+            <!-- Step 1: Open Local File -->
             <div class="mb-6">
-                <h2 class="text-xl font-semibold text-gray-800 border-b pb-2 mb-4">Step 1: Upload Your Data File</h2>
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2 mb-4">
+                    <h2 class="text-xl font-semibold text-gray-800">Step 1: Open Your Data File (Local Browser Only)</h2>
+                    <span class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                        <svg class="h-3.5 w-3.5 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                        Read locally in browser &mdash; nothing is uploaded
+                    </span>
+                </div>
                 <div class="grid md:grid-cols-2 gap-4 items-center">
                     <div>
                         <label for="fileInput" class="block text-sm font-medium text-gray-700 mb-2">Select a character-separated file (.csv, .txt, .tsv):</label>
