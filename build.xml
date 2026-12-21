@@ -233,12 +233,20 @@
     <target name="-build-mac-app" if="isMac">
         <echo>Creating macOS App Bundle...</echo>
         <exec executable="/bin/bash" failonerror="true">
+            <env key="BUNDLE_JRE" value="false"/>
             <arg value="helpers/create-mac-app.sh"/>
         </exec>
         <zip destfile="${dist.dir}/web/CanReg5-macOS.zip">
             <zipfileset dir="." includes="CanReg5.app/**" excludes="CanReg5.app/Contents/MacOS/CanReg5"/>
             <zipfileset dir="." includes="CanReg5.app/Contents/MacOS/CanReg5" filemode="755"/>
         </zip>
+    </target>
+
+    <target name="build-mac-dmg" depends="init" description="Build self-contained macOS DMG with bundled custom jlink Java 25 runtime">
+        <antcall target="-build-jlink-jre"/>
+        <exec executable="/bin/bash" failonerror="true">
+            <arg value="helpers/create-mac-dmg.sh"/>
+        </exec>
     </target>
 
     <target name="package-windows-with-r" depends="init" description="Package CanReg5-Windows-with-R.zip">
@@ -261,6 +269,34 @@
             <zipfileset dir="${dist.dir}/lib" prefix="lib"/>
             <zipfileset dir="r-runtime" prefix="r-runtime"/>
         </zip>
+    </target>
+
+    <property name="jlink.modules" value="java.base,java.desktop,java.logging,java.management,java.naming,java.prefs,java.rmi,java.security.jgss,java.sql,java.sql.rowset,java.xml,java.xml.crypto,jdk.crypto.ec,jdk.localedata,jdk.unsupported,jdk.xml.dom"/>
+
+    <target name="build-jlink-jre" depends="init" description="Build custom slim Java 25 runtime using jlink">
+        <antcall target="-build-jlink-jre"/>
+    </target>
+
+    <target name="-build-jlink-jre">
+        <delete dir="${dist.dir}/jre" failonerror="false"/>
+        <condition property="jlink.exec.name" value="jlink.exe" else="jlink">
+            <os family="windows"/>
+        </condition>
+        <condition property="jlink.bin" value="${java.home}/bin/${jlink.exec.name}" else="${jlink.exec.name}">
+            <available file="${java.home}/bin/${jlink.exec.name}"/>
+        </condition>
+        <echo>Building custom Java runtime at ${dist.dir}/jre using ${jlink.bin}...</echo>
+        <mkdir dir="${dist.dir}"/>
+        <exec executable="${jlink.bin}" failonerror="true">
+            <arg value="--add-modules"/>
+            <arg value="${jlink.modules}"/>
+            <arg value="--strip-debug"/>
+            <arg value="--no-man-pages"/>
+            <arg value="--no-header-files"/>
+            <arg value="--compress=zip-6"/>
+            <arg value="--output"/>
+            <arg value="${dist.dir}/jre"/>
+        </exec>
     </target>
 
     <target name="-post-jar">
