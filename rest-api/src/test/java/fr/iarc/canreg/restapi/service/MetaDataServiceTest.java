@@ -17,7 +17,7 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
@@ -34,10 +34,10 @@ import java.nio.file.StandardCopyOption;
 @ActiveProfiles("junit")
 class MetaDataServiceTest {
 
-    @MockBean
+    @MockitoBean
     private CanRegDAO canRegDAO;
 
-    @MockBean
+    @MockitoBean
     private CheckRecordService checkRecordService;
     
     @Autowired

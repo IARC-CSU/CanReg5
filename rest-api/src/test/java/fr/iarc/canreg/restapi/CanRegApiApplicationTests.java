@@ -4,17 +4,17 @@ import canreg.common.checks.CheckRecordService;
 import canreg.server.database.CanRegDAO;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.ActiveProfiles;
 
 @SpringBootTest
 @ActiveProfiles("junit")
 class CanRegApiApplicationTests {
 
-    @MockBean
+    @MockitoBean
     private CanRegDAO canRegDAO;
 
-    @MockBean
+    @MockitoBean
     private CheckRecordService checkRecordService;
     
     @Test

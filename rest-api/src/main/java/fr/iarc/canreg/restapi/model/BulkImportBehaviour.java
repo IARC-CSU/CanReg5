@@ -1,15 +1,15 @@
 package fr.iarc.canreg.restapi.model;
 
 /**
- * Import behaviour.
+ * Import behaviour for bulk CSV/TSV uploads.
  */
 public enum BulkImportBehaviour {
-    /** Create the records only. */
+    /** Create new records only; skip existing records. */
     CREATE_ONLY,
-    /** Reject if the record already exists. */
-    //REJECT,
-    /** Update: update only the variables with an input value not empty. */
-    //UPDATE,
-    /** Overwrite: update all the values, even the ones with an empty input value. */
-    //OVERWRITE
+    /** Reject/skip records that already exist without modifying them. */
+    REJECT,
+    /** Create new records; for existing records, update only non-empty input variables. */
+    UPDATE,
+    /** Create new records; for existing records, overwrite all non-internal variables (including empty values). */
+    OVERWRITE
 }

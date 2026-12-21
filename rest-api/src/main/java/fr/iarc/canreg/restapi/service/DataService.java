@@ -503,6 +503,163 @@ public class DataService {
         }
     }
 
+    /**
+     * Create a patient, or update/overwrite an existing patient matched by PatientRecordID.
+     * @param inputPatient  incoming patient record
+     * @param userName      authenticated user
+     * @param doWrite       true to write, false to validate only
+     * @param partialUpdate true to update only non-empty input values (UPDATE); false to overwrite all fields (OVERWRITE)
+     * @return resulting PatientDTO with any validation warnings
+     * @throws RecordLockedException if the existing record is locked
+     */
+    public PatientDTO upsertPatient(Patient inputPatient, String userName, boolean doWrite, boolean partialUpdate)
+            throws RecordLockedException {
+        try {
+            CanRegDAO dao = holdingDbHandler.getDaoForApiUser(userName);
+            int existingCount = dao.countPatientByPatientRecordID(inputPatient);
+            if (existingCount > 1) {
+                throw new ServerException("Update impossible, multiple patient records found");
+            }
+            if (existingCount == 0) {
+                return savePatient(inputPatient, userName, doWrite);
+            }
+            String recordIdVar = dao.getPatientRecordIDVariableName();
+            Patient existing = dao.getPatientByPatientRecordID((String) inputPatient.getVariable(recordIdVar));
+            if (existing == null) {
+                return savePatient(inputPatient, userName, doWrite);
+            }
+            Patient target = (Patient) prepareUpsertTarget(
+                    existing, inputPatient, Globals.PATIENT_TABLE_RECORD_ID_VARIABLE_NAME, partialUpdate);
+            List<CheckMessage> checkMessages = handleValidationResult(checkRecordService.checkPatient(target));
+            if (doWrite) {
+                if (!dao.editPatient(target, false)) {
+                    throw new ServerException(Constants.NOT_UPDATING);
+                }
+                audit(userName, "API_UPDATE_PATIENT", Globals.PATIENT_TABLE_NAME, 1,
+                        "patientRecordId=" + target.getVariable(recordIdVar));
+            }
+            return PatientDTO.from(target, checkMessages);
+        } catch (SQLException e) {
+            throw new ServerException("Error while updating a Patient: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Create a tumour, or update/overwrite an existing tumour matched by TumourID.
+     * @param inputTumour   incoming tumour record
+     * @param userName      authenticated user
+     * @param doWrite       true to write, false to validate only
+     * @param partialUpdate true to update only non-empty input values (UPDATE); false to overwrite all fields (OVERWRITE)
+     * @return resulting TumourDTO with any validation warnings
+     * @throws RecordLockedException if the existing record is locked
+     */
+    public TumourDTO upsertTumour(Tumour inputTumour, String userName, boolean doWrite, boolean partialUpdate)
+            throws RecordLockedException {
+        try {
+            CanRegDAO dao = holdingDbHandler.getDaoForApiUser(userName);
+            int existingCount = dao.countTumourByTumourID(inputTumour);
+            if (existingCount > 1) {
+                throw new ServerException(Constants.MULTIPLE_TUMOUR);
+            }
+            if (existingCount == 0) {
+                return saveTumour(inputTumour, userName, doWrite);
+            }
+            String tumourIdVar = dao.getTumourIDVariableName();
+            Tumour existing = dao.getTumourByTumourID((String) inputTumour.getVariable(tumourIdVar));
+            if (existing == null) {
+                return saveTumour(inputTumour, userName, doWrite);
+            }
+            Tumour target = (Tumour) prepareUpsertTarget(
+                    existing, inputTumour, Globals.TUMOUR_TABLE_RECORD_ID_VARIABLE_NAME, partialUpdate);
+            List<CheckMessage> checkMessages = handleValidationResult(checkRecordService.checkTumour(target));
+            if (doWrite) {
+                if (!dao.editTumour(target, false)) {
+                    throw new ServerException(Constants.NOT_UPDATING);
+                }
+                audit(userName, "API_UPDATE_TUMOUR", Globals.TUMOUR_TABLE_NAME, 1,
+                        "tumourId=" + target.getVariable(tumourIdVar));
+            }
+            return TumourDTO.from(target, checkMessages);
+        } catch (DerbySQLIntegrityConstraintViolationException e) {
+            LOGGER.error("Patient does not exist: {} ", e.getMessage(), e);
+            throw new NotFoundException(Constants.PATIENT_NOT_FOUND + e.getMessage(), e);
+        } catch (SQLException e) {
+            throw new ServerException("Error while updating a Tumour: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Create a source, or update/overwrite an existing source matched by SourceRecordID.
+     * @param inputSource   incoming source record
+     * @param userName      authenticated user
+     * @param doWrite       true to write, false to validate only
+     * @param partialUpdate true to update only non-empty input values (UPDATE); false to overwrite all fields (OVERWRITE)
+     * @return resulting SourceDTO with any validation warnings
+     * @throws RecordLockedException if the existing record is locked
+     */
+    public SourceDTO upsertSource(Source inputSource, String userName, boolean doWrite, boolean partialUpdate)
+            throws RecordLockedException {
+        try {
+            CanRegDAO dao = holdingDbHandler.getDaoForApiUser(userName);
+            int existingCount = dao.countSourceBySourceRecordID(inputSource);
+            if (existingCount > 1) {
+                throw new ServerException(Constants.MULTIPLE_SOURCE);
+            }
+            if (existingCount == 0) {
+                return saveSource(inputSource, userName, doWrite);
+            }
+            String sourceIdVar = dao.getSourceRecordIDVariableName();
+            Source existing = dao.getSourceBySourceID((String) inputSource.getVariable(sourceIdVar));
+            if (existing == null) {
+                return saveSource(inputSource, userName, doWrite);
+            }
+            Source target = (Source) prepareUpsertTarget(
+                    existing, inputSource, Globals.SOURCE_TABLE_RECORD_ID_VARIABLE_NAME, partialUpdate);
+            List<CheckMessage> checkMessages = handleValidationResult(checkRecordService.checkSource(target));
+            if (doWrite) {
+                if (!dao.editSource(target, false)) {
+                    throw new ServerException(Constants.NOT_UPDATING);
+                }
+                audit(userName, "API_UPDATE_SOURCE", Globals.SOURCE_TABLE_NAME, 1,
+                        "sourceRecordId=" + target.getVariable(sourceIdVar));
+            }
+            return SourceDTO.from(target, checkMessages);
+        } catch (DerbySQLIntegrityConstraintViolationException e) {
+            LOGGER.error("Tumour does not exist: {} ", e.getMessage(), e);
+            throw new NotFoundException(Constants.TUMOUR_NOT_FOUND + e.getMessage(), e);
+        } catch (SQLException e) {
+            throw new ServerException(Constants.ERROR_UPDATE_SOURCE + e.getMessage(), e);
+        }
+    }
+
+    private DatabaseRecord prepareUpsertTarget(
+            DatabaseRecord existing,
+            DatabaseRecord incoming,
+            String internalIdVariableName,
+            boolean partialUpdate) {
+        if (partialUpdate) {
+            for (String variableName : incoming.getVariableNames()) {
+                if (variableName.equalsIgnoreCase(internalIdVariableName)) {
+                    continue;
+                }
+                Object value = incoming.getVariable(variableName);
+                if (value != null && !String.valueOf(value).trim().isEmpty()) {
+                    existing.setVariable(variableName, value);
+                }
+            }
+            return existing;
+        }
+        // OVERWRITE: keep only the internal DB record ID from existing and replace all other variables with incoming
+        incoming.setVariable(internalIdVariableName, existing.getVariable(internalIdVariableName));
+        for (String variableName : existing.getVariableNames()) {
+            if (!variableName.equalsIgnoreCase(internalIdVariableName)
+                    && incoming.getVariable(variableName) == null) {
+                incoming.setVariable(variableName, null);
+            }
+        }
+        return incoming;
+    }
+
     private List<CheckMessage> handleValidationResult(List<CheckMessage> checkMessages) {
         if (!checkMessages.isEmpty() && checkMessages.stream().anyMatch(CheckMessage::isError)) {
             // Validation error

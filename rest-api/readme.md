@@ -261,7 +261,7 @@ Both bulk import endpoints accept a `multipart/form-data` request containing the
 | `dataType` | `PATIENT`, `TUMOUR`, `SOURCE` | Record type in the file. |
 | `encodingName` | Valid Java charset (e.g., `UTF-8`) | Character encoding of the uploaded file. |
 | `separatorName` | `COMMA`, `TAB` | Column delimiter. |
-| `behaviour` | `CREATE_ONLY` | Import mode (create new records only; no updates). |
+| `behaviour` | `CREATE_ONLY`, `REJECT`, `UPDATE`, `OVERWRITE` | `CREATE_ONLY`/`REJECT`: create new records and skip existing ones. `UPDATE`: create or update only non-empty input fields. `OVERWRITE`: create or replace all non-internal fields (including empty values). |
 | `writeOrTest` | `WRITE`, `TEST` | `WRITE` persists records; `TEST` validates without writing. |
 
 #### Synchronous Bulk Import

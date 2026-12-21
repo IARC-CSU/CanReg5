@@ -6,7 +6,7 @@ See also: [Security Assessment Report](SECURITY_ASSESSMENT.md) and [Architecture
 
 ## Bulk Import
 
-- [ ] **Implement remaining `BulkImportBehaviour` modes:** Only `CREATE_ONLY` is currently supported. Implement `REJECT`, `UPDATE`, and `OVERWRITE`.
+- [x] **Implement remaining `BulkImportBehaviour` modes:** Enabled and implemented `REJECT`, `UPDATE`, and `OVERWRITE` alongside `CREATE_ONLY` in `BulkImportBehaviour`, `DataService` (`upsertPatient`/`upsertTumour`/`upsertSource`), and `BulkImportService`.
 - [x] **Fix `BulkImportWorker` not persisting `write` mode (Phase B, SEC-10):** `BulkImportWorker.setBulkImportContextProperties()` now copies `bulkImportContext.isWrite()` into `this.write`.
 - [x] **Fix `BulkImportWorker.variableNames` delimiter mismatch (Phase B, SEC-10):** `setBulkImportContextProperties()` now joins with `","`, and `createBulkImportContextFromWorker()` handles null/blank values safely.
 - [x] **Fix worker failure status persistence & overlap guard (Phase B, SEC-10):** `BulkImportWorkerController.scheduledFileImport()` now guards against overlapping executions (`AtomicBoolean`), catches failures without throwing `ResponseStatusException` from `@Scheduled`, and persists `ERROR` status and message via `bulkImportWorkerService.createOrUpdate(...)`.
@@ -33,7 +33,7 @@ See also: [Security Assessment Report](SECURITY_ASSESSMENT.md) and [Architecture
 
 ## Testing & Framework Maintenance
 
-- [ ] **Migrate deprecated `@MockBean` usage:** Replace Spring Boot 3.5 deprecated `@MockBean` annotations in tests under `rest-api/src/test/` with `@MockitoBean`.
+- [x] **Migrate deprecated `@MockBean` usage:** Replaced all `@MockBean` annotations under `rest-api/src/test/` with Spring Boot 3.5 `@MockitoBean` (and removed `static` from test `CanRegDAO` fields).
 
 ## Architecture & Interoperability Roadmap
 

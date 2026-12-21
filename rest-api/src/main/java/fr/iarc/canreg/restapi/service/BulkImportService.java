@@ -11,6 +11,7 @@ import fr.iarc.canreg.restapi.exception.DuplicateRecordException;
 import fr.iarc.canreg.restapi.exception.NotFoundException;
 import fr.iarc.canreg.restapi.exception.ServerException;
 import fr.iarc.canreg.restapi.exception.VariableErrorException;
+import fr.iarc.canreg.restapi.model.BulkImportBehaviour;
 import fr.iarc.canreg.restapi.model.BulkImportContext;
 import fr.iarc.canreg.restapi.model.DataDTO;
 import java.io.BufferedWriter;
@@ -78,7 +79,8 @@ public class BulkImportService {
                 if(inputRecord != null) {
                     int index = 0;
                     for (String variableName : importContext.getVariableNames()) {
-                        inputRecord.setVariable(variableName, csvRecord.get(index));
+                        String cellValue = index < csvRecord.size() ? csvRecord.get(index) : "";
+                        inputRecord.setVariable(variableName, cellValue);
                         index++;
                     }
 
@@ -104,15 +106,28 @@ public class BulkImportService {
         DataDTO<? extends DatabaseRecord> resultDto = null;
         try {
             trace.append('\n').append(lineNumber).append(": ");
-            if(inputRecord instanceof Patient) {
-                resultDto = dataService.savePatient((Patient) inputRecord, importContext.getUserName(), 
-                        importContext.isWrite());
-            } else if(inputRecord instanceof Tumour) {
-                resultDto = dataService.saveTumour((Tumour) inputRecord, importContext.getUserName(), 
-                        importContext.isWrite());
-            } else if(inputRecord instanceof Source) {
-                resultDto = dataService.saveSource((Source) inputRecord, importContext.getUserName(), 
-                        importContext.isWrite());
+            BulkImportBehaviour behaviour = importContext.getImportBehaviour();
+            boolean isUpsert = behaviour == BulkImportBehaviour.UPDATE || behaviour == BulkImportBehaviour.OVERWRITE;
+            boolean partialUpdate = behaviour == BulkImportBehaviour.UPDATE;
+
+            if (inputRecord instanceof Patient) {
+                resultDto = isUpsert
+                        ? dataService.upsertPatient((Patient) inputRecord, importContext.getUserName(),
+                                importContext.isWrite(), partialUpdate)
+                        : dataService.savePatient((Patient) inputRecord, importContext.getUserName(),
+                                importContext.isWrite());
+            } else if (inputRecord instanceof Tumour) {
+                resultDto = isUpsert
+                        ? dataService.upsertTumour((Tumour) inputRecord, importContext.getUserName(),
+                                importContext.isWrite(), partialUpdate)
+                        : dataService.saveTumour((Tumour) inputRecord, importContext.getUserName(),
+                                importContext.isWrite());
+            } else if (inputRecord instanceof Source) {
+                resultDto = isUpsert
+                        ? dataService.upsertSource((Source) inputRecord, importContext.getUserName(),
+                                importContext.isWrite(), partialUpdate)
+                        : dataService.saveSource((Source) inputRecord, importContext.getUserName(),
+                                importContext.isWrite());
             }
             if(resultDto != null) {
                 if (importContext.isWrite()) {
