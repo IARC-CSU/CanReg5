@@ -30,10 +30,28 @@ jobs:
           VERSION="${TAG_NAME#v}"
           echo "tag=${TAG_NAME}" >> "$GITHUB_OUTPUT"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-          if [[ "${TAG_NAME}" =~ (BETA|RC|beta|rc) ]]; then
+          if [[ "${TAG_NAME}" =~ (ALPHA|alpha) ]]; then
             echo "prerelease=true" >> "$GITHUB_OUTPUT"
+            echo "channel=alpha" >> "$GITHUB_OUTPUT"
+            echo "release_name=CanReg5 ${VERSION} (Experimental Alpha)" >> "$GITHUB_OUTPUT"
+            {
+              echo "release_body<<EOF"
+              echo "> [!WARNING]"
+              echo "> **Experimental Alpha Build — Testing Only (Earlier than Beta)**"
+              echo ">"
+              echo "> This is an early preview of the next CanReg5 generation. **Do not use on your sole production registry database.** Always test on a copy/backup — database engine upgrades and new configuration options may not be backward-compatible with earlier stable releases."
+              echo "EOF"
+            } >> "$GITHUB_OUTPUT"
+          elif [[ "${TAG_NAME}" =~ (BETA|RC|beta|rc) ]]; then
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+            echo "channel=beta" >> "$GITHUB_OUTPUT"
+            echo "release_name=CanReg5 ${VERSION}" >> "$GITHUB_OUTPUT"
+            echo "release_body=" >> "$GITHUB_OUTPUT"
           else
             echo "prerelease=false" >> "$GITHUB_OUTPUT"
+            echo "channel=stable" >> "$GITHUB_OUTPUT"
+            echo "release_name=CanReg5 ${VERSION}" >> "$GITHUB_OUTPUT"
+            echo "release_body=" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Sync version into appinfo.properties
@@ -137,7 +155,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.version.outputs.tag }}
-          name: CanReg5 ${{ steps.version.outputs.version }}
+          name: ${{ steps.version.outputs.release_name }}
+          body: ${{ steps.version.outputs.release_body }}
           prerelease: ${{ steps.version.outputs.prerelease == 'true' }}
           generate_release_notes: true
           files: |
