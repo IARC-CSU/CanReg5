@@ -21,6 +21,8 @@
 package canreg.common.qualitycontrol;
 
 import canreg.common.cachingtableapi.DistributedTableDescription;
+import java.util.List;
+import java.util.Map;
 
 /**
  *
@@ -32,6 +34,7 @@ public class GlobalPersonSearchHandler {
     private int position;
     private Object[][] patientRecordIDsWithinRange;
     private Object[][] allPatientRecordIDs;
+    private Map<Integer, List<Integer>> candidateAdjacency;
 
     /**
      * @return the personSearcher
@@ -89,5 +92,13 @@ public class GlobalPersonSearchHandler {
 
     public Object[][] getAllPatientRecordIDs() {
         return allPatientRecordIDs;
+    }
+
+    public Map<Integer, List<Integer>> getCandidateAdjacency() {
+        return candidateAdjacency;
+    }
+
+    public void setCandidateAdjacency(Map<Integer, List<Integer>> candidateAdjacency) {
+        this.candidateAdjacency = candidateAdjacency;
     }
 }

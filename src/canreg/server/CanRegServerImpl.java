@@ -36,6 +36,14 @@ import canreg.common.database.User;
 import canreg.common.qualitycontrol.DefaultPersonSearch;
 import canreg.common.qualitycontrol.GlobalPersonSearchHandler;
 import canreg.common.qualitycontrol.PersonSearcher;
+import canreg.common.qualitycontrol.linkage.BlockingRule;
+import canreg.common.qualitycontrol.linkage.FellegiSunterModel;
+import canreg.common.qualitycontrol.linkage.FellegiSunterPersonSearch;
+import canreg.common.qualitycontrol.linkage.FellegiSunterTrainer;
+import canreg.common.qualitycontrol.linkage.LinkageModelStore;
+import canreg.common.qualitycontrol.linkage.MatchExplanation;
+import canreg.common.qualitycontrol.linkage.MultiPassBlocker;
+import canreg.common.qualitycontrol.linkage.SqlBlockingQueryBuilder;
 import canreg.server.database.CanRegDAO;
 import canreg.server.database.Migrator;
 import canreg.server.database.RecordLockedException;
@@ -193,12 +201,7 @@ public class CanRegServerImpl extends UnicastRemoteObject implements CanRegServe
             return;
         }
         // Step four: initiate the quality controllers
-        personSearcher = new DefaultPersonSearch(
-                Tools.getVariableListElements(
-                        systemDescription.getSystemDescriptionDocument(), Globals.NAMESPACE));
-        PersonSearchVariable[] searchVariables = Tools.getPersonSearchVariables(systemDescription.getSystemDescriptionDocument(), Globals.NAMESPACE);
-        personSearcher.setSearchVariables(searchVariables);
-        personSearcher.setThreshold(Tools.getPersonSearchMinimumMatch(systemDescription.getSystemDescriptionDocument(), Globals.NAMESPACE));
+        personSearcher = initPersonSearcherFromConfig();
 
         activePersonSearchers = new LinkedHashMap<String, GlobalPersonSearchHandler>();
 
@@ -952,8 +955,7 @@ public class CanRegServerImpl extends UnicastRemoteObject implements CanRegServe
                             // all selected data from the database are on the variable patientsData
                             try {
                                 patientsData.put(patientID,
-                                    ((DefaultPersonSearch) searcher)
-                                        .getPatientVariables((Patient) getPatient(patientID),
+                                    searcher.getPatientVariables((Patient) getPatient(patientID),
                                             patientRecordIDvariableName));
                             } catch (RecordLockedException ex) {
                                 LOGGER.log(Level.SEVERE,null,ex);
@@ -967,12 +969,27 @@ public class CanRegServerImpl extends UnicastRemoteObject implements CanRegServe
                 for (Object[] r : rowData) {
                     rangeIDs.add((Integer) r[0]);
                 }
+                List<BlockingRule> blockingRules = searcher.getBlockingRules();
+                Map<Integer, List<Integer>> candidateAdjacency = globalPersonSearchHandler.getCandidateAdjacency();
+                if (candidateAdjacency == null && !blockingRules.isEmpty()) {
+                    MultiPassBlocker blocker = new MultiPassBlocker(blockingRules);
+                    candidateAdjacency = blocker.buildCandidateAdjacency(patientsData, rangeIDs, searcher.getUnknownCodes());
+                    globalPersonSearchHandler.setCandidateAdjacency(candidateAdjacency);
+                }
                 //  read all the stored data in memory to compute the patientIDScorePatientIDMap
                 for (int row = startRow; row < endRow && row < rowData.length; row++) {
                     int patientIDA = (Integer) rowData[row][0];
                     Object[] patientAData = patientsData.get(patientIDA);
                     if (patientAData != null && patientAData.length > 0) {
-                        Map<String, Float> patientIDScoreMap = performPersonSearchDataOnly(patientIDA, patientAData, searcher, patientsData, allPatientIDs, rangeIDs);
+                        Map<String, Float> patientIDScoreMap;
+                        if (candidateAdjacency != null) {
+                            List<Integer> candidates = candidateAdjacency.get(patientIDA);
+                            patientIDScoreMap = (candidates == null || candidates.isEmpty())
+                                    ? Collections.emptyMap()
+                                    : performPersonSearchCandidates(patientAData, searcher, patientsData, candidates);
+                        } else {
+                            patientIDScoreMap = performPersonSearchDataOnly(patientIDA, patientAData, searcher, patientsData, allPatientIDs, rangeIDs);
+                        }
                         if (patientIDScoreMap.size() > 0) {
                             patientIDScorePatientIDMap.put(patientAData[patientAData.length - 1].toString(), patientIDScoreMap);
                         }
@@ -1012,6 +1029,139 @@ public class CanRegServerImpl extends UnicastRemoteObject implements CanRegServe
      * @throws java.rmi.RemoteException
      * @throws java.lang.SecurityException
      */
+    private File getPersonSearchModelFile() {
+        String descPath = (systemDescription != null) ? systemDescription.getDescriptionFilePath() : null;
+        String fileName = defaultRegistryCode + "-person-search-model.json";
+        if (descPath != null && !descPath.trim().isEmpty()) {
+            File descFile = new File(descPath);
+            if (descFile.getParentFile() != null) {
+                return new File(descFile.getParentFile(), fileName);
+            }
+        }
+        return new File(Globals.CANREG_SERVER_SYSTEM_CONFIG_FOLDER + Globals.FILE_SEPARATOR + fileName);
+    }
+
+    private PersonSearcher initPersonSearcherFromConfig() {
+        PersonSearcher created = Tools.createPersonSearcher(
+                systemDescription.getSystemDescriptionDocument(), Globals.NAMESPACE);
+        if (created instanceof FellegiSunterPersonSearch) {
+            FellegiSunterPersonSearch fsSearch = (FellegiSunterPersonSearch) created;
+            File modelFile = getPersonSearchModelFile();
+            if (modelFile.isFile()) {
+                try {
+                    FellegiSunterModel stored = LinkageModelStore.load(modelFile);
+                    if (stored.getTermFrequencyTable() != null) {
+                        fsSearch.getModel().setTermFrequencyTable(stored.getTermFrequencyTable());
+                    }
+                    if (stored.getDiagnostics() != null && fsSearch.getModel().getDiagnostics() == null) {
+                        fsSearch.getModel().setDiagnostics(stored.getDiagnostics());
+                    }
+                } catch (IOException ex) {
+                    LOGGER.log(Level.WARNING, "Could not load sidecar Fellegi-Sunter model file: " + modelFile, ex);
+                }
+            }
+        }
+        return created;
+    }
+
+    @Override
+    public synchronized FellegiSunterModel trainPersonSearchModel(
+            PersonSearchVariable[] searchVariables,
+            List<BlockingRule> blockingRules,
+            boolean computeTermFrequencies,
+            boolean persistModel) throws RemoteException, SecurityException {
+        if (personSearcher == null) {
+            personSearcher = initPersonSearcherFromConfig();
+        }
+        DatabaseVariablesListElement[] dbVars = Tools.getVariableListElements(
+                systemDescription.getSystemDescriptionDocument(), Globals.NAMESPACE);
+        PersonSearchVariable[] effectiveVars = (searchVariables != null && searchVariables.length > 0)
+                ? searchVariables
+                : personSearcher.getSearchVariables();
+        List<BlockingRule> effectiveRules = (blockingRules != null && !blockingRules.isEmpty())
+                ? blockingRules
+                : BlockingRule.defaultMultiPassRules(dbVars, effectiveVars);
+
+        DefaultPersonSearch extractor = new DefaultPersonSearch(dbVars);
+        extractor.setSearchVariables(effectiveVars);
+
+        DatabaseFilter filter = new DatabaseFilter();
+        filter.setQueryType(DatabaseFilter.QueryType.PERSON_SEARCH);
+        Map<Integer, Object[]> patientRows = new LinkedHashMap<>();
+        String resultSetID = null;
+        try {
+            DistributedTableDescription desc = currentDAO.getDistributedTableDescriptionAndInitiateDatabaseQuery(
+                    filter, Globals.PATIENT_TABLE_NAME, currentDAO.generateResultSetID());
+            resultSetID = desc.getResultSetID();
+            Object[][] allIds = (desc.getRowCount() > 0)
+                    ? retrieveRows(resultSetID, 0, desc.getRowCount())
+                    : new Object[0][0];
+            releaseResultSet(resultSetID);
+            resultSetID = null;
+
+            for (Object[] r : allIds) {
+                int pid = (Integer) r[0];
+                try {
+                    Patient p = (Patient) getPatient(pid);
+                    patientRows.put(pid, extractor.getPatientVariables(p, patientRecordIDvariableName));
+                } catch (RecordLockedException ex) {
+                    LOGGER.log(Level.FINE, "Skipping locked patient record during EM training: " + pid, ex);
+                }
+            }
+        } catch (SQLException | UnknownTableException | DistributedTableDescriptionException ex) {
+            LOGGER.log(Level.SEVERE, "Error loading patients for Fellegi-Sunter training", ex);
+        } finally {
+            releaseNotNullResultSet(resultSetID);
+        }
+
+        FellegiSunterTrainer trainer = new FellegiSunterTrainer();
+        FellegiSunterModel model = trainer.train(dbVars, effectiveVars, effectiveRules, patientRows, computeTermFrequencies);
+
+        if (persistModel) {
+            try {
+                LinkageModelStore.save(model, getPersonSearchModelFile());
+            } catch (IOException ex) {
+                LOGGER.log(Level.WARNING, "Failed to save sidecar Fellegi-Sunter model JSON", ex);
+            }
+            personSearcher = new FellegiSunterPersonSearch(dbVars, model);
+            systemDescription.setPersonSearcher(personSearcher);
+            String descPath = systemDescription.getDescriptionFilePath();
+            if (descPath != null && !descPath.trim().isEmpty()) {
+                canreg.server.xml.Tools.writeXmlFile(systemDescription.getSystemDescriptionDocument(), descPath);
+            }
+        }
+        return model;
+    }
+
+    @Override
+    public synchronized FellegiSunterModel getPersonSearchModel() throws RemoteException, SecurityException {
+        if (personSearcher == null) {
+            personSearcher = initPersonSearcherFromConfig();
+        }
+        if (personSearcher instanceof FellegiSunterPersonSearch) {
+            return ((FellegiSunterPersonSearch) personSearcher).getModel();
+        }
+        return null;
+    }
+
+    @Override
+    public synchronized MatchExplanation explainPersonSearchMatch(
+            Patient patient1,
+            Patient patient2,
+            PersonSearcher searcher) throws RemoteException, SecurityException {
+        if (patient1 == null || patient2 == null) {
+            throw new IllegalArgumentException("Both patients must be non-null");
+        }
+        PersonSearcher effectiveSearcher = searcher;
+        if (effectiveSearcher == null) {
+            if (personSearcher == null) {
+                personSearcher = initPersonSearcherFromConfig();
+            }
+            effectiveSearcher = personSearcher;
+        }
+        return effectiveSearcher.explain(patient1, patient2);
+    }
+
     @Override
     public synchronized Map<String, Float> performPersonSearch(Patient patient, PersonSearcher searcher) throws RemoteException, SecurityException {
         DatabaseFilter filter = new DatabaseFilter();
@@ -1021,56 +1171,16 @@ public class CanRegServerImpl extends UnicastRemoteObject implements CanRegServe
         String resultSetID = null;
         if (searcher == null) {
             if (personSearcher == null) {
-                personSearcher = new DefaultPersonSearch(
-                        Tools.getVariableListElements(systemDescription.getSystemDescriptionDocument(), Globals.NAMESPACE));
-                PersonSearchVariable[] searchVariables = Tools.getPersonSearchVariables(systemDescription.getSystemDescriptionDocument(), Globals.NAMESPACE);
-                personSearcher.setSearchVariables(searchVariables);
-                personSearcher.setThreshold(Tools.getPersonSearchMinimumMatch(systemDescription.getSystemDescriptionDocument(), Globals.NAMESPACE));
+                personSearcher = initPersonSearcherFromConfig();
             }
             searcher = personSearcher;
         }
 
-        // get the list of search variables which are set in "Modify Database Structure" window
-        PersonSearchVariable[] psv = searcher.getSearchVariables();
-        String attributeName; // the column name of the database table
-        StringBuilder filterToApply = new StringBuilder(); // filter to apply to the database call
-        for (int i = 0; i < psv.length; i++) {
-            // value needs to be "blocked" and the compare algorithm mustn't be soundex
-            if (psv[i].isBlock() && !psv[i].getCompareAlgorithm().equals(PersonSearcher.CompareAlgorithms.soundex)) {
-                attributeName = psv[i].getName();
-                Object varObj = patient.getVariable(attributeName);
-                String variableValue = (varObj != null) ? varObj.toString().trim() : "";
-                // if selected algorithm is date, comparison is done on the year
-                if (psv[i].getCompareAlgorithm().equals(PersonSearcher.CompareAlgorithms.date)) {
-                    if (variableValue.length() >= 4) {
-                        try {
-                            variableValue = variableValue.substring(0, 4);
-                            int yearRange = psv[i].getYearRange() + 1;
-                            int startRange = Integer.parseInt(variableValue) - yearRange;
-                            int endRange = Integer.parseInt(variableValue) + yearRange;
-                            filterToApply.append(" AND ").append(attributeName).append(" > '").append(startRange).append("1231' AND ").append(attributeName).append(" < '").append(endRange).append("0101'");
-                        } catch (NumberFormatException ex) {
-                            return new TreeMap<>();
-                        }
-                    } else {
-                        return new TreeMap<>();
-                    }
-                // if selected algorithm is number, remove the quotes on the value
-                } else if (psv[i].getCompareAlgorithm().equals(PersonSearcher.CompareAlgorithms.number)) {
-                    if (variableValue.length() == 0) {
-                        return new TreeMap<>();
-                    }
-                    filterToApply.append(" AND ").append(attributeName).append("=").append(variableValue);
-                } else {
-                    if (variableValue.length() == 0) {
-                        return new TreeMap<>();
-                    }
-                    filterToApply.append(" AND ").append(attributeName).append("='").append(variableValue.replace("'", "''")).append("'");
-                }
-            }
+        String whereClause = SqlBlockingQueryBuilder.buildSinglePatientWhereClause(patient, searcher);
+        if (whereClause == null) {
+            return new TreeMap<>();
         }
-        // remove the first " AND " from the query
-        filter.setFilterString(String.valueOf(filterToApply).replaceFirst(" AND ", ""));
+        filter.setFilterString(whereClause);
         try {
             dataDescription = currentDAO.getDistributedTableDescriptionAndInitiateDatabaseQuery(filter, Globals.PATIENT_TABLE_NAME, currentDAO.generateResultSetID());
             resultSetID = dataDescription.getResultSetID();
@@ -1111,10 +1221,29 @@ public class CanRegServerImpl extends UnicastRemoteObject implements CanRegServe
 
                 if (patientB != null && patientB.length > 0) {
                     //compute the score between the two patients
-                    float score = ((DefaultPersonSearch) searcher).compareDataOnly(patient, patientB);
+                    float score = searcher.compareDataOnly(patient, patientB);
                     if (score > threshold) {
                         patientIDScoreMap.put(patientB[patientB.length - 1].toString(), score);
                     }
+                }
+            }
+        }
+        return patientIDScoreMap;
+    }
+
+    private Map<String, Float> performPersonSearchCandidates(
+            Object[] patientA,
+            PersonSearcher searcher,
+            Map<Integer, Object[]> patientsData,
+            List<Integer> candidateIDs) {
+        Map<String, Float> patientIDScoreMap = new TreeMap<>();
+        float threshold = searcher.getThreshold();
+        for (int patientIDB : candidateIDs) {
+            Object[] patientB = patientsData.get(patientIDB);
+            if (patientB != null && patientB.length > 0) {
+                float score = searcher.compareDataOnly(patientA, patientB);
+                if (score > threshold) {
+                    patientIDScoreMap.put(patientB[patientB.length - 1].toString(), score);
                 }
             }
         }

@@ -4,6 +4,7 @@ import canreg.common.DatabaseVariablesListElement;
 import canreg.common.PersonSearchVariable;
 import canreg.common.database.Patient;
 import canreg.common.qualitycontrol.PersonSearcher.CompareAlgorithms;
+import canreg.common.qualitycontrol.linkage.MatchExplanation;
 import org.junit.Before;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -256,6 +257,121 @@ public class DefaultPersonSearchTest {
 
         // Date similarity = 0 (different century, month, day); Age similarity = 50 -> total = 25%
         assertEquals(25.0f, numDateSearcher.compare(p1, p2), 0.01f);
+    }
+
+    @Test
+    public void testNewComparatorsJaroWinklerDamerauAndPhonetics() {
+        DatabaseVariablesListElement firstnVar = new DatabaseVariablesListElement("Patient", 8, "FIRSTN", "Alpha");
+        DefaultPersonSearch modernSearcher = new DefaultPersonSearch(new DatabaseVariablesListElement[]{
+            famnVar, firstnVar, sexVar
+        });
+
+        PersonSearchVariable psvFamn = new PersonSearchVariable();
+        psvFamn.setVariable(famnVar);
+        psvFamn.setWeight(40f);
+        psvFamn.setAlgorithm(CompareAlgorithms.double_metaphone);
+        psvFamn.setBlock(true);
+
+        PersonSearchVariable psvFirstn = new PersonSearchVariable();
+        psvFirstn.setVariable(firstnVar);
+        psvFirstn.setWeight(40f);
+        psvFirstn.setAlgorithm(CompareAlgorithms.jaro_winkler);
+
+        PersonSearchVariable psvCologne = new PersonSearchVariable();
+        psvCologne.setVariable(sexVar);
+        psvCologne.setWeight(20f);
+        psvCologne.setAlgorithm(CompareAlgorithms.damerau_levenshtein);
+
+        modernSearcher.setSearchVariables(new PersonSearchVariable[]{psvFamn, psvFirstn, psvCologne});
+
+        Patient p1 = new Patient();
+        p1.setVariable("FAMN", "SMITH");
+        p1.setVariable("FIRSTN", "MARTHA");
+        p1.setVariable("SEX", "12");
+
+        Patient p2 = new Patient();
+        p2.setVariable("FAMN", "SCHMIDT"); // Double Metaphone overlaps with SMITH
+        p2.setVariable("FIRSTN", "MARHTA");
+        p2.setVariable("SEX", "21");
+
+        float score = modernSearcher.compare(p1, p2);
+        assertTrue("Expected high score for phonetic surname + Jaro-Winkler first name, got: " + score, score > 80.0f);
+
+        // Cologne phonetic test
+        PersonSearchVariable psvCol = new PersonSearchVariable();
+        psvCol.setVariable(famnVar);
+        psvCol.setWeight(100f);
+        psvCol.setAlgorithm(CompareAlgorithms.cologne_phonetic);
+        modernSearcher.setSearchVariables(new PersonSearchVariable[]{psvCol});
+
+        Patient m1 = new Patient();
+        m1.setVariable("FAMN", "MÜLLER");
+        Patient m2 = new Patient();
+        m2.setVariable("FAMN", "MUELLER");
+        assertEquals(100.0f, modernSearcher.compare(m1, m2), 0.01f);
+    }
+
+    @Test
+    public void testAlphaRegexMetacharactersAndNonLatinSoundexSafety() {
+        Patient p1 = new Patient();
+        p1.setVariable("FAMN", "O(BRIEN).*");
+        p1.setVariable("BIRTHD", "19700415");
+        p1.setVariable("SEX", "1");
+
+        Patient p2 = new Patient();
+        p2.setVariable("FAMN", "O(BRIEN).*");
+        p2.setVariable("BIRTHD", "19700415");
+        p2.setVariable("SEX", "1");
+
+        assertEquals(100.0f, searcher.compare(p1, p2), 0.01f);
+
+        PersonSearchVariable psvSoundex = new PersonSearchVariable();
+        psvSoundex.setVariable(famnVar);
+        psvSoundex.setWeight(100f);
+        psvSoundex.setAlgorithm(CompareAlgorithms.soundex);
+        DefaultPersonSearch soundexSearcher = new DefaultPersonSearch(new DatabaseVariablesListElement[]{famnVar});
+        soundexSearcher.setSearchVariables(new PersonSearchVariable[]{psvSoundex});
+
+        Patient ar1 = new Patient();
+        ar1.setVariable("FAMN", "محمد");
+        Patient ar2 = new Patient();
+        ar2.setVariable("FAMN", "محمد");
+        assertEquals(0.0f, soundexSearcher.compare(ar1, ar2), 0.01f);
+    }
+
+    @Test
+    public void testExplainProvidesFieldContributionsAndBlockStatus() {
+        Patient p1 = new Patient();
+        p1.setVariable("FAMN", "SMITH");
+        p1.setVariable("BIRTHD", "19700415");
+        p1.setVariable("SEX", "1");
+
+        Patient p2 = new Patient();
+        p2.setVariable("FAMN", "SMITH");
+        p2.setVariable("BIRTHD", "19700415");
+        p2.setVariable("SEX", "9"); // unknown sex
+
+        MatchExplanation exp = searcher.explain(p1, p2);
+        assertFalse(exp.isBlockedOut());
+        assertEquals(80.0f, exp.getTotalScore(), 0.01f);
+        assertEquals(3, exp.getContributions().size());
+        assertEquals(50.0f, exp.getContributions().get(0).getContribution(), 0.01f);
+        assertEquals(30.0f, exp.getContributions().get(1).getContribution(), 0.01f);
+        assertTrue(exp.getContributions().get(2).isMissing());
+
+        // Now test blocked variable failure
+        PersonSearchVariable psvSexBlock = new PersonSearchVariable();
+        psvSexBlock.setVariable(sexVar);
+        psvSexBlock.setWeight(50f);
+        psvSexBlock.setAlgorithm(CompareAlgorithms.exact);
+        psvSexBlock.setBlock(true);
+        DefaultPersonSearch blockedSearcher = new DefaultPersonSearch(new DatabaseVariablesListElement[]{sexVar});
+        blockedSearcher.setSearchVariables(new PersonSearchVariable[]{psvSexBlock});
+
+        MatchExplanation blockedExp = blockedSearcher.explain(p1, p2);
+        assertTrue(blockedExp.isBlockedOut());
+        assertEquals(0.0f, blockedExp.getTotalScore(), 0.01f);
+        assertTrue(blockedExp.getContributions().get(0).isBlockedFailed());
     }
 }
 

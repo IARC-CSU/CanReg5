@@ -43,7 +43,9 @@ public class PersonSearchVariable implements Serializable {
      * @return
      */
     public String getName() {
-        return databaseVariablesListElement.getDatabaseVariableName();
+        return databaseVariablesListElement != null
+                ? databaseVariablesListElement.getDatabaseVariableName()
+                : null;
     }
 
     /**
@@ -65,6 +67,10 @@ public class PersonSearchVariable implements Serializable {
     public void setVariable(DatabaseVariablesListElement databaseVariablesListElement) {
         this.databaseVariablesListElement = databaseVariablesListElement;
         setDefaultAlgorithmName();
+    }
+
+    public DatabaseVariablesListElement getVariable() {
+        return databaseVariablesListElement;
     }
 
     /**
