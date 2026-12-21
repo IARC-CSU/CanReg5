@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  packages: write
 
 jobs:
   build-and-release:
@@ -22,6 +23,7 @@ jobs:
         with:
           distribution: 'zulu'
           java-version: '25'
+          server-id: github
 
       - name: Extract version from Git tag
         id: version
@@ -54,9 +56,25 @@ jobs:
             echo "release_body=" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Sync version into appinfo.properties
+      - name: Sync version into appinfo.properties and pom.xml
         run: |
           sed -i '' "s/^program\.VERSION=.*/program.VERSION=${{ steps.version.outputs.version }}/" appinfo.properties
+          python3 -c '
+          import re, sys
+          ver = sys.argv[1]
+          with open("pom.xml", "r", encoding="utf-8") as f:
+              txt = f.read()
+          updated, n = re.subn(
+              r"(<artifactId>CanReg5</artifactId>\s*<version>)[^<]+(</version>)",
+              rf"\g<1>{ver}\g<2>",
+              txt,
+              count=1,
+          )
+          if n != 1:
+              raise SystemExit(f"Expected 1 CanReg5 version replacement in pom.xml, got {n}")
+          with open("pom.xml", "w", encoding="utf-8") as f:
+              f.write(updated)
+          ' "${{ steps.version.outputs.version }}"
 
       - name: Run Unit Tests
         run: ant test -Drun.jvmargs="-Djava.awt.headless=true"
@@ -125,6 +143,17 @@ jobs:
       - name: Build JAR and Platform Distributions
         run: ant jar
 
+      - name: Publish CanReg5 Maven artifact to GitHub Packages
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mvn -B deploy:deploy-file \
+            -Dfile=dist/CanReg.jar \
+            -DpomFile=pom.xml \
+            -DrepositoryId=github \
+            -Durl=https://maven.pkg.github.com/IARC-CSU/CanReg5
+
       - name: Build macOS DMG with Bundled Java 25 Runtime
         run: ant build-mac-dmg
 
@@ -179,6 +208,7 @@ jobs:
         with:
           distribution: 'zulu'
           java-version: '25'
+          server-id: github
 
       - name: Install Inno Setup
         shell: pwsh

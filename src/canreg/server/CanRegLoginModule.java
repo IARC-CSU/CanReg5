@@ -41,6 +41,17 @@ public class CanRegLoginModule implements LoginModule {
 
     private static final Logger LOGGER = Logger.getLogger(CanRegLoginModule.class.getName());
     private final boolean debug = Globals.DEBUG;
+    private final String passwordFileName;
+    private final String levelsFileName;
+
+    public CanRegLoginModule() {
+        this(null, null);
+    }
+
+    CanRegLoginModule(String passwordFileName, String levelsFileName) {
+        this.passwordFileName = passwordFileName;
+        this.levelsFileName = levelsFileName;
+    }
 
     // validation objects
     private Subject subject;
@@ -135,8 +146,8 @@ public class CanRegLoginModule implements LoginModule {
 
         String realPassword = null;
 
-        try {
-            InputStream passPropInputStream = new FileInputStream(Globals.CANREG_PASSWORD_FILE_NAME);
+        String effectivePasswordFile = passwordFileName != null ? passwordFileName : Globals.CANREG_PASSWORD_FILE_NAME;
+        try (InputStream passPropInputStream = new FileInputStream(effectivePasswordFile)) {
             Properties passwords = new Properties();
             passwords.loadFromXML(passPropInputStream);
 
@@ -165,6 +176,11 @@ public class CanRegLoginModule implements LoginModule {
                     return false;
                 }
             } else {
+                Globals.UserRightLevels level = getUserRightLevel(username);
+                if (level == Globals.UserRightLevels.API) {
+                    LOGGER.log(Level.WARNING, "Rejected client login attempt for API-only user: {0}", username);
+                    throw new LoginException("API-only users cannot log in to the CanReg5 client");
+                }
                 debugOut("User "+username+" logged in.");
                 status = OK;
                 return true;
@@ -281,17 +297,19 @@ public class CanRegLoginModule implements LoginModule {
 
     private Globals.UserRightLevels getUserRightLevel(String username){
 
-        try {
-            InputStream levelsPropInputStream = null;
-            levelsPropInputStream = new FileInputStream(Globals.CANREG_LEVELS_FILE_NAME);
+        String effectiveLevelsFile = levelsFileName != null ? levelsFileName : Globals.CANREG_LEVELS_FILE_NAME;
+        try (InputStream levelsPropInputStream = new FileInputStream(effectiveLevelsFile)) {
             Properties levels = new Properties();
             levels.loadFromXML(levelsPropInputStream);
 
             String userLevel = levels.getProperty(username);
+            if (userLevel == null) {
+                return null;
+            }
             return Globals.UserRightLevels.valueOf(userLevel);
 
         } catch (java.io.IOException e) {
-            debugOut("File error: " + Globals.CANREG_LEVELS_FILE_NAME + "\n");
+            debugOut("File error: " + effectiveLevelsFile + "\n");
             return null;
         }
     }
