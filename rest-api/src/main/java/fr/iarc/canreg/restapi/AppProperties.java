@@ -26,8 +26,14 @@ public class AppProperties {
     /** Full path of the settings file. */
     private String settingsFilePath;
 
-    /** Role allowed to connect to Canreg for the rest api */
+    /** Role(s) allowed to connect to Canreg for the rest api (comma-separated, default API) */
     private String role;
+
+    /** Allow non-SUPERVISOR API users to create/edit population datasets in the main database. */
+    private boolean populationWriteEnabled = false;
+
+    /** Per-IP request limit per minute (0 to disable). */
+    private int rateLimitRequestsPerMinute = 120;
 
     /** Upload dir for bulk import. */
     private String bulkUploadDir;

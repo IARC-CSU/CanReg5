@@ -1,10 +1,7 @@
 package fr.iarc.canreg.restapi.controller;
 
 
-import canreg.common.database.Patient;
 import canreg.common.database.PopulationDataset;
-import canreg.common.database.Source;
-import canreg.common.database.Tumour;
 import canreg.server.database.RecordLockedException;
 import fr.iarc.canreg.restapi.exception.DuplicateRecordException;
 import fr.iarc.canreg.restapi.exception.NotFoundException;
@@ -18,9 +15,11 @@ import fr.iarc.canreg.restapi.utils.Constants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -47,6 +46,9 @@ public class DataController {
     @Autowired
     private DataService dataService;
 
+    @Value("${populationWriteEnabled:false}")
+    private boolean populationWriteEnabled;
+
     /**
      * Get all the populations.
      * @return Map id, PopulationDataset
@@ -72,60 +74,6 @@ public class DataController {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
         return new ResponseEntity<>(population, HttpStatus.OK);
-    }
-
-
-    /**
-     * Get a patient
-     * @param recordID record id
-     * @return record content, null if not found and locked if there's an exception
-     */
-    @GetMapping(path = "/patients/{recordID}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<PatientDTO> getPatient(@PathVariable("recordID") Integer recordID) {
-        Patient dbRecord;
-
-        dbRecord = dataService.getPatient(recordID);
-        if (dbRecord == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found: " + recordID);
-        }
-
-        // with recordId and map of variables
-        return new ResponseEntity<>(PatientDTO.from(dbRecord, null), HttpStatus.OK);
-    }
-
-    /**
-     * Get source.
-     * @param recordID record id
-     * @return record content, null if not found and locked if there's an exception
-     */
-    @GetMapping(path = "/sources/{recordID}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<SourceDTO> getSource(@PathVariable("recordID") Integer recordID) {
-        Source dbRecord;
-
-        dbRecord = dataService.getSource(recordID);
-        if (dbRecord == null) {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
-
-        return new ResponseEntity<>(SourceDTO.from(dbRecord, null), HttpStatus.OK);
-    }
-
-    /**
-     * Get a tumour.
-     * @param recordID record id
-     * @return record content, null if not found and locked if there is an exception
-     */
-    @GetMapping(path = "/tumours/{recordID}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<TumourDTO> getTumour(@PathVariable("recordID") Integer recordID) {
-        Tumour dbRecord;
-
-        dbRecord = dataService.getTumour(recordID);
-        LOGGER.info("dbRecord : {} ", dbRecord);
-
-        if (dbRecord == null) {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
-        return new ResponseEntity<>(TumourDTO.from(dbRecord, null), HttpStatus.OK);
     }
 
 
@@ -237,7 +185,7 @@ public class DataController {
         SourceDTO result = null;
         try {
             result = dataService.saveSource(source, apiUser);
-            LOGGER.info("source : {} ", result);
+            LOGGER.info("Source record created by {}", apiUser != null ? apiUser.getName() : "unknown");
 
         } catch (VariableErrorException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, VALIDATION_FAILED + e.getMessage());
@@ -286,11 +234,15 @@ public class DataController {
      * @return PopulationDataset
      */
     @PostMapping(path = "/populations", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<PopulationDataset> createPopulation(@RequestBody PopulationDataset populationDataset) {
+    public ResponseEntity<PopulationDataset> createPopulation(
+            @RequestBody PopulationDataset populationDataset,
+            Authentication authentication) {
+        String username = requirePopulationWriteAuthorization(authentication);
         PopulationDataset result = null;
         try {
-            result = dataService.createPopulation(populationDataset);
-            LOGGER.info("PopulationDataset : {} ", result);
+            result = dataService.createPopulation(populationDataset, username);
+            LOGGER.info("Population dataset created (id={}) by {}",
+                    result != null ? result.getPopulationDatasetID() : null, username);
         } catch (DuplicateRecordException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "The population dataSet already exists");
         }
@@ -303,16 +255,30 @@ public class DataController {
      * @return PopulationDataset
      */
     @PutMapping(path = "/populations", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<PopulationDataset> editPopulation(@RequestBody PopulationDataset populationDataset) {
+    public ResponseEntity<PopulationDataset> editPopulation(
+            @RequestBody PopulationDataset populationDataset,
+            Authentication authentication) {
+        String username = requirePopulationWriteAuthorization(authentication);
         PopulationDataset result = null;
         try {
-            result = dataService.editPopulation(populationDataset);
-            LOGGER.info("PopulationDataset : {} ", result);
+            result = dataService.editPopulation(populationDataset, username);
+            LOGGER.info("Population dataset updated (id={}) by {}",
+                    result != null ? result.getPopulationDatasetID() : null, username);
         } catch (ServerException e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error while deleting a population ");
         } catch (NotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "The population dataSet does not Exist");
         }
         return new ResponseEntity<>(result, HttpStatus.OK);
+    }
+
+    private String requirePopulationWriteAuthorization(Authentication authentication) {
+        boolean isSupervisor = authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_SUPERVISOR".equals(a.getAuthority()));
+        if (!isSupervisor && !populationWriteEnabled) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Population dataset writes require SUPERVISOR role or populationWriteEnabled=true");
+        }
+        return authentication != null ? authentication.getName() : "unknown";
     }
 }

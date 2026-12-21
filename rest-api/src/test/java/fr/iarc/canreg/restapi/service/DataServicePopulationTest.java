@@ -146,5 +146,23 @@ class DataServicePopulationTest extends DataServiceParentForJunit {
 
     }
 
+    @Test
+    void testCreateAndEditPopulationAuditRealUsername() throws Exception {
+        AuditLogService auditLogService = Mockito.mock(AuditLogService.class);
+        org.springframework.test.util.ReflectionTestUtils.setField(dataService, "auditLogService", auditLogService);
+
+        PopulationDataset populationDataset = new PopulationDataset();
+        populationDataset.setPopulationDatasetID(42);
+        populationDataset.setPopulationDatasetName("audit test");
+        Mockito.when(canRegDAO.saveNewPopulationDataset(populationDataset)).thenReturn(42);
+        Mockito.when(canRegDAO.updatePopulationDataset(populationDataset)).thenReturn(42);
+
+        dataService.createPopulation(populationDataset, "supuser");
+        dataService.editPopulation(populationDataset, "supuser");
+
+        Mockito.verify(auditLogService).recordApiEvent("supuser", "API_CREATE_POPULATION", "PDSETS", 1, "populationDatasetID=42");
+        Mockito.verify(auditLogService).recordApiEvent("supuser", "API_UPDATE_POPULATION", "PDSETS", 1, "populationDatasetID=42");
+    }
+
 }
 

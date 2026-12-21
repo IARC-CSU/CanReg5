@@ -44,14 +44,18 @@ Configuration properties are bound via `AppProperties` and standard Spring Boot 
 | `dbConfigFilePath` | Yes | `.../dbConfigurationCanreg.properties` | Path to the CanReg5 database configuration file. |
 | `holdingDbConfigFilePath` | Optional | — | Path to a separate holding database configuration file, if used. |
 | `settingsFilePath` | Optional | `.../settings.xml` | Full path to CanReg5's `settings.xml`. If omitted or missing, the API runs headless without loading desktop `LocalSettings` (recommended for servers/Docker). |
-| `role` | Optional | `API` | CanReg5 user role allowed to authenticate against the REST API. |
-| `bulkUploadDir` | Yes | `target/upload` | Directory for uploaded CSV/TSV files submitted to bulk import endpoints. |
+| `role` | Optional | `API` | Comma-separated CanReg5 user role(s) allowed to authenticate against the REST API (e.g. `API` or `API,SUPERVISOR`). |
+| `populationWriteEnabled` | Optional | `false` | Allow non-`SUPERVISOR` API users to create/edit population datasets in the main database. Keep `false` for hospital-facing instances. |
+| `rateLimitRequestsPerMinute` | Optional | `120` | Per-IP fixed-window request limit per minute applied before authentication (`0` disables rate limiting). |
+| `bulkUploadDir` | Yes | `target/upload` | Directory for uploaded CSV/TSV files submitted to bulk import endpoints (stored under server-generated UUID filenames). |
 | `bulkReportDir` | Yes | `${user.home}/.CanRegAPI/report` | Directory where bulk import text reports are written. |
 | `bulkUploadDirDeleteOnStartup` | Optional | `true` (local) / `false` | Delete the contents of the upload directory on startup when `true`. |
-| `server.error.include-message` | Recommended | `always` | Include `ResponseStatusException` messages in JSON error responses. |
+| `server.error.include-message` | Optional | `never` (prod) / `always` (local) | Include `ResponseStatusException` messages in JSON error responses. |
 | `spring.servlet.multipart.max-file-size` | Optional | `10MB` (local) | Maximum uploaded file size for bulk imports (`max-request-size=12MB`). |
 | `spring.datasource.jdbcurl` | Yes (async worker) | `jdbc:h2:mem:appDB` | JDBC URL for the async bulk-import worker queue database (with `spring.datasource.name=appDatasource`, `spring.datasource.driverClassName=org.h2.Driver`, `spring.datasource.hikari.schema=CANREG_API`). |
-| `spring.h2.console.enabled` | Optional | `true` (local) | H2 web console toggle (disable in production). |
+| `spring.h2.console.enabled` | Optional | `false` (prod) / `true` (local) | H2 web console toggle (disabled by default in production; also relaxes `X-Frame-Options` to `sameOrigin` only when `true`). |
+| `springdoc.api-docs.enabled` | Optional | `false` (prod) / `true` (local) | OpenAPI JSON endpoint toggle (`/v3/api-docs`). |
+| `springdoc.swagger-ui.enabled` | Optional | `false` (prod) / `true` (local) | Swagger UI toggle (`/swagger-ui/index.html`). |
 
 ## Running the API
 
@@ -98,7 +102,7 @@ The container runs as the non-root `canreg` user on port `8080`. JVM flags can b
 
 ### Interactive API Docs (Swagger UI / OpenAPI)
 
-Once running:
+Enabled when running with `-Dspring.profiles.active=local` (disabled by default in production `application.properties`):
 
 - **Swagger UI:** http://localhost:8080/swagger-ui/index.html
 - **OpenAPI JSON:** http://localhost:8080/v3/api-docs
@@ -106,9 +110,11 @@ Once running:
 ## Security & Authentication
 
 - **Stateless HTTP Basic Authentication:** Configured with Spring Security 6 (`WebSecurityConfig`). Every request must authenticate; no HTTP session state is kept.
-- **CanReg5 User Validation:** Credentials are verified against CanReg5's `passwords.properties` hashes (SHA-256 / legacy SHA) and restricted to the configured `role` (defaults to `API`).
+- **Role-Based Access & Rate Limiting:** Credentials are verified against CanReg5's `passwords.properties` hashes (SHA-256 / legacy SHA) and restricted to the configured comma-separated `role` list (default `API`). Each authenticated user receives `ROLE_<UserRightLevel>`. A per-IP `RateLimitingFilter` (`rateLimitRequestsPerMinute`, default `120`) runs before Basic Authentication and returns `429 Too Many Requests` when exceeded.
 - **Desktop Login Isolation:** CanReg5 enforces that users with the `API` role (`UserRightLevels.API`) cannot log in to the desktop client (`CanRegLoginModule`).
-- **Production Recommendations:** Always terminate TLS (HTTPS) in front of the service (e.g., via a reverse proxy) when using HTTP Basic Auth, and set `spring.h2.console.enabled=false`.
+- **Clinical Read Protection & Tenant Isolation:** Main-DB clinical read endpoints (`GET /api/patients/{id}`, `GET /api/tumours/{id}`, `GET /api/sources/{id}`) have been removed. Async bulk worker status/report endpoints verify ownership against the authenticated `Principal`.
+- **Population Write Protection:** `POST /api/populations` and `PUT /api/populations` require `ROLE_SUPERVISOR` unless `populationWriteEnabled=true` is explicitly set.
+- **Production Defaults:** `application.properties` disables `/h2-console`, Swagger UI, OpenAPI docs, and error message/stacktrace leakage by default. Always terminate TLS (HTTPS) in front of the service (e.g., via a reverse proxy) when using HTTP Basic Auth. See [doc/SECURITY_ASSESSMENT.md](doc/SECURITY_ASSESSMENT.md) for the full security review and remaining Phase B/C roadmap items.
 
 ## API Reference
 
@@ -125,23 +131,20 @@ Once running:
 | `PUT` | `/api/tumours` | Update an existing tumour in the holding database |
 | `POST` | `/api/sources` | Create a source in the holding database |
 | `PUT` | `/api/sources` | Update an existing source in the holding database |
-| `POST` | `/api/populations` | Create a population dataset in the main database |
-| `PUT` | `/api/populations` | Update an existing population dataset in the main database |
-| `GET` | `/api/patients/{recordID}` | *Dev-only:* read a patient record |
-| `GET` | `/api/tumours/{recordID}` | *Dev-only:* read a tumour record |
-| `GET` | `/api/sources/{recordID}` | *Dev-only:* read a source record |
-| `GET` | `/api/populations` | *Dev-only:* list all population datasets |
-| `GET` | `/api/population/{populationID}` | *Dev-only:* read a population dataset |
+| `POST` | `/api/populations` | Create a population dataset in the main database (`SUPERVISOR` or `populationWriteEnabled=true`) |
+| `PUT` | `/api/populations` | Update an existing population dataset in the main database (`SUPERVISOR` or `populationWriteEnabled=true`) |
+| `GET` | `/api/populations` | List all population datasets (aggregate, non-PHI) |
+| `GET` | `/api/population/{populationID}` | Read a population dataset (aggregate, non-PHI) |
 | `POST` | `/bulk/import/{dataType}/{encodingName}/{separatorName}/{behaviour}/{writeOrTest}` | Run a synchronous CSV/TSV bulk import |
 | `POST` | `/bulk/importWithWorker/{dataType}/{encodingName}/{separatorName}/{behaviour}/{writeOrTest}` | Queue an asynchronous CSV/TSV bulk import |
-| `GET` | `/api/worker/status/{id}` | Check the status of an async bulk import job |
-| `GET` | `/api/worker/report/{id}` | Retrieve the report of an async bulk import job |
+| `GET` | `/api/worker/status/{id}` | Check the status of an async bulk import job (owner only) |
+| `GET` | `/api/worker/report/{id}` | Retrieve the report of an async bulk import job (owner only) |
 
 ---
 
 ### Metadata Endpoints
 
-- `GET /api/meta/system/{registryCode}` — Returns `application/xml` (`200 OK`, or `404 Not Found`).
+- `GET /api/meta/system/{registryCode}` — Returns `application/xml` (`200 OK`, `400 Bad Request` on invalid code syntax, or `404 Not Found` if missing or not matching the configured `registryCode`).
 - `GET /api/meta/dictionary/{dictionaryId}` — Returns `application/json` (`200 OK`, or `404 Not Found`).
 - `GET /api/meta/dictionary/all` — Returns a map of dictionary IDs to dictionaries as `application/json` (`200 OK`, or `404 Not Found`).
 
@@ -225,26 +228,25 @@ Once running:
 
 #### Populations
 
-Population datasets are written directly to the main CanReg5 database using the same JSON format as CanReg5's dataset export.
+Population datasets are read from and written to the main CanReg5 database using the same JSON format as CanReg5's dataset export. Write operations require `ROLE_SUPERVISOR` unless `populationWriteEnabled=true` is explicitly configured.
+
+- **`GET /api/populations`** — List all population datasets (`200 OK`).
+- **`GET /api/population/{populationID}`** — Read a single population dataset (`200 OK`, or `404 Not Found`).
 
 - **`POST /api/populations`** — Create a population dataset.
   - `201 Created`: Dataset created.
+  - `403 Forbidden`: Caller lacks `SUPERVISOR` role and `populationWriteEnabled` is `false`.
   - `409 Conflict`: Population dataset already exists.
 
 - **`PUT /api/populations`** — Update an existing population dataset.
   - `200 OK`: Dataset updated.
+  - `403 Forbidden`: Caller lacks `SUPERVISOR` role and `populationWriteEnabled` is `false`.
   - `404 Not Found`: Population dataset does not exist.
   - `500 Internal Server Error`: Error replacing/updating population dataset.
 
-### Development-Only Read Endpoints
+### Clinical Record Reads
 
-> **Warning:** The following `GET` endpoints exist in `DataController` strictly for development and testing and are not intended to be exposed in production environments.
-
-- `GET /api/patients/{recordID}`
-- `GET /api/tumours/{recordID}`
-- `GET /api/sources/{recordID}`
-- `GET /api/populations`
-- `GET /api/population/{populationID}`
+> **Note:** Direct `GET` endpoints for main-database clinical records (`PATIENT`, `TUMOUR`, `SOURCE`) are intentionally disallowed to prevent bulk PHI exposure. See [doc/SECURITY_ASSESSMENT.md](doc/SECURITY_ASSESSMENT.md) for the rationale and 3-tier read policy.
 
 ### Bulk Import Endpoints
 
@@ -289,11 +291,11 @@ Both bulk import endpoints accept a `multipart/form-data` request containing the
   - Returns `400 Bad Request` for invalid path parameters or `500 Internal Server Error` on server failure.
   - A scheduled task (`@Scheduled(cron = "0 */5 * * * *")`) polls every 5 minutes and processes the oldest `WAITING` job.
 
-- **`GET /api/worker/status/{id}`**
+- **`GET /api/worker/status/{id}`** *(owner only)*
   - `200 OK`: Returns the worker's current status (`WAITING`, `IN_PROGRESS`, `FINISHED`, or `ERROR`).
-  - `404 Not Found`: Unknown worker ID.
+  - `404 Not Found`: Unknown worker ID or worker belongs to another user.
 
-- **`GET /api/worker/report/{id}`**
+- **`GET /api/worker/report/{id}`** *(owner only)*
   - `200 OK`: Returns the plain-text import report:
     ```text
     Starting to import patients from randomPatientRecord.csv
@@ -303,7 +305,7 @@ Both bulk import endpoints accept a `multipart/form-data` request containing the
 
     Finished: 3 items in input: 2 written, 1 skipped.
     ```
-  - `404 Not Found`: Unknown worker ID.
+  - `404 Not Found`: Unknown worker ID or worker belongs to another user.
   - `500 Internal Server Error`: Error reading the report file.
 
 ## Roadmap & Known Limitations

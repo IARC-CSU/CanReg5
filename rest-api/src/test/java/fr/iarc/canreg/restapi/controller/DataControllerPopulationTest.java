@@ -90,13 +90,34 @@ public class DataControllerPopulationTest {
     }
 
     @Test
+    void testCreatePopulationForbiddenForNonSupervisor() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders
+                        .post("/api/populations")
+                        .contentType(MediaType.APPLICATION_JSON_VALUE)
+                        .content("{\"populationDatasetID\": \"20\", \"populationDatasetName\": \"Test\"}")
+                ).andExpect(MockMvcResultMatchers.status().isForbidden());
+        Mockito.verify(dataService, Mockito.never()).createPopulation(Mockito.any(), Mockito.any());
+    }
+
+    @Test
+    void testEditPopulationForbiddenForNonSupervisor() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders
+                        .put("/api/populations")
+                        .contentType(MediaType.APPLICATION_JSON_VALUE)
+                        .content("{\"populationDatasetID\": \"20\", \"populationDatasetName\": \"Test\"}")
+                ).andExpect(MockMvcResultMatchers.status().isForbidden());
+        Mockito.verify(dataService, Mockito.never()).editPopulation(Mockito.any(), Mockito.any());
+    }
+
+    @Test
+    @WithMockUser(value = "supuser", roles = "SUPERVISOR")
     void testCreatePopulation() throws Exception {
         PopulationDataset populationDataset = new PopulationDataset();
 
         populationDataset.setPopulationDatasetID(1);
         populationDataset.setPopulationDatasetName("create population");
 
-        Mockito.when(dataService.createPopulation(Mockito.any())).thenReturn(populationDataset);
+        Mockito.when(dataService.createPopulation(Mockito.any(), Mockito.eq("supuser"))).thenReturn(populationDataset);
 
         mockMvc.perform(MockMvcRequestBuilders
                         .post("/api/populations")
@@ -117,8 +138,10 @@ public class DataControllerPopulationTest {
     }
 
     @Test
+    @WithMockUser(value = "supuser", roles = "SUPERVISOR")
     void testCreatePopulationExists() throws Exception {
-        Mockito.when(dataService.createPopulation(Mockito.any())).thenThrow(new DuplicateRecordException("The population dataSet already exists"));
+        Mockito.when(dataService.createPopulation(Mockito.any(), Mockito.eq("supuser")))
+                .thenThrow(new DuplicateRecordException("The population dataSet already exists"));
 
         mockMvc.perform(MockMvcRequestBuilders
                         .post("/api/populations")
@@ -133,14 +156,16 @@ public class DataControllerPopulationTest {
         ;
         Mockito.verify(dataService, Mockito.times(0)).getPopulation(Mockito.any());
     }
+
     @Test
+    @WithMockUser(value = "supuser", roles = "SUPERVISOR")
     void testEditPopulation() throws Exception {
         PopulationDataset populationDataset = new PopulationDataset();
 
         populationDataset.setPopulationDatasetID(20);
         populationDataset.setPopulationDatasetName("edit population");
 
-        Mockito.when(dataService.editPopulation(Mockito.any())).thenReturn(populationDataset);
+        Mockito.when(dataService.editPopulation(Mockito.any(), Mockito.eq("supuser"))).thenReturn(populationDataset);
 
         mockMvc.perform(MockMvcRequestBuilders
                         .put("/api/populations")
@@ -161,8 +186,10 @@ public class DataControllerPopulationTest {
     }
 
     @Test
+    @WithMockUser(value = "supuser", roles = "SUPERVISOR")
     void testEditPopulationNotExists() throws Exception {
-        Mockito.when(dataService.editPopulation(Mockito.any())).thenThrow(new NotFoundException("The population dataSet not exists"));
+        Mockito.when(dataService.editPopulation(Mockito.any(), Mockito.eq("supuser")))
+                .thenThrow(new NotFoundException("The population dataSet not exists"));
 
         mockMvc.perform(MockMvcRequestBuilders
                         .put("/api/populations")

@@ -4,13 +4,13 @@ import fr.iarc.canreg.restapi.AppProperties;
 import fr.iarc.canreg.restapi.exception.ServerException;
 import fr.iarc.canreg.restapi.model.BulkImportContext;
 import java.io.BufferedWriter;
-import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.UUID;
 import org.apache.commons.io.FileUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -62,42 +62,64 @@ public class FileStorageService {
      */
     public BulkImportContext storeFile(MultipartFile multipartFile, String userId) {
         String originalFileName = checkInputFileName(multipartFile);
-        
-        String fileName = "";
-        try {
+        String safeUserDir = sanitizeUserDirectory(userId);
+        String storedFileName = UUID.randomUUID() + ".upload";
 
-            fileName = userId 
-                    + '_' + System.currentTimeMillis() 
-                    + "__" + originalFileName;
-            
-            // Copy file to the target location (Replacing existing file with the same name)
-            Path targetLocation = this.fileStorageLocation.resolve(userId).resolve(fileName);
-            Files.createDirectories(targetLocation.getParent());
+        try {
+            Path userDir = this.fileStorageLocation.resolve(safeUserDir).toAbsolutePath().normalize();
+            if (!userDir.startsWith(this.fileStorageLocation)) {
+                throw new IllegalArgumentException("Invalid user directory");
+            }
+            Path targetLocation = userDir.resolve(storedFileName).toAbsolutePath().normalize();
+            if (!targetLocation.startsWith(userDir)) {
+                throw new IllegalArgumentException("Invalid upload target path");
+            }
+            Files.createDirectories(userDir);
             Files.copy(multipartFile.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
 
             return new BulkImportContext(targetLocation, originalFileName);
-            
         } catch (IOException ex) {
-            throw new ServerException("Error while storing file " + fileName, ex);
+            throw new ServerException("Error while storing file " + storedFileName, ex);
         }
     }
 
+    private String sanitizeUserDirectory(String userId) {
+        if (userId == null || userId.isBlank()) {
+            throw new IllegalArgumentException("the user id is not set");
+        }
+        String sanitized = userId.replaceAll("[^A-Za-z0-9_-]", "_");
+        if (sanitized.isEmpty() || ".".equals(sanitized) || "..".equals(sanitized)) {
+            throw new IllegalArgumentException("Invalid user id");
+        }
+        return sanitized;
+    }
+
     private String checkInputFileName(MultipartFile multipartFile) {
-        if(multipartFile == null) {
+        if (multipartFile == null) {
             throw new IllegalArgumentException("the file is not set");
         }
         String rawName = multipartFile.getOriginalFilename();
-        if(rawName == null) {
+        if (rawName == null || rawName.isBlank()) {
             throw new IllegalArgumentException("the file name is not set");
         }
-        // Normalize file name
-        String originalFileName = StringUtils.cleanPath(rawName);
-        // Check if the file's name contains invalid characters
-        if(originalFileName.contains("..")) {
-            throw new IllegalArgumentException("The filename contains invalid characters '..': "
-                    + originalFileName);
+        if (rawName.indexOf('\0') >= 0) {
+            throw new IllegalArgumentException("The filename contains invalid characters");
         }
-        return originalFileName;
+        // Remove CR/LF control characters to prevent log/report injection
+        String cleaned = rawName.replace('\r', ' ').replace('\n', ' ');
+        // Normalize and reject traversal segments
+        String normalized = StringUtils.cleanPath(cleaned);
+        if (normalized.contains("..")) {
+            throw new IllegalArgumentException("The filename contains invalid characters '..': "
+                    + normalized);
+        }
+        // Strip any directory prefix across Unix and Windows separators
+        int lastSlash = Math.max(normalized.lastIndexOf('/'), normalized.lastIndexOf('\\'));
+        String baseName = lastSlash >= 0 ? normalized.substring(lastSlash + 1) : normalized;
+        if (baseName.isBlank() || ".".equals(baseName) || "..".equals(baseName)) {
+            throw new IllegalArgumentException("The filename is invalid");
+        }
+        return baseName;
     }
 
 
@@ -106,16 +128,26 @@ public class FileStorageService {
      * @param inputFilePath the path of the input file
      * @return file path
      */
-    public Path createReportFile(Path inputFilePath, String userName){
-        String reportFileName = ("report-" + new File(inputFilePath.toString()).getName());
-        reportFileName = reportFileName.substring(0, reportFileName.length() - 3) + "log";
+    public Path createReportFile(Path inputFilePath, String userName) {
+        String safeUserDir = sanitizeUserDirectory(userName);
+        String inputBaseName = inputFilePath.getFileName().toString();
+        int dotIndex = inputBaseName.lastIndexOf('.');
+        String stem = dotIndex > 0 ? inputBaseName.substring(0, dotIndex) : inputBaseName;
+        String reportFileName = "report-" + stem + ".log";
 
-        Path reportFileLocation = this.reportStorageLocation.resolve(userName).resolve(reportFileName);
+        Path userReportDir = this.reportStorageLocation.resolve(safeUserDir).toAbsolutePath().normalize();
+        if (!userReportDir.startsWith(this.reportStorageLocation)) {
+            throw new IllegalArgumentException("Invalid user report directory");
+        }
+        Path reportFileLocation = userReportDir.resolve(reportFileName).toAbsolutePath().normalize();
+        if (!reportFileLocation.startsWith(userReportDir)) {
+            throw new IllegalArgumentException("Invalid report target path");
+        }
         try {
-            Files.createDirectories(reportFileLocation.getParent());
-            BufferedWriter writer = Files.newBufferedWriter(reportFileLocation, StandardCharsets.UTF_8);
-            writer.write("File stored, waiting for import.");
-            writer.close();
+            Files.createDirectories(userReportDir);
+            try (BufferedWriter writer = Files.newBufferedWriter(reportFileLocation, StandardCharsets.UTF_8)) {
+                writer.write("File stored, waiting for import.");
+            }
         } catch (IOException e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error while creating the report file", e);
         }

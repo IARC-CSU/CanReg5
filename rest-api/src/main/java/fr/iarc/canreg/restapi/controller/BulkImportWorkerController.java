@@ -9,6 +9,7 @@ import fr.iarc.canreg.restapi.service.FileStorageService;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.security.Principal;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
@@ -42,16 +43,19 @@ public class BulkImportWorkerController {
 
     // get status
     @GetMapping("/status/{id}")
-    public ResponseEntity<String> getBulkImportWorkerStatus(@PathVariable long id) {
+    public ResponseEntity<String> getBulkImportWorkerStatus(@PathVariable long id, Principal apiUser) {
         Optional<BulkImportWorker> worker = bulkImportWorkerService.getWorkerById(id);
-        return worker.map(bulkImportWorker -> new ResponseEntity<>(bulkImportWorker.getStatus(), HttpStatus.OK)).orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
+        if (worker.isEmpty() || !isOwnedBy(worker.get(), apiUser)) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+        return new ResponseEntity<>(worker.get().getStatus(), HttpStatus.OK);
     }
 
     // get report
     @GetMapping("/report/{id}")
-    public ResponseEntity<String> getBulkImportWorkerReport(@PathVariable long id) {
+    public ResponseEntity<String> getBulkImportWorkerReport(@PathVariable long id, Principal apiUser) {
         Optional<BulkImportWorker> worker = bulkImportWorkerService.getWorkerById(id);
-        if (worker.isPresent()) {
+        if (worker.isPresent() && isOwnedBy(worker.get(), apiUser)) {
             BulkImportContext bulkImportContext = worker.get().createBulkImportContextFromWorker();
             String report = null;
             try {
@@ -62,6 +66,12 @@ public class BulkImportWorkerController {
             return new ResponseEntity<>(report, HttpStatus.OK);
         }
         return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+    }
+
+    private boolean isOwnedBy(BulkImportWorker worker, Principal apiUser) {
+        return apiUser != null
+                && apiUser.getName() != null
+                && apiUser.getName().equals(worker.getUserName());
     }
 
     // scheduled task to import csv file

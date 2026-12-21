@@ -2,7 +2,7 @@
 
 This document tracks pending work, known bugs, technical debt, and future roadmap items extracted from the REST API documentation and codebase review.
 
-See also: [Architecture Decision: REST API & CanReg5](../../doc/rest-api-architecture-decision.md).
+See also: [Security Assessment Report](SECURITY_ASSESSMENT.md) and [Architecture Decision: REST API & CanReg5](../../doc/rest-api-architecture-decision.md).
 
 ## Bulk Import
 
@@ -14,14 +14,8 @@ See also: [Architecture Decision: REST API & CanReg5](../../doc/rest-api-archite
 
 ## Read (`GET`) Endpoints & Data Exposure
 
-- [ ] **Enforce production policy for business `GET` endpoints:** `DataController` currently exposes development-only read endpoints:
-  - `GET /api/patients/{recordID}`
-  - `GET /api/tumours/{recordID}`
-  - `GET /api/sources/{recordID}`
-  - `GET /api/populations`
-  - `GET /api/population/{populationID}`
-
-  Decide whether to remove them, gate them behind a development-only Spring profile (e.g., `@Profile("local")`), or protect them with explicit read permissions to prevent unintended exposure of patient-level data.
+- [x] **Remove main-DB clinical `GET` endpoints (Phase A, SEC-01):** Removed `GET /api/patients/{recordID}`, `GET /api/tumours/{recordID}`, and `GET /api/sources/{recordID}` from `DataController` and `DataService`. Aggregate `GET /api/populations` and `GET /api/population/{populationID}` remain available.
+- [ ] **Optional Tier 2 holding-DB status check:** Only if a hospital HIS needs idempotent submission verification, design a minimal read/status endpoint scoped strictly to the caller's own holding database (`holdingDbHandler.getDaoForApiUser(principal.getName())`), never `canRegDAO`.
 
 ## Validation & Error Reporting
 
@@ -29,9 +23,12 @@ See also: [Architecture Decision: REST API & CanReg5](../../doc/rest-api-archite
 
 ## Security & Auditing
 
+- [x] **Disable H2 console & Swagger UI outside local development (Phase A, SEC-07):** Set safe defaults in `src/main/resources/application.properties` (`spring.h2.console.enabled=false`, `springdoc.api-docs.enabled=false`, `springdoc.swagger-ui.enabled=false`, `server.error.include-message=never`, `server.error.include-stacktrace=never`) and enabled them only in `application-local.properties`. `X-Frame-Options: sameOrigin` is now applied only when the H2 console is enabled.
+- [x] **Record real authenticated username on population audit entries (Phase A, SEC-05/SEC-11):** Passed `Authentication` into `DataController.createPopulation()` / `editPopulation()` and `DataService`, restricting writes to `ROLE_SUPERVISOR` unless `populationWriteEnabled=true`.
+- [x] **Enforce worker ownership & metadata/upload path hardening (Phase A, SEC-02/SEC-03/SEC-06):** Restricted `/api/worker/status/{id}` and `/api/worker/report/{id}` to the owning user, allowlisted `registryCode` with canonical path checks in `MetaDataService`, and hardened `FileStorageService` with UUID filenames and path containment checks.
+- [x] **Strip PHI from `INFO` logs & add per-IP rate limiting (Phase A, SEC-08/SEC-04):** Removed full DTO/record logging from `DataController` and added `RateLimitingFilter` before `BasicAuthenticationFilter` (`rateLimitRequestsPerMinute`, default `120`).
 - [ ] **Support token/API-key authentication:** Add scoped API keys and/or OAuth2/OIDC tokens alongside or replacing HTTP Basic Auth for hospital e-reporting integrations over HTTPS.
-- [ ] **Disable H2 console outside local development:** Ensure `spring.h2.console.enabled=false` in non-local/production profiles and configuration templates.
-- [ ] **Record real authenticated username on population audit entries:** Pass `Principal` into `DataController.createPopulation()` / `editPopulation()` and `DataService` so population dataset changes in `APP.AUDIT_LOG` log the actual API user instead of `"api"`.
+- [ ] **Auto-purge processed bulk upload files:** Delete uploaded CSV/TSV files on a short retention policy after import completion.
 - [ ] **Expose audit log review tooling:** Add read-only endpoints or desktop UI views so registry supervisors can inspect `APP.AUDIT_LOG` entries.
 
 ## Testing & Framework Maintenance

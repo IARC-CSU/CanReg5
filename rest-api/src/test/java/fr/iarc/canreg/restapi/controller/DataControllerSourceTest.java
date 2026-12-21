@@ -71,27 +71,9 @@ class DataControllerSourceTest {
     }
     
     @Test
-    void testGetSourceFound() throws Exception {
-        Source tumour = new Source();
-        tumour.setVariable("sourcerecordid", "199920920101");
-        Mockito.when(dataService.getSource(123)).thenReturn(tumour);
-        mockMvc.perform(
-                        MockMvcRequestBuilders
-                                .get("/api/sources/123")
-                ).andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.content().contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.variables").hasJsonPath())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.variables.sourcerecordid").value("199920920101"))
-        ;
-        Mockito.verify(dataService).getSource(123);
-    }
-
-    @Test
-    void testGetSourceNotFound() throws Exception {
+    void testGetSourceDisallowed() throws Exception {
         mockMvc.perform(MockMvcRequestBuilders.get("/api/sources/123"))
-                .andExpect(MockMvcResultMatchers.status().isNotFound())
-        ;
-        Mockito.verify(dataService).getSource(123);
+                .andExpect(MockMvcResultMatchers.status().isNotFound());
     }
 
     @Test
@@ -115,7 +97,6 @@ class DataControllerSourceTest {
                 .andExpect(MockMvcResultMatchers.jsonPath("$.variables").hasJsonPath())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.variables.sourcerecordid").value("199920920101"))
         ;
-        Mockito.verify(dataService, Mockito.times(0)).getSource(Mockito.any());
     }
 
     @Test
@@ -138,7 +119,6 @@ class DataControllerSourceTest {
                 .andExpect(MockMvcResultMatchers.status().reason(
                         "Validation failed: [{level='error', variable='age', value='89a', message='this value is not an integer'}]"))
         ;
-        Mockito.verify(dataService, Mockito.times(0)).getSource(Mockito.any());
     }
 
     @Test
@@ -158,7 +138,6 @@ class DataControllerSourceTest {
                 ).andExpect(MockMvcResultMatchers.status().isConflict())
                 .andExpect(MockMvcResultMatchers.status().reason("The source already exists"))
         ;
-        Mockito.verify(dataService, Mockito.times(0)).getSource(Mockito.any());
     }
 
     @Test
@@ -178,7 +157,6 @@ class DataControllerSourceTest {
                 ).andExpect(MockMvcResultMatchers.status().isNotFound())
                 .andExpect(MockMvcResultMatchers.status().reason("A record is not found"))
         ;
-        Mockito.verify(dataService, Mockito.times(0)).getSource(Mockito.any());
     }
 
 

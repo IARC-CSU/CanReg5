@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 
 @RestController
@@ -26,7 +27,12 @@ public class MetaDataController {
      */
     @GetMapping(path = "/meta/system/{registryCode}", produces = MediaType.APPLICATION_XML_VALUE)
     public ResponseEntity<String> getMetaData (@PathVariable("registryCode") String registryCode) {
-        String fileContent = metaDataService.getXmlRegistryFileContent(registryCode);
+        String fileContent;
+        try {
+            fileContent = metaDataService.getXmlRegistryFileContent(registryCode);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
         if(fileContent == null) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }

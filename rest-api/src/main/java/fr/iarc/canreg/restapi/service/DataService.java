@@ -77,39 +77,10 @@ public class DataService {
 
     /**
      * Returns null if the record cannot be read
-     * else it returns the record from Patient
-     * @param recordID record id in the database
-     * @return a record of a patient
-     */
-    public Patient getPatient(Integer recordID) {
-        return (Patient) getRecord(recordID, canRegDAO, Globals.PATIENT_TABLE_NAME);
-    }
-
-    /**
-     * Returns null if the record cannot be read
-     * else it returns the record from Source
-     * @param recordID record id in the database
-     * @return a record of a source
-     */
-    public Source getSource(Integer recordID) {
-        return (Source) getRecord(recordID, canRegDAO, Globals.SOURCE_TABLE_NAME);
-    }
-
-    /**
-     * Returns a tumour
-     * @param recordID record id in the database
-     * @return Tumour
-     */
-    public Tumour getTumour(Integer recordID) {
-        return (Tumour) getRecord(recordID, canRegDAO, Globals.TUMOUR_TABLE_NAME);
-    }
-
-    /**
-     * Returns null if the record cannot be read
-     * else it returns the record from Source
+     * else it returns the record from the specified table
      * @param recordID technical id in the table
      * @param dao      the dao to be used
-     * @return a record of a source
+     * @return a record
      */
     private DatabaseRecord getRecord(Integer recordID, CanRegDAO dao, String table) {
         DatabaseRecord dbRecord = null;
@@ -299,6 +270,17 @@ public class DataService {
      * @throws DuplicateRecordException if the record already exists for the populationDatasetIDn
      */
     public PopulationDataset createPopulation(PopulationDataset populationDataset) {
+        return createPopulation(populationDataset, "unknown");
+    }
+
+    /**
+     * Create a population.<br>
+     * @param populationDataset populationDataset
+     * @param userName          authenticated user performing the action
+     * @return the PopulationDataset object with the generated ids <br>
+     * @throws DuplicateRecordException if the record already exists for the populationDatasetIDn
+     */
+    public PopulationDataset createPopulation(PopulationDataset populationDataset, String userName) {
         PopulationDataset populationDatasetExist = getPopulation(populationDataset.getPopulationDatasetID());
 
         if (populationDatasetExist != null
@@ -307,7 +289,8 @@ public class DataService {
             throw new DuplicateRecordException("The population dataSet already exists");
         }
         int returnedId = canRegDAO.saveNewPopulationDataset(populationDataset);
-        audit("api", "API_CREATE_POPULATION", "PDSETS", 1, "populationDatasetID=" + returnedId);
+        String actor = (userName != null && !userName.isBlank()) ? userName : "unknown";
+        audit(actor, "API_CREATE_POPULATION", "PDSETS", 1, "populationDatasetID=" + returnedId);
         return getPopulation(returnedId);
     }
 
@@ -319,13 +302,26 @@ public class DataService {
      * @throws ServerException   if the delete before insert fails
      */
     public PopulationDataset editPopulation(PopulationDataset populationDataset) {
+        return editPopulation(populationDataset, "unknown");
+    }
+
+    /**
+     * Edit an existing population dataset.<br>
+     * @param populationDataset populationDataset with populationDatasetID set.
+     * @param userName          authenticated user performing the action
+     * @return the PopulationDataset object <br>
+     * @throws NotFoundException if the record is not found with the populationDatasetID
+     * @throws ServerException   if the delete before insert fails
+     */
+    public PopulationDataset editPopulation(PopulationDataset populationDataset, String userName) {
         try {
             int result = canRegDAO.updatePopulationDataset(populationDataset);
 
             if (result == -1) {
                 throw new NotFoundException("The population dataSet does not exist");
             }
-            audit("api", "API_UPDATE_POPULATION", "PDSETS", 1,
+            String actor = (userName != null && !userName.isBlank()) ? userName : "unknown";
+            audit(actor, "API_UPDATE_POPULATION", "PDSETS", 1,
                     "populationDatasetID=" + populationDataset.getPopulationDatasetID());
             return populationDataset;
         } catch (SQLException e) {

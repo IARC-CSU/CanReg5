@@ -71,27 +71,9 @@ class DataControllerTumourTest {
     }
     
     @Test
-    void testGetTumourFound() throws Exception {
-        Tumour tumour = new Tumour();
-        tumour.setVariable("tumourid", "199920920101");
-        Mockito.when(dataService.getTumour(123)).thenReturn(tumour);
-        mockMvc.perform(
-                        MockMvcRequestBuilders
-                                .get("/api/tumours/123")
-                ).andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.content().contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.variables").hasJsonPath())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.variables.tumourid").value("199920920101"))
-        ;
-        Mockito.verify(dataService).getTumour(123);
-    }
-
-    @Test
-    void testGetTumourNotFound() throws Exception {
+    void testGetTumourDisallowed() throws Exception {
         mockMvc.perform(MockMvcRequestBuilders.get("/api/tumours/123"))
-                .andExpect(MockMvcResultMatchers.status().isNotFound())
-        ;
-        Mockito.verify(dataService).getTumour(123);
+                .andExpect(MockMvcResultMatchers.status().isNotFound());
     }
 
     @Test
@@ -115,7 +97,6 @@ class DataControllerTumourTest {
                 .andExpect(MockMvcResultMatchers.jsonPath("$.variables").hasJsonPath())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.variables.tumourid").value("199920920101"))
         ;
-        Mockito.verify(dataService, Mockito.times(0)).getTumour(Mockito.any());
     }
 
     @Test
@@ -138,7 +119,6 @@ class DataControllerTumourTest {
                 .andExpect(MockMvcResultMatchers.status().reason(
                         "Validation failed: [{level='error', variable='age', value='89a', message='this value is not an integer'}]"))
         ;
-        Mockito.verify(dataService, Mockito.times(0)).getTumour(Mockito.any());
     }
 
     @Test
@@ -158,7 +138,6 @@ class DataControllerTumourTest {
                 ).andExpect(MockMvcResultMatchers.status().isConflict())
                 .andExpect(MockMvcResultMatchers.status().reason("The tumour already exists"))
         ;
-        Mockito.verify(dataService, Mockito.times(0)).getTumour(Mockito.any());
     }
 
     @Test
@@ -178,7 +157,6 @@ class DataControllerTumourTest {
                 ).andExpect(MockMvcResultMatchers.status().isNotFound())
                 .andExpect(MockMvcResultMatchers.status().reason("A record is not found"))
         ;
-        Mockito.verify(dataService, Mockito.times(0)).getTumour(Mockito.any());
     }
 
 

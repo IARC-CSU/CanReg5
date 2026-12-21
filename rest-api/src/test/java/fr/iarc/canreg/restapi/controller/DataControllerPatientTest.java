@@ -70,31 +70,9 @@ class DataControllerPatientTest {
     }
     
     @Test
-    void testGetPatientFound() throws Exception {
-        Patient patient = new Patient();
-        patient.setVariable("regno", "20044892");
-        patient.setVariable("famn", "Smith");
-        Mockito.when(dataService.getPatient(123)).thenReturn(patient);
-        mockMvc.perform(
-                        MockMvcRequestBuilders
-                                .get("/api/patients/123")
-                ).andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.content().contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.variables").hasJsonPath())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.variables.regno").value("20044892"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.variables.famn").value("Smith"))
-        ;
-        Mockito.verify(dataService).getPatient(123);
-    }
-
-    @Test
-    void testGetPatientNotFound() throws Exception {
-        mockMvc.perform(
-                        MockMvcRequestBuilders.get("/api/patients/123")
-                )
-                .andExpect(MockMvcResultMatchers.status().isNotFound())
-        ;
-        Mockito.verify(dataService).getPatient(123);
+    void testGetPatientDisallowed() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/patients/123"))
+                .andExpect(MockMvcResultMatchers.status().isNotFound());
     }
 
     @Test
@@ -127,7 +105,6 @@ class DataControllerPatientTest {
                 .andExpect(MockMvcResultMatchers.jsonPath("$.variables.regno").value("20044892"))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.variables.famn").value("Smith"))
         ;
-        Mockito.verify(dataService, Mockito.times(0)).getPatient(Mockito.any());
     }
 
     @Test
@@ -155,7 +132,6 @@ class DataControllerPatientTest {
                 .andExpect(MockMvcResultMatchers.status().reason(
                         "Validation failed: [{level='error', variable='birthd', value='1905-01-20', message='this date is not a valid date yyyyMMdd'}]"))
         ;
-        Mockito.verify(dataService, Mockito.times(0)).getPatient(Mockito.any());
     }
 
     @Test
@@ -175,7 +151,6 @@ class DataControllerPatientTest {
                 ).andExpect(MockMvcResultMatchers.status().isConflict())
                 .andExpect(MockMvcResultMatchers.status().reason("The Patient exists"))
         ;
-        Mockito.verify(dataService, Mockito.times(0)).getPatient(Mockito.any());
     }
 
 

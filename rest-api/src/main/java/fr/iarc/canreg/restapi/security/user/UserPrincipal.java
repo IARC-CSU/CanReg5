@@ -33,7 +33,11 @@ public class UserPrincipal implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return Collections.<GrantedAuthority>singletonList(new SimpleGrantedAuthority("User"));
+        if (user.getUserRightLevel() == null) {
+            return Collections.emptyList();
+        }
+        return Collections.<GrantedAuthority>singletonList(
+                new SimpleGrantedAuthority("ROLE_" + user.getUserRightLevel().name()));
     }
 
     @Override

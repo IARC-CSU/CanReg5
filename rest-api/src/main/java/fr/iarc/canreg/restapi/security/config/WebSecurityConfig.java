@@ -1,8 +1,10 @@
 package fr.iarc.canreg.restapi.security.config;
 
+import fr.iarc.canreg.restapi.security.filter.RateLimitingFilter;
 import fr.iarc.canreg.restapi.security.password.CustomPasswordEncoder;
 import fr.iarc.canreg.restapi.security.service.CanregDbDetailService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -15,6 +17,7 @@ import org.springframework.security.config.annotation.web.configurers.HeadersCon
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 
 /**
  * Web security configuration, using Spring Security 6.
@@ -27,6 +30,12 @@ public class WebSecurityConfig {
   @Autowired
   private CanregDbDetailService userDetailsService;
 
+  @Value("${spring.h2.console.enabled:false}")
+  private boolean h2ConsoleEnabled;
+
+  @Value("${rateLimitRequestsPerMinute:120}")
+  private int rateLimitRequestsPerMinute;
+
   @Bean
   public PasswordEncoder passwordEncoder() {
     return new CustomPasswordEncoder();
@@ -35,6 +44,8 @@ public class WebSecurityConfig {
   @Bean
   public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
     http
+        // Rate limit before authentication to throttle brute-force attempts
+        .addFilterBefore(new RateLimitingFilter(rateLimitRequestsPerMinute), BasicAuthenticationFilter.class)
         // All requests sent to the Web Server must be authenticated
         .authorizeHttpRequests(auth -> auth.anyRequest().authenticated())
         // Use HTTP Basic authentication
@@ -42,8 +53,10 @@ public class WebSecurityConfig {
         // Every request must reauthenticate
         .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .csrf(AbstractHttpConfigurer::disable)
-        .headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin))
         .authenticationProvider(authenticationProvider());
+    if (h2ConsoleEnabled) {
+      http.headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin));
+    }
     return http.build();
   }
 

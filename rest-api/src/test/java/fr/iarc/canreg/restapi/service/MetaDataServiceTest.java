@@ -96,6 +96,20 @@ class MetaDataServiceTest {
         Assertions.assertEquals(result, dictionary);
     }
 
+    @Test
+    void testGetXmlFileDifferentRegistryCodeReturnsNull() throws IOException {
+        File siblingFile = new File(registryFilesFolder, "OTHER.xml");
+        Files.writeString(siblingFile.toPath(), "<other/>");
+        Assertions.assertNull(service.getXmlRegistryFileContent("OTHER"));
+    }
+
+    @Test
+    void testGetXmlFileRejectsPathTraversal() {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> service.getXmlRegistryFileContent("../settings"));
+        Assertions.assertThrows(IllegalArgumentException.class, () -> service.getXmlRegistryFileContent("a/b"));
+        Assertions.assertThrows(IllegalArgumentException.class, () -> service.getXmlRegistryFileContent("..\\TRN"));
+    }
+
     void testGetXmlFileException() {
         String filePath = "src/test/resources/fileNotExisting.xml";
         ServerException exception = Assertions.assertThrows(ServerException.class, () -> service.getXmlRegistryFileContent(filePath));
