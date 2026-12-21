@@ -190,8 +190,16 @@ public class Tools {
             }
             NodeList compareAlgorithmElement = e.getElementsByTagName(namespace + "compare_algorithm");
             if (compareAlgorithmElement.getLength() > 0) {
-                searchVariables[i]
-                        .setAlgorithm(CompareAlgorithms.valueOf(compareAlgorithmElement.item(0).getTextContent()));
+                String algName = compareAlgorithmElement.item(0).getTextContent();
+                if (algName != null && !algName.trim().isEmpty()) {
+                    try {
+                        searchVariables[i].setAlgorithm(CompareAlgorithms.valueOf(algName.trim()));
+                    } catch (IllegalArgumentException ex) {
+                        LOGGER.log(Level.WARNING,
+                                "Unknown compare_algorithm ''{0}'' for variable {1}; falling back to default {2}",
+                                new Object[]{algName.trim(), searchVariables[i].getName(), searchVariables[i].getCompareAlgorithm()});
+                    }
+                }
             }
             if (e.getElementsByTagName(namespace + "block").item(0) != null) {
                 searchVariables[i].setBlock(

@@ -27,6 +27,7 @@ import java.io.Serializable;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.sql.Types;
 import java.util.LinkedList;
 import java.util.logging.Level;
@@ -94,30 +95,25 @@ public class DistributedTableDataSourceResultSetImpl implements DistributedTable
 
     @Override
     public synchronized Object[][] retrieveRows(int from, int to) throws DistributedTableDescriptionException {
+        if (to <= from) {
+            return new Object[0][columnCount];
+        }
         LinkedList<Object[]> rows = new LinkedList<>();
+        int maxRows = to - from;
 
         try {
-            // int pos;
-            // pos = resultSet.getRow();
             if (from == 0) {
                 resultSet.beforeFirst();
             } else {
                 resultSet.absolute(from);
             }
-            boolean hasMore = resultSet.next();
 
-            while (hasMore && rows.size() < (to - from)) {
+            while (rows.size() < maxRows && resultSet.next()) {
                 Object[] row = new Object[columnCount];
                 for (int i = 0; i < columnCount; i++) {
                     row[i] = resultSet.getObject(i + 1);
                 }
                 rows.add(row);
-                hasMore = resultSet.next();
-                if (!hasMore) {
-                    // set pointer to first so that we can keep using resultset
-                    resultSet.first();
-                    // LOGGER.log(Level.INFO, "last record reached");
-                }
             }
         } catch (SQLException ex) {
             LOGGER.log(Level.SEVERE, null, ex);
@@ -275,7 +271,19 @@ public class DistributedTableDataSourceResultSetImpl implements DistributedTable
      *
      * @throws SQLException
      */
-    public void releaseResultSet() throws SQLException{
-        resultSet.close();
+    public void releaseResultSet() throws SQLException {
+        if (resultSet != null) {
+            Statement owningStatement = null;
+            try {
+                if (!resultSet.isClosed()) {
+                    owningStatement = resultSet.getStatement();
+                    resultSet.close();
+                }
+            } finally {
+                if (owningStatement != null && !owningStatement.isClosed()) {
+                    owningStatement.close();
+                }
+            }
+        }
     }
 }
