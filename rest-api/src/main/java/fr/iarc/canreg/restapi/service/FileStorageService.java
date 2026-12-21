@@ -10,8 +10,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.PosixFilePermission;
+import java.nio.file.attribute.PosixFilePermissions;
+import java.util.Set;
 import java.util.UUID;
 import org.apache.commons.io.FileUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -23,6 +28,10 @@ import org.springframework.web.server.ResponseStatusException;
  */
 @Service
 public class FileStorageService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(FileStorageService.class);
+    private static final Set<PosixFilePermission> DIR_PERMISSIONS = PosixFilePermissions.fromString("rwx------");
+    private static final Set<PosixFilePermission> FILE_PERMISSIONS = PosixFilePermissions.fromString("rw-------");
 
     private final Path fileStorageLocation;
 
@@ -49,6 +58,8 @@ public class FileStorageService {
             }
             Files.createDirectories(this.fileStorageLocation);
             Files.createDirectories(this.reportStorageLocation);
+            applyRestrictivePermissions(this.fileStorageLocation, true);
+            applyRestrictivePermissions(this.reportStorageLocation, true);
         } catch (IOException e) {
             throw new ServerException("Creation of upload dir failed.", e);
         }
@@ -75,7 +86,9 @@ public class FileStorageService {
                 throw new IllegalArgumentException("Invalid upload target path");
             }
             Files.createDirectories(userDir);
+            applyRestrictivePermissions(userDir, true);
             Files.copy(multipartFile.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
+            applyRestrictivePermissions(targetLocation, false);
 
             return new BulkImportContext(targetLocation, originalFileName);
         } catch (IOException ex) {
@@ -145,13 +158,45 @@ public class FileStorageService {
         }
         try {
             Files.createDirectories(userReportDir);
+            applyRestrictivePermissions(userReportDir, true);
             try (BufferedWriter writer = Files.newBufferedWriter(reportFileLocation, StandardCharsets.UTF_8)) {
                 writer.write("File stored, waiting for import.");
             }
+            applyRestrictivePermissions(reportFileLocation, false);
         } catch (IOException e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error while creating the report file", e);
         }
         return reportFileLocation;
+    }
+
+    /**
+     * Deletes a processed upload file inside {@code fileStorageLocation}, ignoring paths outside it.
+     * @param inputFilePath path to delete
+     */
+    public void deleteUploadFileQuietly(Path inputFilePath) {
+        if (inputFilePath == null) {
+            return;
+        }
+        Path normalized = inputFilePath.toAbsolutePath().normalize();
+        if (!normalized.startsWith(this.fileStorageLocation)) {
+            LOGGER.warn("Refusing to delete file outside upload directory");
+            return;
+        }
+        try {
+            Files.deleteIfExists(normalized);
+        } catch (IOException e) {
+            LOGGER.warn("Failed to delete processed upload file {}: {}", normalized.getFileName(), e.getMessage());
+        }
+    }
+
+    private void applyRestrictivePermissions(Path path, boolean isDirectory) {
+        try {
+            Files.setPosixFilePermissions(path, isDirectory ? DIR_PERMISSIONS : FILE_PERMISSIONS);
+        } catch (UnsupportedOperationException e) {
+            // Non-POSIX filesystem (e.g. Windows)
+        } catch (IOException e) {
+            LOGGER.warn("Could not apply restrictive permissions to {}: {}", path.getFileName(), e.getMessage());
+        }
     }
 
 }

@@ -159,5 +159,18 @@ class DataControllerSourceTest {
         ;
     }
 
+    @Test
+    void testEditSourceValidationErrorReturnsBadRequest() throws Exception {
+        Mockito.when(dataService.editSource(Mockito.any(SourceDTO.class), Mockito.any()))
+                .thenThrow(new VariableErrorException("bad source"));
+
+        mockMvc.perform(MockMvcRequestBuilders
+                        .put("/api/sources")
+                        .contentType(MediaType.APPLICATION_JSON_VALUE)
+                        .content("{\"variables\": {\"sourcerecordid\": \"199920920101\"}}")
+                ).andExpect(MockMvcResultMatchers.status().isBadRequest())
+                .andExpect(MockMvcResultMatchers.status().reason("Validation failed: bad source"));
+    }
+
 
 }

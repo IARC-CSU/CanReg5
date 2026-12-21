@@ -201,12 +201,12 @@ The CanReg5 REST API has a solid core isolation idea: incoming clinical submissi
 4. ~~Strip PHI from `INFO` logs in `DataController` (SEC-08); disable `/h2-console` and Swagger UI in production profiles; mandate HTTPS/TLS + rate limiting at the reverse proxy (SEC-07, SEC-04).~~ **Done in app** — removed PHI logs, populated secure defaults in `application.properties`, gated `X-Frame-Options: sameOrigin` on H2 console flag, and added `RateLimitingFilter` (`rateLimitRequestsPerMinute=120`). *Reverse-proxy TLS termination / HSTS remains a deployment requirement.*
 5. ~~Restrict `POST`/`PUT /api/populations` to a privileged role (or disable on hospital-facing instances) and record the real `Principal` in `APP.AUDIT_LOG` (SEC-05, SEC-11).~~ **Done** — `UserPrincipal` now maps `ROLE_<UserRightLevel>`, `CanregDbDetailService` supports comma-separated `role` lists, population writes require `ROLE_SUPERVISOR` unless `populationWriteEnabled=true`, and audit entries record the caller's username.
 
-### Phase B — Short-Term Hardening
-1. Catch `VariableErrorException` on `PUT` endpoints, sanitize error responses with `@RestControllerAdvice`, and call `DataDTO.removeTechnicalVariables()` on incoming payloads (SEC-09).
-2. Auto-purge processed bulk upload files and restrict permissions on config/data directories (SEC-06, SEC-12).
-3. Switch `CustomPasswordEncoder` to constant-time comparison and drop legacy `SHA` (SHA-1) fallback for API accounts (SEC-04).
-4. Fix the `BulkImportWorker` bugs tracked in [TODO.md](TODO.md) and move the worker queue off in-memory H2 (SEC-10).
-5. Remove unused `spring-security-oauth2-client` until needed (SEC-12).
+### Phase B — Short-Term Hardening *(Implemented 2026-12-21)*
+1. ~~Catch `VariableErrorException` on `PUT` endpoints, sanitize error responses with `@RestControllerAdvice`, and call `DataDTO.removeTechnicalVariables()` on incoming payloads (SEC-09).~~ **Done** — `PUT /api/patients`, `/tumours`, and `/sources` return `400 Bad Request` on validation errors; `editPatient` no longer returns raw `ServerException` text; `ApiExceptionHandler` returns sanitized `500` responses with correlation `ref:`; `DataService` strips technical variables and rejects null `variables`.
+2. ~~Auto-purge processed bulk upload files and restrict permissions on config/data directories (SEC-06, SEC-12).~~ **Done** — `bulkUploadDeleteAfterImport=true` deletes processed uploads in `finally` blocks (sync and async) with path-containment verification; `FileStorageService` and `Dockerfile` enforce POSIX `0700`/`0600` permissions.
+3. ~~Switch `CustomPasswordEncoder` to constant-time comparison and drop legacy `SHA` (SHA-1) fallback for API accounts (SEC-04).~~ **Done** — `CustomPasswordEncoder` uses `MessageDigest.isEqual`, accepts `SHA-256` only, and hashes inside `encode()`.
+4. ~~Fix the `BulkImportWorker` bugs tracked in [TODO.md](TODO.md) and move the worker queue off in-memory H2 (SEC-10).~~ **Done** — copies `write` flag, joins/splits `variableNames` with `","`, guards `@Scheduled` against overlapping runs with `AtomicBoolean`, persists `ERROR` + message on failure, and defaults `application.properties` to a file-backed H2 worker queue (`local`/`junit` remain in-memory).
+5. ~~Remove unused `spring-security-oauth2-client` until needed (SEC-12).~~ **Done** — removed from `rest-api/pom.xml`.
 
 ### Phase C — Long-Term Architecture
 1. Replace HTTP Basic Auth + unsalted SHA-256 with scoped, revocable API keys or OAuth2/OIDC tokens (and upgrade CanReg5 password hashing to BCrypt/Argon2id).

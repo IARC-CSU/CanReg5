@@ -105,6 +105,10 @@ public class DataService {
      * @throws ServerException        if an SQL exception happened
      */
     public PatientDTO savePatient(PatientDTO patientDto, Principal apiUserPrincipal) {
+        if (patientDto == null || patientDto.getVariables() == null) {
+            throw new VariableErrorException("variables must not be null");
+        }
+        patientDto.removeTechnicalVariables();
         // Build the patient
         Patient patient = new Patient();
         // Fill the variables of the patient
@@ -164,6 +168,10 @@ public class DataService {
      * @throws RecordLockedException if the record is locked, should not happen
      */
     public TumourDTO saveTumour(TumourDTO tumourDTO, Principal apiUserPrincipal) throws RecordLockedException {
+        if (tumourDTO == null || tumourDTO.getVariables() == null) {
+            throw new VariableErrorException("variables must not be null");
+        }
+        tumourDTO.removeTechnicalVariables();
         // Build the tumour
         Tumour tumour = new Tumour();
         // Fill the variables of the tumour
@@ -217,6 +225,10 @@ public class DataService {
      * @throws RecordLockedException if the record is locked, should not happen
      */
     public SourceDTO saveSource(SourceDTO sourceDTO, Principal apiUserPrincipal) throws RecordLockedException {
+        if (sourceDTO == null || sourceDTO.getVariables() == null) {
+            throw new VariableErrorException("variables must not be null");
+        }
+        sourceDTO.removeTechnicalVariables();
         // Build the source
         Source source = new Source();
         // Fill the variables of the patient
@@ -339,6 +351,10 @@ public class DataService {
      * @throws ServerException        if an SQL exception happened
      */
     public PatientDTO editPatient(PatientDTO patientDto, Principal apiUserPrincipal) throws RecordLockedException {
+        if (patientDto == null || patientDto.getVariables() == null) {
+            throw new VariableErrorException("variables must not be null");
+        }
+        patientDto.removeTechnicalVariables();
         // Build the patient
         Patient inputPatient = new Patient();
         // Fill the variables of the patient
@@ -387,6 +403,10 @@ public class DataService {
      * @throws ServerException        if an SQL exception happened
      */
     public TumourDTO editTumour(TumourDTO tumourDTO, Principal apiUserPrincipal) throws RecordLockedException {
+        if (tumourDTO == null || tumourDTO.getVariables() == null) {
+            throw new VariableErrorException("variables must not be null");
+        }
+        tumourDTO.removeTechnicalVariables();
         // Build the tumour
         Tumour inputTumour = new Tumour();
         // Fill the variables of the tumour
@@ -438,6 +458,10 @@ public class DataService {
      * @throws ServerException        if an SQL exception happened
      */
     public SourceDTO editSource(SourceDTO sourceDTO, Principal apiUserPrincipal) throws RecordLockedException {
+        if (sourceDTO == null || sourceDTO.getVariables() == null) {
+            throw new VariableErrorException("variables must not be null");
+        }
+        sourceDTO.removeTechnicalVariables();
         Source inputSource = new Source();
         // Fill the variables of the source
         sourceDTO.getVariables().entrySet().forEach(entry -> inputSource.setVariable(entry.getKey(), entry.getValue()));

@@ -50,9 +50,10 @@ Configuration properties are bound via `AppProperties` and standard Spring Boot 
 | `bulkUploadDir` | Yes | `target/upload` | Directory for uploaded CSV/TSV files submitted to bulk import endpoints (stored under server-generated UUID filenames). |
 | `bulkReportDir` | Yes | `${user.home}/.CanRegAPI/report` | Directory where bulk import text reports are written. |
 | `bulkUploadDirDeleteOnStartup` | Optional | `true` (local) / `false` | Delete the contents of the upload directory on startup when `true`. |
+| `bulkUploadDeleteAfterImport` | Optional | `true` | Delete uploaded CSV/TSV files containing PHI after sync or async bulk import completes. |
 | `server.error.include-message` | Optional | `never` (prod) / `always` (local) | Include `ResponseStatusException` messages in JSON error responses. |
 | `spring.servlet.multipart.max-file-size` | Optional | `10MB` (local) | Maximum uploaded file size for bulk imports (`max-request-size=12MB`). |
-| `spring.datasource.jdbcurl` | Yes (async worker) | `jdbc:h2:mem:appDB` | JDBC URL for the async bulk-import worker queue database (with `spring.datasource.name=appDatasource`, `spring.datasource.driverClassName=org.h2.Driver`, `spring.datasource.hikari.schema=CANREG_API`). |
+| `spring.datasource.jdbcurl` | Optional | file-backed H2 (prod) / `jdbc:h2:mem:appDB` (local) | JDBC URL for the async bulk-import worker queue database (defaults to `jdbc:h2:file:${bulkReportDir:${user.home}/.CanRegAPI/report}/worker-queue`). |
 | `spring.h2.console.enabled` | Optional | `false` (prod) / `true` (local) | H2 web console toggle (disabled by default in production; also relaxes `X-Frame-Options` to `sameOrigin` only when `true`). |
 | `springdoc.api-docs.enabled` | Optional | `false` (prod) / `true` (local) | OpenAPI JSON endpoint toggle (`/v3/api-docs`). |
 | `springdoc.swagger-ui.enabled` | Optional | `false` (prod) / `true` (local) | Swagger UI toggle (`/swagger-ui/index.html`). |
@@ -110,7 +111,7 @@ Enabled when running with `-Dspring.profiles.active=local` (disabled by default 
 ## Security & Authentication
 
 - **Stateless HTTP Basic Authentication:** Configured with Spring Security 6 (`WebSecurityConfig`). Every request must authenticate; no HTTP session state is kept.
-- **Role-Based Access & Rate Limiting:** Credentials are verified against CanReg5's `passwords.properties` hashes (SHA-256 / legacy SHA) and restricted to the configured comma-separated `role` list (default `API`). Each authenticated user receives `ROLE_<UserRightLevel>`. A per-IP `RateLimitingFilter` (`rateLimitRequestsPerMinute`, default `120`) runs before Basic Authentication and returns `429 Too Many Requests` when exceeded.
+- **Role-Based Access & Rate Limiting:** Credentials are verified against CanReg5's `passwords.properties` hashes (`SHA-256` only, using constant-time comparison; legacy `SHA-1` hashes are rejected for API accounts) and restricted to the configured comma-separated `role` list (default `API`). Each authenticated user receives `ROLE_<UserRightLevel>`. A per-IP `RateLimitingFilter` (`rateLimitRequestsPerMinute`, default `120`) runs before Basic Authentication and returns `429 Too Many Requests` when exceeded.
 - **Desktop Login Isolation:** CanReg5 enforces that users with the `API` role (`UserRightLevels.API`) cannot log in to the desktop client (`CanRegLoginModule`).
 - **Clinical Read Protection & Tenant Isolation:** Main-DB clinical read endpoints (`GET /api/patients/{id}`, `GET /api/tumours/{id}`, `GET /api/sources/{id}`) have been removed. Async bulk worker status/report endpoints verify ownership against the authenticated `Principal`.
 - **Population Write Protection:** `POST /api/populations` and `PUT /api/populations` require `ROLE_SUPERVISOR` unless `populationWriteEnabled=true` is explicitly set.
@@ -188,6 +189,7 @@ Enabled when running with `-Dspring.profiles.active=local` (disabled by default 
 - **`PUT /api/patients`** — Update an existing patient in the caller's holding database.
   - `200 OK`: Patient updated.
   - `300 Multiple Choices`: Multiple matching records found.
+  - `400 Bad Request`: Validation error.
   - `404 Not Found`: Patient not found.
   - `423 Locked`: Record is locked.
   - `500 Internal Server Error`: Unexpected server error.
@@ -204,6 +206,7 @@ Enabled when running with `-Dspring.profiles.active=local` (disabled by default 
 - **`PUT /api/tumours`** — Update an existing tumour in the caller's holding database.
   - `200 OK`: Tumour updated.
   - `300 Multiple Choices`: Multiple matching tumours found.
+  - `400 Bad Request`: Validation error.
   - `404 Not Found`: Tumour not found.
   - `406 Not Acceptable`: Linked patient not found.
   - `423 Locked`: Record is locked.
@@ -221,6 +224,7 @@ Enabled when running with `-Dspring.profiles.active=local` (disabled by default 
 - **`PUT /api/sources`** — Update an existing source in the caller's holding database.
   - `200 OK`: Source updated.
   - `300 Multiple Choices`: Multiple matching sources found.
+  - `400 Bad Request`: Validation error.
   - `404 Not Found`: Source not found.
   - `406 Not Acceptable`: Linked tumour not found.
   - `423 Locked`: Record is locked.

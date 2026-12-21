@@ -104,4 +104,47 @@ class BulkImportWorkerControllerTest {
         mockMvc.perform(MockMvcRequestBuilders.get("/api/worker/report/7"))
                 .andExpect(MockMvcResultMatchers.status().isNotFound());
     }
+
+    @Test
+    void workerRoundTripsWriteModeAndCommaSeparatedVariableNames() {
+        fr.iarc.canreg.restapi.model.BulkImportContext ctx = new fr.iarc.canreg.restapi.model.BulkImportContext(
+                tempDir.resolve("in.csv"), "in.csv");
+        ctx.setReportFilePath(tempDir.resolve("rep.log"));
+        ctx.setDataType("PATIENT");
+        ctx.setDelimiter(",");
+        ctx.setEncoding(java.nio.charset.StandardCharsets.UTF_8);
+        ctx.setImportBehaviour(BulkImportBehaviour.CREATE_ONLY);
+        ctx.setWrite(true);
+        ctx.setUserName("hospitalA");
+        ctx.setVariableNames(java.util.List.of("regno", "famn", "birthd"));
+
+        BulkImportWorker w = new BulkImportWorker();
+        w.setBulkImportContextProperties(ctx);
+
+        fr.iarc.canreg.restapi.model.BulkImportContext restored = w.createBulkImportContextFromWorker();
+        org.junit.jupiter.api.Assertions.assertTrue(restored.isWrite());
+        org.junit.jupiter.api.Assertions.assertEquals(
+                java.util.List.of("regno", "famn", "birthd"), restored.getVariableNames());
+    }
+
+    @Test
+    void scheduledFileImportPersistsErrorStatusAndDeletesUploadOnFailure() {
+        BulkImportWorkerController controller = new BulkImportWorkerController();
+        org.springframework.test.util.ReflectionTestUtils.setField(controller, "fileStorageService", fileStorageService);
+        org.springframework.test.util.ReflectionTestUtils.setField(controller, "bulkImportService", bulkImportService);
+        org.springframework.test.util.ReflectionTestUtils.setField(controller, "bulkImportWorkerService", bulkImportWorkerService);
+        org.springframework.test.util.ReflectionTestUtils.setField(controller, "bulkUploadDeleteAfterImport", true);
+
+        worker.setStatus(BulkImportWorker.WAITING);
+        Mockito.when(bulkImportWorkerService.getOldestWorkerWaiting()).thenReturn(Optional.of(worker));
+        Mockito.doThrow(new fr.iarc.canreg.restapi.exception.ServerException("boom"))
+                .when(bulkImportService).importFile(Mockito.any());
+
+        controller.scheduledFileImport();
+
+        org.junit.jupiter.api.Assertions.assertEquals(BulkImportWorker.ERROR, worker.getStatus());
+        org.junit.jupiter.api.Assertions.assertEquals("boom", worker.getMessage());
+        Mockito.verify(bulkImportWorkerService, Mockito.times(2)).createOrUpdate(worker);
+        Mockito.verify(fileStorageService).deleteUploadFileQuietly(Mockito.any(Path.class));
+    }
 }

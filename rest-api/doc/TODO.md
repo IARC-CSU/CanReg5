@@ -7,10 +7,10 @@ See also: [Security Assessment Report](SECURITY_ASSESSMENT.md) and [Architecture
 ## Bulk Import
 
 - [ ] **Implement remaining `BulkImportBehaviour` modes:** Only `CREATE_ONLY` is currently supported. Implement `REJECT`, `UPDATE`, and `OVERWRITE`.
-- [ ] **Fix `BulkImportWorker` not persisting `write` mode:** `BulkImportWorker.setBulkImportContextProperties()` (`src/main/java/fr/iarc/canreg/restapi/model/BulkImportWorker.java`) does not copy `bulkImportContext.isWrite()` into `this.write`, causing queued async jobs to run in `TEST` mode even when `WRITE` is requested.
-- [ ] **Fix `BulkImportWorker.variableNames` delimiter mismatch:** `setBulkImportContextProperties()` joins `variableNames` using `Collectors.joining()` (no separator), while `createBulkImportContextFromWorker()` splits on `","` (`this.variableNames.split(",")`). Join with `Collectors.joining(",")` (or store as a structured column).
-- [ ] **Fix worker failure status persistence:** In `BulkImportWorkerController.scheduledFileImport()`, `worker.get().setStatus(BulkImportWorker.ERROR)` is called on `ServerException` without persisting via `bulkImportWorkerService.createOrUpdate(worker.get())`, and `IllegalArgumentException` does not set `ERROR` at all—leaving failed jobs stuck in `IN_PROGRESS`.
-- [ ] **Persist the async worker queue & guard scheduled runs:** The worker queue currently uses an in-memory H2 database (`jdbc:h2:mem:appDB`), so queued and completed job records are lost on restart. Switch to persistent storage for production deployments and guard `@Scheduled(cron = "0 */5 * * * *")` against overlapping executions (especially if running multiple instances).
+- [x] **Fix `BulkImportWorker` not persisting `write` mode (Phase B, SEC-10):** `BulkImportWorker.setBulkImportContextProperties()` now copies `bulkImportContext.isWrite()` into `this.write`.
+- [x] **Fix `BulkImportWorker.variableNames` delimiter mismatch (Phase B, SEC-10):** `setBulkImportContextProperties()` now joins with `","`, and `createBulkImportContextFromWorker()` handles null/blank values safely.
+- [x] **Fix worker failure status persistence & overlap guard (Phase B, SEC-10):** `BulkImportWorkerController.scheduledFileImport()` now guards against overlapping executions (`AtomicBoolean`), catches failures without throwing `ResponseStatusException` from `@Scheduled`, and persists `ERROR` status and message via `bulkImportWorkerService.createOrUpdate(...)`.
+- [x] **Persist the async worker queue by default (Phase B, SEC-10):** `application.properties` now defaults to a file-backed H2 queue (`jdbc:h2:file:${bulkReportDir:...}/worker-queue`), while `local`/`junit` profiles stay in-memory. Multi-instance coordination remains a future enhancement if scaling horizontally.
 
 ## Read (`GET`) Endpoints & Data Exposure
 
@@ -28,7 +28,7 @@ See also: [Security Assessment Report](SECURITY_ASSESSMENT.md) and [Architecture
 - [x] **Enforce worker ownership & metadata/upload path hardening (Phase A, SEC-02/SEC-03/SEC-06):** Restricted `/api/worker/status/{id}` and `/api/worker/report/{id}` to the owning user, allowlisted `registryCode` with canonical path checks in `MetaDataService`, and hardened `FileStorageService` with UUID filenames and path containment checks.
 - [x] **Strip PHI from `INFO` logs & add per-IP rate limiting (Phase A, SEC-08/SEC-04):** Removed full DTO/record logging from `DataController` and added `RateLimitingFilter` before `BasicAuthenticationFilter` (`rateLimitRequestsPerMinute`, default `120`).
 - [ ] **Support token/API-key authentication:** Add scoped API keys and/or OAuth2/OIDC tokens alongside or replacing HTTP Basic Auth for hospital e-reporting integrations over HTTPS.
-- [ ] **Auto-purge processed bulk upload files:** Delete uploaded CSV/TSV files on a short retention policy after import completion.
+- [x] **Auto-purge processed bulk upload files (Phase B, SEC-06):** Controlled by `bulkUploadDeleteAfterImport=true`; both sync and async bulk imports delete uploaded files in `finally` blocks after verifying path containment, and POSIX `0700`/`0600` permissions are enforced.
 - [ ] **Expose audit log review tooling:** Add read-only endpoints or desktop UI views so registry supervisors can inspect `APP.AUDIT_LOG` entries.
 
 ## Testing & Framework Maintenance

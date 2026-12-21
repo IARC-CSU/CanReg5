@@ -6,7 +6,9 @@ RUN addgroup -S canreg && adduser -S canreg -G canreg
 WORKDIR /app
 
 # Create mount points for external configuration and bulk import storage
-RUN mkdir -p /config /data/upload /data/report && chown -R canreg:canreg /app /config /data
+RUN mkdir -p /config /data/upload /data/report \
+    && chown -R canreg:canreg /app /config /data \
+    && chmod 700 /data /data/upload /data/report
 
 ARG JAR_FILE=target/canreg-api-*.jar
 COPY ${JAR_FILE} /app/canreg-api.jar

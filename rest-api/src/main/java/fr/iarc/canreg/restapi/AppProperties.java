@@ -44,4 +44,7 @@ public class AppProperties {
     /** Delete the content of the directory on startup. */
     private boolean bulkUploadDirDeleteOnStartup;
 
+    /** Delete uploaded CSV/TSV files containing PHI after bulk import completes. */
+    private boolean bulkUploadDeleteAfterImport = true;
+
 }

@@ -67,6 +67,9 @@ public class DataDTO<T extends DatabaseRecord> implements Serializable {
      * Remove technical variables.
      */
     public void removeTechnicalVariables() {
+        if (this.variables == null) {
+            return;
+        }
         this.variables.keySet().stream()
                 .filter(this::isTechnicalVariable)
                 .collect(Collectors.toSet())

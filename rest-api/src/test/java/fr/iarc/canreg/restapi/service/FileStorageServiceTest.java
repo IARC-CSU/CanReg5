@@ -76,4 +76,34 @@ class FileStorageServiceTest {
         assertEquals("report-a.log", report.getFileName().toString());
         assertTrue(Files.exists(report));
     }
+
+    @Test
+    void deletesUploadFileOnlyInsideUploadDirectory() throws Exception {
+        MockMultipartFile file = new MockMultipartFile(
+                "csvFile", "patients.csv", "text/csv", "regno\n1\n".getBytes(StandardCharsets.UTF_8));
+        BulkImportContext ctx = service.storeFile(file, "hospitalA");
+        Path stored = ctx.getInputFilePath();
+        assertTrue(Files.exists(stored));
+
+        service.deleteUploadFileQuietly(stored);
+        assertFalse(Files.exists(stored));
+
+        Path outside = tempDir.resolve("keep-me.txt");
+        Files.writeString(outside, "do not delete");
+        service.deleteUploadFileQuietly(outside);
+        assertTrue(Files.exists(outside));
+    }
+
+    @Test
+    void appliesOwnerOnlyPermissionsOnPosixFilesystems() throws Exception {
+        MockMultipartFile file = new MockMultipartFile(
+                "csvFile", "patients.csv", "text/csv", "regno\n1\n".getBytes(StandardCharsets.UTF_8));
+        BulkImportContext ctx = service.storeFile(file, "hospitalA");
+        try {
+            var perms = Files.getPosixFilePermissions(ctx.getInputFilePath());
+            assertEquals("rw-------", java.nio.file.attribute.PosixFilePermissions.toString(perms));
+        } catch (UnsupportedOperationException ignored) {
+            // Non-POSIX filesystem
+        }
+    }
 }

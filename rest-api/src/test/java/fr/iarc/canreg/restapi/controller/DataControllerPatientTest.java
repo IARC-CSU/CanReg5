@@ -153,5 +153,31 @@ class DataControllerPatientTest {
         ;
     }
 
+    @Test
+    void testEditPatientValidationErrorReturnsBadRequest() throws Exception {
+        Mockito.when(dataService.editPatient(Mockito.any(PatientDTO.class), Mockito.any()))
+                .thenThrow(new VariableErrorException("bad birthd"));
+
+        mockMvc.perform(MockMvcRequestBuilders
+                        .put("/api/patients")
+                        .contentType(MediaType.APPLICATION_JSON_VALUE)
+                        .content("{\"variables\": {\"regno\": \"20044892\"}}")
+                ).andExpect(MockMvcResultMatchers.status().isBadRequest())
+                .andExpect(MockMvcResultMatchers.status().reason("Validation failed: bad birthd"));
+    }
+
+    @Test
+    void testEditPatientServerErrorDoesNotLeakDetails() throws Exception {
+        Mockito.when(dataService.editPatient(Mockito.any(PatientDTO.class), Mockito.any()))
+                .thenThrow(new fr.iarc.canreg.restapi.exception.ServerException("Derby SQL constraint SQL123 violated"));
+
+        mockMvc.perform(MockMvcRequestBuilders
+                        .put("/api/patients")
+                        .contentType(MediaType.APPLICATION_JSON_VALUE)
+                        .content("{\"variables\": {\"regno\": \"20044892\"}}")
+                ).andExpect(MockMvcResultMatchers.status().isInternalServerError())
+                .andExpect(MockMvcResultMatchers.status().reason("Error while updating a patient"));
+    }
+
 
 }

@@ -88,4 +88,28 @@ class SecurityHardeningTest {
         assertEquals(429, res3.getStatus());
         assertEquals("60", res3.getHeader("Retry-After"));
     }
+
+    @Test
+    void customPasswordEncoderAcceptsSha256AndRejectsSha1AndPlaintextEncode() throws Exception {
+        var encoder = new fr.iarc.canreg.restapi.security.password.CustomPasswordEncoder();
+        String encoded = encoder.encode("SecretPass123!");
+        assertNotEquals("SecretPass123!", encoded);
+        assertTrue(encoder.matches("SecretPass123!", encoded));
+        assertFalse(encoder.matches("WrongPass", encoded));
+
+        String legacySha1 = canreg.common.PasswordService.getInstance().encrypt("SecretPass123!", "SHA");
+        assertFalse(encoder.matches("SecretPass123!", legacySha1));
+    }
+
+    @Test
+    void apiExceptionHandlerSanitizesServerException() {
+        var handler = new fr.iarc.canreg.restapi.controller.ApiExceptionHandler();
+        var response = handler.handleServerException(
+                new fr.iarc.canreg.restapi.exception.ServerException("Derby table APP.USERS internal error"));
+
+        assertEquals(500, response.getStatusCode().value());
+        String msg = String.valueOf(response.getBody().get("message"));
+        assertTrue(msg.contains("ref: "));
+        assertFalse(msg.contains("APP.USERS"));
+    }
 }

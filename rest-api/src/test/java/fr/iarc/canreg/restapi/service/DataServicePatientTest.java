@@ -169,5 +169,38 @@ class DataServicePatientTest extends DataServiceParentForJunit {
         Assertions.assertTrue(exception.getMessage().contains("Error while saving a Patient"));
     }
 
+    @Test
+    void testSavePatientStripsTechnicalVariablesFromIncomingDto() throws SQLException, RecordLockedException {
+        Patient patient = new Patient();
+        patient.setVariable("famn", "Smith");
+        PatientDTO dto = PatientDTO.from(patient, null);
+        // Directly inject technical variables as a raw JSON payload would
+        dto.getVariables().put("PRID", 999);
+        dto.getVariables().put("NEXT_RECORD_DB_ID", 123);
+        dto.getVariables().put("LAST_RECORD_DB_ID", 456);
+        dto.getVariables().put(CheckRecordService.VARIABLE_RAW_DATA, "injected");
+        dto.getVariables().put(CheckRecordService.VARIABLE_FORMAT_ERRORS, "injected");
+
+        Patient patientDb = new Patient();
+        patientDb.setVariable("famn", "Smith");
+
+        Mockito.when(holdingDbHandler.getDaoForApiUser(apiUserPrincipal.getName())).thenReturn(canRegDAO);
+        Mockito.when(checkRecordService.checkPatient(Mockito.any(Patient.class))).thenReturn(new ArrayList<>());
+        Mockito.when(canRegDAO.savePatient(Mockito.any(Patient.class))).thenReturn(1);
+        Mockito.when(canRegDAO.getRecord(Mockito.anyInt(), Mockito.anyString(), Mockito.anyBoolean())).thenReturn(patientDb);
+
+        dataService.savePatient(dto, apiUserPrincipal);
+
+        org.mockito.ArgumentCaptor<Patient> captor = org.mockito.ArgumentCaptor.forClass(Patient.class);
+        Mockito.verify(canRegDAO).savePatient(captor.capture());
+        Patient saved = captor.getValue();
+        Assertions.assertNull(saved.getVariable("PRID"));
+        Assertions.assertNull(saved.getVariable("NEXT_RECORD_DB_ID"));
+        Assertions.assertNull(saved.getVariable("LAST_RECORD_DB_ID"));
+        Assertions.assertNull(saved.getVariable(CheckRecordService.VARIABLE_RAW_DATA));
+        Assertions.assertNull(saved.getVariable(CheckRecordService.VARIABLE_FORMAT_ERRORS));
+        Assertions.assertEquals("Smith", saved.getVariable("famn"));
+    }
+
 }
 

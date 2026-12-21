@@ -100,9 +100,12 @@ public class BulkImportWorker {
         this.delimiter = bulkImportContext.getDelimiter();
         this.encoding = bulkImportContext.getEncoding().toString();
         this.importBehaviour = bulkImportContext.getImportBehaviour();
+        this.write = bulkImportContext.isWrite();
         this.importStatus = bulkImportContext.getImportStatus();
         this.userName = bulkImportContext.getUserName();
-        this.variableNames = bulkImportContext.getVariableNames().stream().collect(Collectors.joining());
+        this.variableNames = bulkImportContext.getVariableNames() == null
+                ? ""
+                : bulkImportContext.getVariableNames().stream().collect(Collectors.joining(","));
         this.progress = bulkImportContext.getProgress();
         this.numberOfLines = bulkImportContext.getNumberOfLines();
         this.processedLinesOK = bulkImportContext.getProcessedLinesOK();
@@ -119,7 +122,11 @@ public class BulkImportWorker {
         importContext.setWrite(this.write);
         importContext.setImportStatus(this.importStatus);
         importContext.setUserName(this.userName);
-        importContext.setVariableNames(Arrays. asList(this.variableNames. split(",")));
+        if (this.variableNames == null || this.variableNames.isBlank()) {
+            importContext.setVariableNames(new java.util.ArrayList<>());
+        } else {
+            importContext.setVariableNames(new java.util.ArrayList<>(Arrays.asList(this.variableNames.split(","))));
+        }
         importContext.setProgress(this.progress);
         importContext.setNumberOfLines(this.numberOfLines);
         importContext.setProcessedLinesOK(this.processedLinesOK);

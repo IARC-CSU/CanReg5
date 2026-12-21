@@ -159,5 +159,18 @@ class DataControllerTumourTest {
         ;
     }
 
+    @Test
+    void testEditTumourValidationErrorReturnsBadRequest() throws Exception {
+        Mockito.when(dataService.editTumour(Mockito.any(TumourDTO.class), Mockito.any()))
+                .thenThrow(new VariableErrorException("bad age"));
+
+        mockMvc.perform(MockMvcRequestBuilders
+                        .put("/api/tumours")
+                        .contentType(MediaType.APPLICATION_JSON_VALUE)
+                        .content("{\"variables\": {\"tumourid\": \"199920920101\"}}")
+                ).andExpect(MockMvcResultMatchers.status().isBadRequest())
+                .andExpect(MockMvcResultMatchers.status().reason("Validation failed: bad age"));
+    }
+
 
 }

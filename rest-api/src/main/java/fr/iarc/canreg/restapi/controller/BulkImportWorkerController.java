@@ -11,10 +11,12 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.security.Principal;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -38,6 +40,11 @@ public class BulkImportWorkerController {
 
     @Autowired
     private BulkImportWorkerService bulkImportWorkerService;
+
+    @Value("${bulkUploadDeleteAfterImport:true}")
+    private boolean bulkUploadDeleteAfterImport;
+
+    private final AtomicBoolean importRunning = new AtomicBoolean(false);
 
 
 
@@ -77,27 +84,41 @@ public class BulkImportWorkerController {
     // scheduled task to import csv file
     @Scheduled(cron = "0 */5 * * * *")
     public void scheduledFileImport() {
-
-        // load worker for import
-        Optional<BulkImportWorker> worker = bulkImportWorkerService.getOldestWorkerWaiting();
-        if (worker.isPresent()){
-            BulkImportContext bulkImportContext = worker.get().createBulkImportContextFromWorker();
-            LOGGER.info(String.format("Starting import %s uploaded by user %s", bulkImportContext.getOriginalFileName(), bulkImportContext.getUserName()));
-            worker.get().setStatus(BulkImportWorker.IN_PROGRESS);
-            bulkImportWorkerService.createOrUpdate(worker.get());
-
-            // Import
-            try {
-                LOGGER.info("Ready to import csv file: {}", bulkImportContext);
-                bulkImportService.importFile(bulkImportContext);
-                worker.get().setStatus(BulkImportWorker.FINISHED);
-                bulkImportWorkerService.createOrUpdate(worker.get());
-            } catch (IllegalArgumentException e) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
-            } catch (ServerException e) {
-                worker.get().setStatus(BulkImportWorker.ERROR);
-                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error while importing the file", e);
+        if (!importRunning.compareAndSet(false, true)) {
+            LOGGER.info("Skipping scheduled import; previous run is still in progress");
+            return;
+        }
+        try {
+            // load worker for import
+            Optional<BulkImportWorker> workerOpt = bulkImportWorkerService.getOldestWorkerWaiting();
+            if (workerOpt.isEmpty()) {
+                return;
             }
+            BulkImportWorker worker = workerOpt.get();
+            BulkImportContext bulkImportContext = worker.createBulkImportContextFromWorker();
+            LOGGER.info("Starting import {} uploaded by user {}",
+                    bulkImportContext.getOriginalFileName(), bulkImportContext.getUserName());
+            worker.setStatus(BulkImportWorker.IN_PROGRESS);
+            bulkImportWorkerService.createOrUpdate(worker);
+
+            try {
+                LOGGER.info("Ready to import csv file: {}", bulkImportContext.getOriginalFileName());
+                bulkImportService.importFile(bulkImportContext);
+                worker.setStatus(BulkImportWorker.FINISHED);
+                worker.setMessage(null);
+                bulkImportWorkerService.createOrUpdate(worker);
+            } catch (RuntimeException e) {
+                LOGGER.error("Bulk import worker {} failed: {}", worker.getId(), e.getMessage(), e);
+                worker.setStatus(BulkImportWorker.ERROR);
+                worker.setMessage(e.getMessage());
+                bulkImportWorkerService.createOrUpdate(worker);
+            } finally {
+                if (bulkUploadDeleteAfterImport) {
+                    fileStorageService.deleteUploadFileQuietly(bulkImportContext.getInputFilePath());
+                }
+            }
+        } finally {
+            importRunning.set(false);
         }
     }
 

@@ -108,11 +108,14 @@ public class DataController {
         PatientDTO result = null;
         try {
             result = dataService.editPatient(patient, apiUser);
+        } catch (VariableErrorException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, VALIDATION_FAILED + e.getMessage());
         } catch (ServerException e) {
-            if (e.getMessage().contains("multiple")) {
+            if (e.getMessage() != null && e.getMessage().contains("multiple")) {
                 throw new ResponseStatusException(HttpStatus.MULTIPLE_CHOICES, e.getMessage());
             }
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage());
+            LOGGER.error("Error while updating a patient: {}", e.getMessage(), e);
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error while updating a patient");
         } catch (NotFoundException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         } catch (RecordLockedException e) {
@@ -159,9 +162,12 @@ public class DataController {
         TumourDTO result = null;
         try {
             result = dataService.editTumour(tumour, apiUser);
+        } catch (VariableErrorException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, VALIDATION_FAILED + e.getMessage());
         } catch (ServerException e) {
-            if (e.getMessage().equals(Constants.MULTIPLE_TUMOUR))
+            if (Constants.MULTIPLE_TUMOUR.equals(e.getMessage()))
                 throw new ResponseStatusException(HttpStatus.MULTIPLE_CHOICES, e.getMessage());
+            LOGGER.error("Error while updating a tumour: {}", e.getMessage(), e);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, Constants.ERROR_UPDATE_TUMOUR);
         } catch (NotFoundException e) {
             if (e.getMessage().contains(Constants.PATIENT_NOT_FOUND)) {
@@ -213,9 +219,12 @@ public class DataController {
         SourceDTO result = null;
         try {
             result = dataService.editSource(source, apiUser);
+        } catch (VariableErrorException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, VALIDATION_FAILED + e.getMessage());
         } catch (ServerException e) {
-            if (e.getMessage().equals(Constants.MULTIPLE_SOURCE))
+            if (Constants.MULTIPLE_SOURCE.equals(e.getMessage()))
                 throw new ResponseStatusException(HttpStatus.MULTIPLE_CHOICES, Constants.MULTIPLE_SOURCE);
+            LOGGER.error("Error while updating a source: {}", e.getMessage(), e);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, Constants.ERROR_UPDATE_SOURCE);
         } catch (NotFoundException e) {
             if (e.getMessage().contains(Constants.TUMOUR_NOT_FOUND))

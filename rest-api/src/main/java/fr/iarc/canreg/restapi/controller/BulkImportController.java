@@ -27,6 +27,7 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -55,6 +56,9 @@ public class BulkImportController {
 
     @Autowired
     private BulkImportWorkerService bulkImportWorkerService;
+
+    @Value("${bulkUploadDeleteAfterImport:true}")
+    private boolean bulkUploadDeleteAfterImport;
 
 
     /**
@@ -113,6 +117,10 @@ public class BulkImportController {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error while importing the file", e);
         } catch (IOException e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error while reading the file", e);
+        } finally {
+            if (bulkUploadDeleteAfterImport) {
+                fileStorageService.deleteUploadFileQuietly(bulkImportContext.getInputFilePath());
+            }
         }
 
         return new ResponseEntity<>(report, HttpStatus.OK);
