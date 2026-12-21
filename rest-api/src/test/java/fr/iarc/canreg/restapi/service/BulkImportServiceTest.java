@@ -238,4 +238,16 @@ class BulkImportServiceTest {
                 BulkImportBehaviour.OVERWRITE),
                 List.of(BulkImportBehaviour.values()));
     }
+
+    @Test
+    void rejectsFileExceedingMaxRowsLimit() throws Exception {
+        ReflectionTestUtils.setField(bulkImportService, "bulkImportMaxRows", 2);
+        BulkImportContext ctx = createContext(
+                "patientrecordid,famn\nP1,A\nP2,B\nP3,C\n",
+                BulkImportContext.DATA_PATIENT, BulkImportBehaviour.CREATE_ONLY, true);
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> bulkImportService.importFile(ctx));
+        assertTrue(ex.getMessage().contains("maximum allowed rows (2)"));
+    }
 }

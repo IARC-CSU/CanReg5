@@ -21,6 +21,10 @@ public class BulkImportWorkerService {
         return bulkImportWorkerRepository.findById(id);
     }
 
+    public Optional<BulkImportWorker> getWorkerByPublicId(String publicId){
+        return bulkImportWorkerRepository.findByPublicId(publicId);
+    }
+
     public Optional<BulkImportWorker> getOldestWorkerWaiting(){
         List<BulkImportWorker> waitingWorkerList = bulkImportWorkerRepository.findByStatusOrderByCreatedDateAsc(BulkImportWorker.WAITING);
         if(!waitingWorkerList.isEmpty()){

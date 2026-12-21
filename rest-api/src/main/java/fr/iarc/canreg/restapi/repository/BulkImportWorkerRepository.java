@@ -11,5 +11,7 @@ public interface BulkImportWorkerRepository extends JpaRepository<BulkImportWork
 
     List<BulkImportWorker> findByStatusOrderByCreatedDateAsc(String status);
 
+    Optional<BulkImportWorker> findByPublicId(String publicId);
+
 }
 

@@ -112,4 +112,25 @@ class SecurityHardeningTest {
         assertTrue(msg.contains("ref: "));
         assertFalse(msg.contains("APP.USERS"));
     }
+
+    @Test
+    void securityAuditEventListenerRecordsAuthFailureWithSanitizedUsername() {
+        var auditLogService = Mockito.mock(fr.iarc.canreg.restapi.service.AuditLogService.class);
+        var listener = new fr.iarc.canreg.restapi.security.listener.SecurityAuditEventListener();
+        ReflectionTestUtils.setField(listener, "auditLogService", auditLogService);
+
+        var auth = new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
+                "bad\r\nuser", "super-secret-password");
+        var event = new org.springframework.security.authentication.event.AuthenticationFailureBadCredentialsEvent(
+                auth, new org.springframework.security.authentication.BadCredentialsException("bad"));
+
+        listener.onAuthenticationFailure(event);
+
+        Mockito.verify(auditLogService).recordApiEvent(
+                "bad  user",
+                "API_AUTH_FAILURE",
+                "USERS",
+                0,
+                "reason=BadCredentialsException");
+    }
 }

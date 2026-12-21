@@ -47,4 +47,7 @@ public class AppProperties {
     /** Delete uploaded CSV/TSV files containing PHI after bulk import completes. */
     private boolean bulkUploadDeleteAfterImport = true;
 
+    /** Maximum number of data rows allowed per bulk import file (0 to disable limit). */
+    private int bulkImportMaxRows = 50_000;
+
 }

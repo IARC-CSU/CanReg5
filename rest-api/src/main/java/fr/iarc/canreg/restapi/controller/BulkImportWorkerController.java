@@ -3,6 +3,7 @@ package fr.iarc.canreg.restapi.controller;
 import fr.iarc.canreg.restapi.exception.ServerException;
 import fr.iarc.canreg.restapi.model.BulkImportContext;
 import fr.iarc.canreg.restapi.model.BulkImportWorker;
+import fr.iarc.canreg.restapi.service.AuditLogService;
 import fr.iarc.canreg.restapi.service.BulkImportService;
 import fr.iarc.canreg.restapi.service.BulkImportWorkerService;
 import fr.iarc.canreg.restapi.service.FileStorageService;
@@ -41,6 +42,9 @@ public class BulkImportWorkerController {
     @Autowired
     private BulkImportWorkerService bulkImportWorkerService;
 
+    @Autowired(required = false)
+    private AuditLogService auditLogService;
+
     @Value("${bulkUploadDeleteAfterImport:true}")
     private boolean bulkUploadDeleteAfterImport;
 
@@ -50,8 +54,8 @@ public class BulkImportWorkerController {
 
     // get status
     @GetMapping("/status/{id}")
-    public ResponseEntity<String> getBulkImportWorkerStatus(@PathVariable long id, Principal apiUser) {
-        Optional<BulkImportWorker> worker = bulkImportWorkerService.getWorkerById(id);
+    public ResponseEntity<String> getBulkImportWorkerStatus(@PathVariable String id, Principal apiUser) {
+        Optional<BulkImportWorker> worker = bulkImportWorkerService.getWorkerByPublicId(id);
         if (worker.isEmpty() || !isOwnedBy(worker.get(), apiUser)) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
@@ -60,8 +64,8 @@ public class BulkImportWorkerController {
 
     // get report
     @GetMapping("/report/{id}")
-    public ResponseEntity<String> getBulkImportWorkerReport(@PathVariable long id, Principal apiUser) {
-        Optional<BulkImportWorker> worker = bulkImportWorkerService.getWorkerById(id);
+    public ResponseEntity<String> getBulkImportWorkerReport(@PathVariable String id, Principal apiUser) {
+        Optional<BulkImportWorker> worker = bulkImportWorkerService.getWorkerByPublicId(id);
         if (worker.isPresent() && isOwnedBy(worker.get(), apiUser)) {
             BulkImportContext bulkImportContext = worker.get().createBulkImportContextFromWorker();
             String report = null;
@@ -69,6 +73,14 @@ public class BulkImportWorkerController {
                 report = Files.readAllLines(bulkImportContext.getReportFilePath(), StandardCharsets.UTF_8).stream().collect(Collectors.joining("\n"));
             } catch (IOException e) {
                 throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error while reading the report file", e);
+            }
+            if (auditLogService != null) {
+                auditLogService.recordApiEvent(
+                        apiUser.getName(),
+                        "API_WORKER_REPORT_READ",
+                        worker.get().getDataType(),
+                        0,
+                        "workerId=" + worker.get().getPublicId());
             }
             return new ResponseEntity<>(report, HttpStatus.OK);
         }

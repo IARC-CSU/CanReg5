@@ -208,6 +208,11 @@ The CanReg5 REST API has a solid core isolation idea: incoming clinical submissi
 4. ~~Fix the `BulkImportWorker` bugs tracked in [TODO.md](TODO.md) and move the worker queue off in-memory H2 (SEC-10).~~ **Done** — copies `write` flag, joins/splits `variableNames` with `","`, guards `@Scheduled` against overlapping runs with `AtomicBoolean`, persists `ERROR` + message on failure, and defaults `application.properties` to a file-backed H2 worker queue (`local`/`junit` remain in-memory).
 5. ~~Remove unused `spring-security-oauth2-client` until needed (SEC-12).~~ **Done** — removed from `rest-api/pom.xml`.
 
+### Remaining Code-Level Quick Wins *(Implemented 2026-12-21)*
+- ~~Audit log coverage & failure observability (SEC-11).~~ **Done** — `SecurityAuditEventListener` records `API_AUTH_FAILURE` with sanitized usernames; `BulkImportController` and `BulkImportWorkerController` record `API_BULK_IMPORT`, `API_BULK_IMPORT_QUEUED`, and `API_WORKER_REPORT_READ`; `AuditLogService` logs write failures at `ERROR` level and tracks `failedAuditCount`.
+- ~~Synchronous bulk import DoS guards (SEC-10).~~ **Done** — `bulkImportMaxRows` (default `50000`) enforced in `BulkImportService.prepareRead()`, and per-user concurrency guard returns `429 Too Many Requests` when a sync import is already running for that user.
+- ~~Unpredictable worker public IDs (SEC-02 defense-in-depth).~~ **Done** — `BulkImportWorker` exposes a unique UUID `publicId` while keeping internal `id` for JPA; `/api/worker/status/{id}` and `/api/worker/report/{id}` look up by `publicId` and still enforce owner checks.
+
 ### Phase C — Long-Term Architecture
 1. Replace HTTP Basic Auth + unsalted SHA-256 with scoped, revocable API keys or OAuth2/OIDC tokens (and upgrade CanReg5 password hashing to BCrypt/Argon2id).
 2. Route REST API writes through a dedicated CanReg5 server boundary rather than direct shared-credential `CanRegDAO` connections (see [Architecture Decision: REST API & CanReg5](../../doc/rest-api-architecture-decision.md)).

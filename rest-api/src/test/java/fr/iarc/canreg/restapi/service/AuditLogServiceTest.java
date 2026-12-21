@@ -40,12 +40,14 @@ class AuditLogServiceTest {
         assertEquals("recordId=42", saved.details());
         assertNotNull(saved.eventTime());
         assertFalse(saved.pseudonymized());
+        assertEquals(0L, auditLogService.getFailedAuditCount());
     }
 
     @Test
-    void recordApiEventSwallowsSqlException() throws Exception {
+    void recordApiEventSwallowsSqlExceptionAndIncrementsFailureCounter() throws Exception {
         doThrow(new SQLException("disk full")).when(canRegDAO).appendAuditLog(any(AuditLogEntry.class));
         assertDoesNotThrow(() ->
                 auditLogService.recordApiEvent("api_bot", "API_CREATE_TUMOUR", "TUMOUR", 1, "recordId=7"));
+        assertEquals(1L, auditLogService.getFailedAuditCount());
     }
 }

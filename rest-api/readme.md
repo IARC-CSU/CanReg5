@@ -10,7 +10,7 @@ A Spring Boot 3.5 (Java 25) HTTP service for submitting cancer registry data pro
   ```
   (spaces and quotes removed; see `CanRegServerImpl.getRegistryCodeForApiHolding` in CanReg5). `HoldingDbHandler` caches one `CanRegDAO` per API user in a thread-safe `ConcurrentHashMap`.
 - **Population Datasets:** `POST /api/populations` and `PUT /api/populations` write directly to the main CanReg5 database using the same JSON structure exported by CanReg5.
-- **Audit Logging:** Write operations record an entry in CanReg5's append-only `APP.AUDIT_LOG` table via `AuditLogService`.
+- **Audit Logging:** Write operations, failed authentication attempts (`API_AUTH_FAILURE`), bulk imports (`API_BULK_IMPORT`, `API_BULK_IMPORT_QUEUED`), and worker report reads (`API_WORKER_REPORT_READ`) are recorded in CanReg5's append-only `APP.AUDIT_LOG` table via `AuditLogService`.
 - **Automatic Technical IDs:** Technical record IDs (`prid` for patients, `trid` for tumours, `srid` for sources) are stripped on incoming `POST` requests and generated automatically by CanReg5.
 
 ## Prerequisites & Building
@@ -51,6 +51,7 @@ Configuration properties are bound via `AppProperties` and standard Spring Boot 
 | `bulkReportDir` | Yes | `${user.home}/.CanRegAPI/report` | Directory where bulk import text reports are written. |
 | `bulkUploadDirDeleteOnStartup` | Optional | `true` (local) / `false` | Delete the contents of the upload directory on startup when `true`. |
 | `bulkUploadDeleteAfterImport` | Optional | `true` | Delete uploaded CSV/TSV files containing PHI after sync or async bulk import completes. |
+| `bulkImportMaxRows` | Optional | `50000` | Maximum number of data rows allowed per bulk import file (`0` disables the limit). |
 | `server.error.include-message` | Optional | `never` (prod) / `always` (local) | Include `ResponseStatusException` messages in JSON error responses. |
 | `spring.servlet.multipart.max-file-size` | Optional | `10MB` (local) | Maximum uploaded file size for bulk imports (`max-request-size=12MB`). |
 | `spring.datasource.jdbcurl` | Optional | file-backed H2 (prod) / `jdbc:h2:mem:appDB` (local) | JDBC URL for the async bulk-import worker queue database (defaults to `jdbc:h2:file:${bulkReportDir:${user.home}/.CanRegAPI/report}/worker-queue`). |
@@ -291,15 +292,15 @@ Both bulk import endpoints accept a `multipart/form-data` request containing the
 #### Asynchronous Bulk Import & Worker Polling
 
 - **`POST /bulk/importWithWorker/{dataType}/{encodingName}/{separatorName}/{behaviour}/{writeOrTest}`**
-  - Stores the uploaded file, queues a worker job with status `WAITING`, and returns the numeric worker ID (`200 OK`, e.g. `1`).
+  - Stores the uploaded file, queues a worker job with status `WAITING`, and returns an unpredictable UUID public worker ID (`200 OK`, e.g. `3f2a9c4e-...`).
   - Returns `400 Bad Request` for invalid path parameters or `500 Internal Server Error` on server failure.
   - A scheduled task (`@Scheduled(cron = "0 */5 * * * *")`) polls every 5 minutes and processes the oldest `WAITING` job.
 
-- **`GET /api/worker/status/{id}`** *(owner only)*
+- **`GET /api/worker/status/{id}`** *(owner only, UUID `id`)*
   - `200 OK`: Returns the worker's current status (`WAITING`, `IN_PROGRESS`, `FINISHED`, or `ERROR`).
   - `404 Not Found`: Unknown worker ID or worker belongs to another user.
 
-- **`GET /api/worker/report/{id}`** *(owner only)*
+- **`GET /api/worker/report/{id}`** *(owner only, UUID `id`)*
   - `200 OK`: Returns the plain-text import report:
     ```text
     Starting to import patients from randomPatientRecord.csv

@@ -7,6 +7,7 @@ import fr.iarc.canreg.restapi.model.BulkImportBehaviour;
 import fr.iarc.canreg.restapi.model.BulkImportWorker;
 import fr.iarc.canreg.restapi.security.config.WebSecurityConfig;
 import fr.iarc.canreg.restapi.security.service.CanregDbDetailService;
+import fr.iarc.canreg.restapi.service.AuditLogService;
 import fr.iarc.canreg.restapi.service.BulkImportService;
 import fr.iarc.canreg.restapi.service.BulkImportWorkerService;
 import fr.iarc.canreg.restapi.service.FileStorageService;
@@ -50,6 +51,9 @@ class BulkImportWorkerControllerTest {
     @MockitoBean
     private BulkImportWorkerService bulkImportWorkerService;
 
+    @MockitoBean
+    private AuditLogService auditLogService;
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -80,29 +84,39 @@ class BulkImportWorkerControllerTest {
         worker.setImportBehaviour(BulkImportBehaviour.CREATE_ONLY);
         worker.setVariableNames("regno");
 
-        Mockito.when(bulkImportWorkerService.getWorkerById(7L)).thenReturn(Optional.of(worker));
+        Mockito.when(bulkImportWorkerService.getWorkerByPublicId(worker.getPublicId())).thenReturn(Optional.of(worker));
     }
 
     @Test
     @WithMockUser(value = "hospitalA", roles = "API")
     void ownerCanReadStatusAndReport() throws Exception {
-        mockMvc.perform(MockMvcRequestBuilders.get("/api/worker/status/7"))
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/worker/status/" + worker.getPublicId()))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.content().string("FINISHED"));
 
-        mockMvc.perform(MockMvcRequestBuilders.get("/api/worker/report/7"))
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/worker/report/" + worker.getPublicId()))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.content().string("1: OK"));
+
+        Mockito.verify(auditLogService).recordApiEvent(
+                "hospitalA",
+                "API_WORKER_REPORT_READ",
+                "PATIENT",
+                0,
+                "workerId=" + worker.getPublicId());
     }
 
     @Test
     @WithMockUser(value = "hospitalB", roles = "API")
     void otherUserCannotReadStatusOrReport() throws Exception {
-        mockMvc.perform(MockMvcRequestBuilders.get("/api/worker/status/7"))
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/worker/status/" + worker.getPublicId()))
                 .andExpect(MockMvcResultMatchers.status().isNotFound());
 
-        mockMvc.perform(MockMvcRequestBuilders.get("/api/worker/report/7"))
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/worker/report/" + worker.getPublicId()))
                 .andExpect(MockMvcResultMatchers.status().isNotFound());
+
+        Mockito.verify(auditLogService, Mockito.never()).recordApiEvent(
+                Mockito.any(), Mockito.any(), Mockito.any(), Mockito.anyInt(), Mockito.any());
     }
 
     @Test

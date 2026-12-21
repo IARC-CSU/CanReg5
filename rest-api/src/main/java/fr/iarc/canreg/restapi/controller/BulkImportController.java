@@ -13,6 +13,7 @@ import fr.iarc.canreg.restapi.exception.ServerException;
 import fr.iarc.canreg.restapi.model.BulkImportBehaviour;
 import fr.iarc.canreg.restapi.model.BulkImportContext;
 import fr.iarc.canreg.restapi.model.BulkImportWorker;
+import fr.iarc.canreg.restapi.service.AuditLogService;
 import fr.iarc.canreg.restapi.service.BulkImportWorkerService;
 import fr.iarc.canreg.restapi.service.BulkImportService;
 import fr.iarc.canreg.restapi.service.FileStorageService;
@@ -23,6 +24,8 @@ import java.nio.file.Files;
 import java.security.Principal;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -57,8 +60,13 @@ public class BulkImportController {
     @Autowired
     private BulkImportWorkerService bulkImportWorkerService;
 
+    @Autowired(required = false)
+    private AuditLogService auditLogService;
+
     @Value("${bulkUploadDeleteAfterImport:true}")
     private boolean bulkUploadDeleteAfterImport;
+
+    private final Set<String> activeSyncImports = ConcurrentHashMap.newKeySet();
 
 
     /**
@@ -91,26 +99,42 @@ public class BulkImportController {
         String separator = checkSeparator(separatorName);
         Charset encoding = checkEncoding(encodingName);
 
-        // Write the file on disk
-        BulkImportContext bulkImportContext = fileStorageService.storeFile(csvFile, apiUser.getName());
+        String userName = apiUser.getName();
+        if (!activeSyncImports.add(userName)) {
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                    "A synchronous bulk import is already in progress for this user");
+        }
 
-        // Set the properties
-        bulkImportContext.setDataType(dataType);
-        bulkImportContext.setEncoding(encoding);
-        bulkImportContext.setDelimiter(separator);
-        bulkImportContext.setImportBehaviour(importBehaviour);
-        bulkImportContext.setWrite(isWrite);
-        bulkImportContext.setUserName(apiUser.getName());
-        bulkImportContext.setReportFilePath(fileStorageService.createReportFile(bulkImportContext.getInputFilePath(), apiUser.getName()));
-
-        // Import
+        BulkImportContext bulkImportContext = null;
         String report = null;
         try {
-            LOGGER.info("Ready to import csv file: {}", bulkImportContext);
+            // Write the file on disk
+            bulkImportContext = fileStorageService.storeFile(csvFile, userName);
+
+            // Set the properties
+            bulkImportContext.setDataType(dataType);
+            bulkImportContext.setEncoding(encoding);
+            bulkImportContext.setDelimiter(separator);
+            bulkImportContext.setImportBehaviour(importBehaviour);
+            bulkImportContext.setWrite(isWrite);
+            bulkImportContext.setUserName(userName);
+            bulkImportContext.setReportFilePath(fileStorageService.createReportFile(bulkImportContext.getInputFilePath(), userName));
+
+            LOGGER.info("Ready to import csv file: {}", bulkImportContext.getOriginalFileName());
             bulkImportService.importFile(bulkImportContext);
             report = Files.readAllLines(bulkImportContext.getReportFilePath(), StandardCharsets.UTF_8)
                     .stream().collect(Collectors.joining("\n"));
-
+            if (auditLogService != null) {
+                auditLogService.recordApiEvent(
+                        userName,
+                        "API_BULK_IMPORT",
+                        dataType,
+                        bulkImportContext.getProcessedLinesOK(),
+                        "mode=" + writeOrTest
+                                + ",behaviour=" + behaviour
+                                + ",ok=" + bulkImportContext.getProcessedLinesOK()
+                                + ",ko=" + bulkImportContext.getProcessedLinesKO());
+            }
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
         } catch (ServerException e) {
@@ -118,9 +142,10 @@ public class BulkImportController {
         } catch (IOException e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error while reading the file", e);
         } finally {
-            if (bulkUploadDeleteAfterImport) {
+            if (bulkUploadDeleteAfterImport && bulkImportContext != null) {
                 fileStorageService.deleteUploadFileQuietly(bulkImportContext.getInputFilePath());
             }
+            activeSyncImports.remove(userName);
         }
 
         return new ResponseEntity<>(report, HttpStatus.OK);
@@ -229,9 +254,18 @@ public class BulkImportController {
         bulkImportWorker.setStatus(BulkImportWorker.WAITING);
         bulkImportWorker.setBulkImportContextProperties(bulkImportContext);
         bulkImportWorker.setCreatedDate(new Date());
-        long workerId = bulkImportWorkerService.createOrUpdate(bulkImportWorker);
+        bulkImportWorkerService.createOrUpdate(bulkImportWorker);
+        String workerPublicId = bulkImportWorker.getPublicId();
+        if (auditLogService != null) {
+            auditLogService.recordApiEvent(
+                    apiUser.getName(),
+                    "API_BULK_IMPORT_QUEUED",
+                    dataType,
+                    0,
+                    "workerId=" + workerPublicId + ",mode=" + writeOrTest + ",behaviour=" + behaviour);
+        }
 
-        // Return the workerId
-        return new ResponseEntity<>(String.valueOf(workerId), HttpStatus.OK);
+        // Return the unpredictable UUID public worker ID
+        return new ResponseEntity<>(workerPublicId, HttpStatus.OK);
     }
 }

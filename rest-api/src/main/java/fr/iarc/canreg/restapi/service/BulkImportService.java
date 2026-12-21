@@ -30,6 +30,7 @@ import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 /**
@@ -43,6 +44,9 @@ public class BulkImportService {
 
     @Autowired
     private DataService dataService;
+
+    @Value("${bulkImportMaxRows:50000}")
+    private int bulkImportMaxRows = 50_000;
 
     /**
      * Import a csv file.
@@ -178,6 +182,11 @@ public class BulkImportService {
             });
         } catch (IOException e) {
             throw new ServerException("Exception while reading the input file", e);
+        }
+        int dataRows = Math.max(0, nbLines.get() - 1);
+        if (bulkImportMaxRows > 0 && dataRows > bulkImportMaxRows) {
+            throw new IllegalArgumentException(
+                    "Input file exceeds maximum allowed rows (" + bulkImportMaxRows + ")");
         }
         importFile.setNumberOfLines(nbLines.get());
         importFile.setVariableNames(variableNames);

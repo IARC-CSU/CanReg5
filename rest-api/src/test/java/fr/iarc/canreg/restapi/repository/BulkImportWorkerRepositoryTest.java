@@ -43,4 +43,15 @@ class BulkImportWorkerRepositoryTest {
         BulkImportWorker worker1 = bulkImportWorkerRepository.getReferenceById(workerId);
         assertEquals(worker1, worker);
     }
+
+    @Test
+    void findByPublicIdTest(){
+        BulkImportWorker worker = new BulkImportWorker();
+        BulkImportWorker saved = bulkImportWorkerRepository.save(worker);
+        assertNotNull(saved.getPublicId());
+        assertFalse(saved.getPublicId().isBlank());
+        var found = bulkImportWorkerRepository.findByPublicId(saved.getPublicId());
+        assertTrue(found.isPresent());
+        assertEquals(saved.getId(), found.get().getId());
+    }
 }

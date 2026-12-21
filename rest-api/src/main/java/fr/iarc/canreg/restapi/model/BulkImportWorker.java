@@ -4,10 +4,13 @@ import java.nio.charset.Charset;
 import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.UUID;
 import java.util.stream.Collectors;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -25,6 +28,17 @@ public class BulkImportWorker {
     @Id
     @GeneratedValue
     private long id;
+
+    // Public unpredictable identifier exposed via REST API
+    @Column(nullable = false, unique = true, updatable = false)
+    private String publicId = UUID.randomUUID().toString();
+
+    @PrePersist
+    void ensurePublicId() {
+        if (this.publicId == null || this.publicId.isBlank()) {
+            this.publicId = UUID.randomUUID().toString();
+        }
+    }
 
     // RESULT
     private String result;
