@@ -18,7 +18,7 @@ A Spring Boot 3.5 (Java 25) HTTP service for submitting cancer registry data pro
 - **Java 25 LTS**
 - **Maven 3.9+**
 
-The API depends on `fr.iarc:CanReg5:5.00.47ALPHA2`, which can be resolved in either of two ways:
+The API depends on `fr.iarc:canreg5:5.00.47ALPHA2`, which can be resolved in either of two ways:
 
 1. **Local monorepo build (no GitHub token required):**
    From the `CanReg5` repository root:
@@ -28,7 +28,7 @@ The API depends on `fr.iarc:CanReg5:5.00.47ALPHA2`, which can be resolved in eit
    mvn -B -f rest-api/pom.xml clean package
    ```
 2. **GitHub Packages:**
-   Configure a GitHub token with `read:packages` scope in `~/.m2/settings.xml` for `https://maven.pkg.github.com/IARC-CSU/CanReg5`, then run:
+   Configure a GitHub token with `read:packages` scope in `~/.m2/settings.xml` for `https://maven.pkg.github.com/iarc-csu/canreg5`, then run:
    ```bash
    mvn -B -f rest-api/pom.xml clean package
    ```

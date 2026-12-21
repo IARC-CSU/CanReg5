@@ -56,7 +56,7 @@ jobs:
           with open("rest-api/pom.xml", "r", encoding="utf-8") as f:
               txt = f.read()
           updated, n = re.subn(
-              r"(<groupId>fr\.iarc</groupId>\s*<artifactId>CanReg5</artifactId>\s*<version>)[^<]+(</version>)",
+              r"(<groupId>fr\.iarc</groupId>\s*<artifactId>canreg5</artifactId>\s*<version>)[^<]+(</version>)",
               rf"\g<1>{ver}\g<2>",
               txt,
               count=1,

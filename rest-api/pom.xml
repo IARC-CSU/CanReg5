@@ -25,14 +25,14 @@
         <repository>
             <id>github</id>
             <name>GitHub Packages (IARC-CSU/CanReg5)</name>
-            <url>https://maven.pkg.github.com/IARC-CSU/CanReg5</url>
+            <url>https://maven.pkg.github.com/iarc-csu/canreg5</url>
         </repository>
     </repositories>
     
     <dependencies>
         <dependency>
             <groupId>fr.iarc</groupId>
-            <artifactId>CanReg5</artifactId>
+            <artifactId>canreg5</artifactId>
             <version>5.00.47ALPHA2</version>
             <exclusions>
                 <exclusion>

@@ -65,7 +65,7 @@ jobs:
           with open("pom.xml", "r", encoding="utf-8") as f:
               txt = f.read()
           updated, n = re.subn(
-              r"(<artifactId>CanReg5</artifactId>\s*<version>)[^<]+(</version>)",
+              r"(<artifactId>canreg5</artifactId>\s*<version>)[^<]+(</version>)",
               rf"\g<1>{ver}\g<2>",
               txt,
               count=1,
@@ -152,7 +152,7 @@ jobs:
             -Dfile=dist/CanReg.jar \
             -DpomFile=pom.xml \
             -DrepositoryId=github \
-            -Durl=https://maven.pkg.github.com/IARC-CSU/CanReg5
+            -Durl=https://maven.pkg.github.com/iarc-csu/canreg5
 
       - name: Build and test standalone REST API server JAR
         env:
@@ -166,7 +166,7 @@ jobs:
           with open("rest-api/pom.xml", "r", encoding="utf-8") as f:
               txt = f.read()
           updated, n = re.subn(
-              r"(<groupId>fr\.iarc</groupId>\s*<artifactId>CanReg5</artifactId>\s*<version>)[^<]+(</version>)",
+              r"(<groupId>fr\.iarc</groupId>\s*<artifactId>canreg5</artifactId>\s*<version>)[^<]+(</version>)",
               rf"\g<1>{ver}\g<2>",
               txt,
               count=1,

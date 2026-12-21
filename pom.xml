@@ -2,14 +2,14 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>fr.iarc</groupId>
-    <artifactId>CanReg5</artifactId>
+    <artifactId>canreg5</artifactId>
     <version>5.00.47ALPHA2</version>
     <packaging>jar</packaging>
     <distributionManagement>
         <repository>
             <id>github</id>
             <name>GitHub Packages</name>
-            <url>https://maven.pkg.github.com/IARC-CSU/CanReg5</url>
+            <url>https://maven.pkg.github.com/iarc-csu/canreg5</url>
         </repository>
     </distributionManagement>
     <pluginRepositories>
