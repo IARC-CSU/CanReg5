@@ -21,6 +21,7 @@ package canreg.server.database;
 
 import canreg.common.Tools;
 import canreg.common.database.User;
+import canreg.common.database.AuditLogEntry;
 import canreg.common.database.Patient;
 import canreg.common.database.PopulationDatasetsEntry;
 import canreg.common.database.Tumour;
@@ -839,6 +840,7 @@ public class CanRegDAO {
             // System part
             statement.execute(QueryGenerator.strCreateUsersTable());
             statement.execute(QueryGenerator.strCreateSystemPropertiesTable());
+            statement.execute(QueryGenerator.strCreateAuditLogTable());
 
             // Set primary keys in patient table
             //for (String command : QueryGenerator.strCreatePatientTablePrimaryKey(
@@ -3567,5 +3569,108 @@ public class CanRegDAO {
      */
     public String getSourceRecordIDVariableName() {
         return sourceRecordIDVariableName;
+    }
+
+    /**
+     * Ensures the append-only {@code APP.AUDIT_LOG} table exists, allowing
+     * pre-existing databases to upgrade transparently on first audit access.
+     */
+    public synchronized void ensureAuditLogTableExists() throws SQLException {
+        Connection connection = getDbConnection();
+        try {
+            DatabaseMetaData meta = connection.getMetaData();
+            try (ResultSet rs = meta.getTables(null, Globals.SCHEMA_NAME, Globals.AUDIT_LOG_TABLE_NAME, null)) {
+                if (!rs.next()) {
+                    try (Statement statement = connection.createStatement()) {
+                        statement.execute(QueryGenerator.strCreateAuditLogTable());
+                    }
+                }
+            }
+        } finally {
+            if (dbDatasource != null && connection != null) {
+                connection.close();
+            }
+        }
+    }
+
+    /**
+     * Appends an immutable entry to {@code APP.AUDIT_LOG} and returns its generated {@code LOG_ID}.
+     */
+    public synchronized long appendAuditLog(AuditLogEntry entry) throws SQLException {
+        ensureAuditLogTableExists();
+        Connection connection = getDbConnection();
+        try (PreparedStatement ps = connection.prepareStatement(
+                QueryGenerator.strInsertAuditLog(), Statement.RETURN_GENERATED_KEYS)) {
+            java.time.Instant ts = entry.eventTime() != null ? entry.eventTime() : java.time.Instant.now();
+            ps.setTimestamp(1, Timestamp.from(ts));
+            ps.setString(2, truncate(entry.username() != null ? entry.username() : "unknown", 64));
+            ps.setString(3, truncate(entry.userRightLevel(), 32));
+            ps.setString(4, truncate(entry.eventType() != null ? entry.eventType() : "UNKNOWN", 64));
+            ps.setString(5, truncate(entry.targetTable(), 64));
+            ps.setInt(6, entry.recordCount());
+            ps.setString(7, truncate(entry.exportFormat(), 64));
+            ps.setShort(8, (short) (entry.pseudonymized() ? 1 : 0));
+            ps.setString(9, truncate(entry.dataPermitRef(), 128));
+            ps.setString(10, truncate(entry.details(), 1024));
+            ps.setString(11, truncate(entry.checksumSha256(), 64));
+            ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    return keys.getLong(1);
+                }
+            }
+            return -1L;
+        } finally {
+            if (dbDatasource != null && connection != null) {
+                connection.close();
+            }
+        }
+    }
+
+    /**
+     * Retrieves entries from {@code APP.AUDIT_LOG} ordered newest-first.
+     *
+     * @param limit maximum number of rows to return (non-positive returns all rows)
+     */
+    public synchronized List<AuditLogEntry> getAuditLogs(int limit) throws SQLException {
+        ensureAuditLogTableExists();
+        List<AuditLogEntry> entries = new ArrayList<>();
+        Connection connection = getDbConnection();
+        try (Statement stmt = connection.createStatement()) {
+            if (limit > 0) {
+                stmt.setMaxRows(limit);
+            }
+            try (ResultSet rs = stmt.executeQuery(QueryGenerator.strSelectAuditLogs())) {
+                while (rs.next()) {
+                    Timestamp ts = rs.getTimestamp(2);
+                    entries.add(new AuditLogEntry(
+                            rs.getLong(1),
+                            ts != null ? ts.toInstant() : null,
+                            rs.getString(3),
+                            rs.getString(4),
+                            rs.getString(5),
+                            rs.getString(6),
+                            rs.getInt(7),
+                            rs.getString(8),
+                            rs.getShort(9) != 0,
+                            rs.getString(10),
+                            rs.getString(11),
+                            rs.getString(12)
+                    ));
+                }
+            }
+        } finally {
+            if (dbDatasource != null && connection != null) {
+                connection.close();
+            }
+        }
+        return entries;
+    }
+
+    private static String truncate(String value, int maxLen) {
+        if (value == null || value.length() <= maxLen) {
+            return value;
+        }
+        return value.substring(0, maxLen);
     }
 }

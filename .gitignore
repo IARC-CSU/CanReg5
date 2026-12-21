@@ -274,7 +274,7 @@ report-template-TRN-E/*
 
 ## Idea
 .idea/
-target/*
+target/
 
 ## jDeploy
 jdeploy/

@@ -154,6 +154,27 @@ jobs:
             -DrepositoryId=github \
             -Durl=https://maven.pkg.github.com/IARC-CSU/CanReg5
 
+      - name: Build and test standalone REST API server JAR
+        run: |
+          mvn -B install:install-file -Dfile=dist/CanReg.jar -DpomFile=pom.xml
+          python3 -c '
+          import re, sys
+          ver = sys.argv[1]
+          with open("rest-api/pom.xml", "r", encoding="utf-8") as f:
+              txt = f.read()
+          updated, n = re.subn(
+              r"(<groupId>fr\.iarc</groupId>\s*<artifactId>CanReg5</artifactId>\s*<version>)[^<]+(</version>)",
+              rf"\g<1>{ver}\g<2>",
+              txt,
+              count=1,
+          )
+          if n != 1:
+              raise SystemExit(f"Expected 1 CanReg5 dependency version replacement in rest-api/pom.xml, got {n}")
+          with open("rest-api/pom.xml", "w", encoding="utf-8") as f:
+              f.write(updated)
+          ' "${{ steps.version.outputs.version }}"
+          mvn -B -f rest-api/pom.xml test package
+
       - name: Build macOS DMG with Bundled Java 25 Runtime
         run: ant build-mac-dmg
 
@@ -181,6 +202,10 @@ jobs:
           cp changelog.txt release-assets/
           if [ -f doc/CanReg5-Instructions.pdf ]; then
             cp doc/CanReg5-Instructions.pdf release-assets/
+          fi
+          API_JAR=$(ls rest-api/target/canreg-api-*.jar 2>/dev/null | grep -v '\.original$' | head -n 1)
+          if [ -n "${API_JAR}" ] && [ -f "${API_JAR}" ]; then
+            cp "${API_JAR}" "release-assets/CanReg5-RestAPI-${{ steps.version.outputs.version }}.jar"
           fi
           ls -lh release-assets/
 

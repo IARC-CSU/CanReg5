@@ -334,6 +334,40 @@ public class QueryGenerator {
     }
 
     /**
+     * Creates the append-only AUDIT_LOG table for EHDS / API traceability.
+     */
+    public static String strCreateAuditLogTable() {
+        return "create table " + Globals.SCHEMA_NAME + "." + Globals.AUDIT_LOG_TABLE_NAME + " ("
+                + "LOG_ID BIGINT NOT NULL PRIMARY KEY GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1),"
+                + "EVENT_TIME TIMESTAMP NOT NULL,"
+                + "USERNAME VARCHAR(64) NOT NULL,"
+                + "USER_RIGHT_LEVEL VARCHAR(32),"
+                + "EVENT_TYPE VARCHAR(64) NOT NULL,"
+                + "TARGET_TABLE VARCHAR(64),"
+                + "RECORD_COUNT INT,"
+                + "EXPORT_FORMAT VARCHAR(64),"
+                + "PSEUDONYMIZED SMALLINT NOT NULL DEFAULT 0,"
+                + "DATA_PERMIT_REF VARCHAR(128),"
+                + "DETAILS VARCHAR(1024),"
+                + "CHECKSUM_SHA256 VARCHAR(64)"
+                + ")";
+    }
+
+    public static String strInsertAuditLog() {
+        return "INSERT INTO " + Globals.SCHEMA_NAME + "." + Globals.AUDIT_LOG_TABLE_NAME + " ("
+                + "EVENT_TIME, USERNAME, USER_RIGHT_LEVEL, EVENT_TYPE, TARGET_TABLE, "
+                + "RECORD_COUNT, EXPORT_FORMAT, PSEUDONYMIZED, DATA_PERMIT_REF, DETAILS, CHECKSUM_SHA256"
+                + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+    }
+
+    public static String strSelectAuditLogs() {
+        return "SELECT LOG_ID, EVENT_TIME, USERNAME, USER_RIGHT_LEVEL, EVENT_TYPE, TARGET_TABLE, "
+                + "RECORD_COUNT, EXPORT_FORMAT, PSEUDONYMIZED, DATA_PERMIT_REF, DETAILS, CHECKSUM_SHA256 "
+                + "FROM " + Globals.SCHEMA_NAME + "." + Globals.AUDIT_LOG_TABLE_NAME
+                + " ORDER BY LOG_ID DESC";
+    }
+
+    /**
      * 
      * @return
      */

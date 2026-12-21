@@ -166,3 +166,15 @@ Regardless of whether you choose **Option 3A** (monorepo) or **Option 3B** (two 
 ## References
 - `CanReg5-RestAPI/pom.xml`, `readme.md`, `src/main/java/fr/iarc/canreg/restapi/configuration/AppConfiguration.java`, `service/HoldingDbHandler.java`, `security/service/CanregDbDetailService.java`
 - `CanReg5`: `doc/java25-migration.md`, `src/canreg/server/CanRegServerImpl.java`, `src/canreg/common/database/HoldingDbCommon.java`, `src/canreg/common/checks/CheckRecordService.java`
+
+---
+
+## Implementation Status (Updated Dec 21, 2026)
+
+- **Phase 1 (`develop` `86104a2f`):** Modernized `pom.xml` (`5.00.47ALPHA1`, Java 25, GitHub Packages `<distributionManagement>`), automated `mvn deploy:deploy-file` in `.github/workflows/release.yml`, and enforced server-side rejection of `UserRightLevels.API` desktop logins in `CanRegLoginModule` (+ `CanRegLoginModuleApiRoleTest`).
+- **Phase 2 (`CanReg5-RestAPI` `develop` `5f1d460`):** Upgraded to Java 25, Spring Boot `3.5.16`, `springdoc-openapi 2.8.17`, Derby `10.17.1.0`, Lombok `1.18.48`, `ConcurrentHashMap` in `HoldingDbHandler`, `role=API` default, fixed `bulkReportDir` NPE, added `Dockerfile` (`eclipse-temurin:25-jre-alpine`), and verified `55/55` tests passing + fat JAR build.
+- **Phase 3 (`feature/rest-api-monorepo`):**
+  - Added immutable append-only `APP.AUDIT_LOG` table (`AuditLogEntry`, `QueryGenerator`, `CanRegDAO` with lazy auto-migration + `AuditLogTest`).
+  - Imported `CanReg5-RestAPI` into `CanReg5/rest-api/` while keeping desktop `lib/` / `jlink` installers 100% Spring-free.
+  - Decoupled optional `LocalSettings` in `AppConfiguration` for headless server runs and wired `AuditLogService` into `DataService` (+ `AuditLogServiceTest`).
+  - Added joint CI workflow (`.github/workflows/rest-api-ci.yml`) and attached the separate headless `CanReg5-RestAPI-<version>.jar` to `.github/workflows/release.yml`.
