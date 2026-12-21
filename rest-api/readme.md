@@ -18,7 +18,7 @@ A Spring Boot 3.5 (Java 25) HTTP service for submitting cancer registry data pro
 - **Java 25 LTS**
 - **Maven 3.9+**
 
-The API depends on `fr.iarc:CanReg5:5.00.47ALPHA1`, which can be resolved in either of two ways:
+The API depends on `fr.iarc:CanReg5:5.00.47ALPHA2`, which can be resolved in either of two ways:
 
 1. **Local monorepo build (no GitHub token required):**
    From the `CanReg5` repository root:
@@ -88,7 +88,7 @@ Build the executable JAR and Docker image from `rest-api/`:
 
 ```bash
 mvn -B package -DskipTests
-docker build -t canreg5-rest-api:5.00.47ALPHA1 .
+docker build -t canreg5-rest-api:5.00.47ALPHA2 .
 ```
 
 Run the container with read-only configuration mounted at `/config` (loaded via `SPRING_CONFIG_ADDITIONAL_LOCATION=optional:file:/config/`) and writable upload/report storage mounted at `/data`:
@@ -97,7 +97,7 @@ Run the container with read-only configuration mounted at `/config` (loaded via 
 docker run -d --name canreg5-rest-api -p 8080:8080 \
   -v /path/to/config:/config:ro \
   -v /path/to/data:/data \
-  canreg5-rest-api:5.00.47ALPHA1
+  canreg5-rest-api:5.00.47ALPHA2
 ```
 
 The container runs as the non-root `canreg` user on port `8080`. JVM flags can be tuned via `-e JAVA_OPTS="-Xms256m -Xmx1024m"`.

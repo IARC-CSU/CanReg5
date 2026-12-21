@@ -17,6 +17,7 @@
         <java.version>25</java.version>
         <maven.compiler.release>25</maven.compiler.release>
         <lombok.version>1.18.48</lombok.version>
+        <derby.version>10.17.1.0</derby.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
@@ -32,7 +33,7 @@
         <dependency>
             <groupId>fr.iarc</groupId>
             <artifactId>CanReg5</artifactId>
-            <version>5.00.47ALPHA1</version>
+            <version>5.00.47ALPHA2</version>
             <exclusions>
                 <exclusion>
                     <groupId>commons-logging</groupId>

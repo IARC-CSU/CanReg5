@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.14" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>CanReg5 Changelog</title>
   <style>
@@ -141,6 +141,27 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
     em, em em em, em em em em em {
       font-style: italic;
@@ -164,27 +185,7 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }  </style>
+  </style>
   <style>
     
   html {
@@ -530,6 +531,22 @@
 <h1 id="canreg5-changelog">CanReg5 Changelog</h1>
 <h2 id="alpha">5.00.47ALPHA</h2>
 <ul>
+<li>Integrate CanReg5 REST API into the monorepo
+(<code>rest-api/</code>) with automated Maven artifact publishing to
+GitHub Packages and standalone REST API JAR release assets</li>
+<li>Add append-only <code>APP.AUDIT_LOG</code> table with lazy schema
+auto-migration and enforce <code>UserRightLevels.API</code> desktop
+login isolation</li>
+<li>Harden REST API security: remove main-DB clinical <code>GET</code>
+endpoints, enforce owner-only UUID bulk worker status/report access,
+restrict population writes to <code>SUPERVISOR</code>, prevent path
+traversal and upload retention, enforce constant-time SHA-256 auth and
+per-IP rate limiting, sanitize error responses and logs, and expand
+audit logging (including failed auth and bulk events)</li>
+<li>Add <code>REJECT</code>, <code>UPDATE</code>, and
+<code>OVERWRITE</code> bulk import modes alongside
+<code>CREATE_ONLY</code>, fix async bulk worker persistence bugs, and
+add max-row / concurrency guards</li>
 <li>Upgrade CanReg5 platform to Java 25 LTS with self-contained jlink
 runtime bundling for Windows (64-bit Inno Setup launcher) and macOS
 (.dmg installer)</li>

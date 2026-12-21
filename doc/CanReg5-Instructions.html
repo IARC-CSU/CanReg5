@@ -2,10 +2,10 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.14" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>CanReg5 Instructions &amp; Handbook (Version
-5.00.47ALPHA1)</title>
+5.00.47ALPHA2)</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -142,6 +142,27 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
     em, em em em, em em em em em {
       font-style: italic;
@@ -196,7 +217,7 @@
         color: #aaaaaa;
       }
     pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-    div.sourceCode
+    div.sourceCode, :not(pre) > code.sourceCode
       {   }
     @media screen {
     pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
@@ -230,27 +251,7 @@
     code span.va { color: #19177c; } /* Variable */
     code span.vs { color: #4070a0; } /* VerbatimString */
     code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }  </style>
+  </style>
 </head>
 <body>
 
@@ -259,7 +260,7 @@
   <h1 style="margin: 0.3em 0; font-size: 2.2em;">CanReg5 Instructions &amp; Handbook</h1>
   <p style="font-size: 1.2em; color: #555; margin: 0.2em 0 1.2em 0;">Open Source Cancer Registry Software</p>
   <div style="font-size: 1.05em; line-height: 1.6; color: #333;">
-    <p><strong>Version:</strong> 5.00.47ALPHA1</p>
+    <p><strong>Version:</strong> 5.00.47ALPHA2</p>
     <p><strong>Author:</strong> Morten Johannes Ervik</p>
     <p><strong>Publisher:</strong> International Agency for Research on Cancer (IARC / WHO)</p>
   </div>
@@ -734,7 +735,7 @@ CanReg system using the built in editor</h3>
 tools built into CanReg5.</p>
 <p><img src="images/7.png" style="width:5.4785in;height:1.3639in" alt="image" /></p>
 <p>They can be found under Tools
--<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mo>&gt;</mo><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`&gt;`</annotation></semantics></math>
+-<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mo>&gt;</mo><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`&gt;`</annotation></semantics></math>
 Database Structure.</p>
 <p><strong>Note: Before using this tool it is highly recommended to
 perform a backup of your CanReg5 database!</strong></p>
@@ -852,9 +853,9 @@ implemented.)</p>
 class="header-section-number">3.0.5.7</span> Saving the system</h4>
 <p>By clicking Save XML the system XML will be saved to the system
 folder of CanReg under the name
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mo>&lt;</mo><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`&lt;`</annotation></semantics></math>your
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mo>&lt;</mo><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`&lt;`</annotation></semantics></math>your
 system
-code<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mo>&gt;</mo><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`&gt;`</annotation></semantics></math>.xml
+code<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mo>&gt;</mo><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`&gt;`</annotation></semantics></math>.xml
 (for example TRN.xml), ready for use.</p>
 <h3 data-number="3.0.6" id="launching-the-canreg-server"><span
 class="header-section-number">3.0.6</span> Launching the CanReg
@@ -1753,7 +1754,7 @@ builder
 </figcaption>
 </figure>
 <p>The incidence rate is defined as:</p>
-<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mfrac><mrow><mi>i</mi><mi>n</mi><mi>c</mi><mi>i</mi><mi>d</mi><mi>e</mi><mi>n</mi><mi>c</mi><mi>e</mi><mspace width="0.222em"></mspace><mi>c</mi><mi>a</mi><mi>s</mi><mi>e</mi><mi>s</mi><mspace width="0.222em"></mspace><mi>p</mi><mi>e</mi><mi>r</mi><mspace width="0.222em"></mspace><mi>y</mi><mi>e</mi><mi>a</mi><mi>r</mi></mrow><mrow><mi>p</mi><mi>o</mi><mi>p</mi><mi>u</mi><mi>l</mi><mi>a</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi><mspace width="0.222em"></mspace><mi>a</mi><mi>t</mi><mspace width="0.222em"></mspace><mi>r</mi><mi>i</mi><mi>s</mi><mi>k</mi></mrow></mfrac><mo>×</mo><mn>10000</mn><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`\frac{incidence\:cases\:per\:year}{population\:at\:risk}\times10000`</annotation></semantics></math></p>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mfrac><mrow><mi>i</mi><mi>n</mi><mi>c</mi><mi>i</mi><mi>d</mi><mi>e</mi><mi>n</mi><mi>c</mi><mi>e</mi><mspace width="0.222em"></mspace><mi>c</mi><mi>a</mi><mi>s</mi><mi>e</mi><mi>s</mi><mspace width="0.222em"></mspace><mi>p</mi><mi>e</mi><mi>r</mi><mspace width="0.222em"></mspace><mi>y</mi><mi>e</mi><mi>a</mi><mi>r</mi></mrow><mrow><mi>p</mi><mi>o</mi><mi>p</mi><mi>u</mi><mi>l</mi><mi>a</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi><mspace width="0.222em"></mspace><mi>a</mi><mi>t</mi><mspace width="0.222em"></mspace><mi>r</mi><mi>i</mi><mi>s</mi><mi>k</mi></mrow></mfrac><mo>×</mo><mn>10000</mn><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`\frac{incidence\:cases\:per\:year}{population\:at\:risk}\times10000`</annotation></semantics></math></p>
 <p>This gives an idea of the risk of getting each type of cancer - the
 tables consist of Incidence Rates by Sex, Age group and ICD10 cancer
 type.</p>
@@ -2321,10 +2322,10 @@ to view them. (You can in many cases even send them directly to a
 printer.) Apple’s OSX and most Linux-distributions (Ubuntu, RedHat, SuSE
 etc) come with a tool to view them by default. On Windows the tool I
 recommend is the open sourced and free GSview. (Available from: <a
-href="http://pages.cs.wisc.edu/~ghost/gsview/">http://pages.cs.wisc.edu/<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mo>∼</mo><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`\sim`</annotation></semantics></math>ghost/gsview/</a>
+href="http://pages.cs.wisc.edu/~ghost/gsview/">http://pages.cs.wisc.edu/<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mo>∼</mo><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`\sim`</annotation></semantics></math>ghost/gsview/</a>
 ) To run GS View you need to install Ghostscript first. This can be
 downloaded from here: <a
-href="http://pages.cs.wisc.edu/~ghost/doc/GPL/gpl864.htm">http://pages.cs.wisc.edu/<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mo>∼</mo><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`\sim`</annotation></semantics></math>ghost/doc/GPL/gpl864.htm</a>
+href="http://pages.cs.wisc.edu/~ghost/doc/GPL/gpl864.htm">http://pages.cs.wisc.edu/<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mo>∼</mo><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`\sim`</annotation></semantics></math>ghost/doc/GPL/gpl864.htm</a>
 (Scroll all the way down, under the heading Microsoft windows and
 download the “GPL Ghostscript 8.64 for 32-bit Windows (the common
 variety)” (<a
@@ -2332,7 +2333,7 @@ href="http://mirror.cs.wisc.edu/pub/mirrors/ghost/GPL/gs864/gs864w32.exe"
 class="uri">http://mirror.cs.wisc.edu/pub/mirrors/ghost/GPL/gs864/gs864w32.exe</a>)
 Run this file to install Ghostscript. Then you can get GSView from here:
 <a
-href="http://pages.cs.wisc.edu/~ghost/gsview/get49.htm">http://pages.cs.wisc.edu/<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mo>∼</mo><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`\sim`</annotation></semantics></math>ghost/gsview/get49.htm</a>
+href="http://pages.cs.wisc.edu/~ghost/gsview/get49.htm">http://pages.cs.wisc.edu/<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mo>∼</mo><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`\sim`</annotation></semantics></math>ghost/gsview/get49.htm</a>
 (Most probably, you should pick the Win32 self extracting archive - the
 first download option. <a
 href="http://mirror.cs.wisc.edu/pub/mirrors/ghost/ghostgum/gsv49w32.exe"
@@ -3373,7 +3374,7 @@ under the heading “Platform” and download the “GPL Ghostscript 9.xx for
 Windows (32-bit)” AGPL Release.</p>
 <p>Run this file to install Ghostscript.</p>
 <p>Then you can get GS View from here: <a
-href="http://pages.cs.wisc.edu/~ghost/gsview/get50.htm">http://pages.cs.wisc.edu/<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mo>∼</mo><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`\sim`</annotation></semantics></math>ghost/gsview/get50.htm</a>
+href="http://pages.cs.wisc.edu/~ghost/gsview/get50.htm">http://pages.cs.wisc.edu/<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mo>∼</mo><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`\sim`</annotation></semantics></math>ghost/gsview/get50.htm</a>
 (Most probably, you should pick the Win32 self extracting archive - the
 first download option.)</p>
 <p>Run this file to install GS View.</p>

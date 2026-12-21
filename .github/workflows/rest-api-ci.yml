@@ -30,6 +30,7 @@ jobs:
         with:
           distribution: 'zulu'
           java-version: '25'
+          server-id: github
           cache: 'maven'
 
       - name: Build CanReg5 core JAR
@@ -65,6 +66,9 @@ jobs:
           '
 
       - name: Test and package REST API
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: mvn -B -f rest-api/pom.xml test package
 
       - name: Verify headless JAR artifact exists

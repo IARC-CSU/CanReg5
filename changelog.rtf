@@ -78,6 +78,10 @@
 
 {\pard \ql \f0 \fs24 \sa180 \li0 \fi0 \outlinelevel0 \b \fs34 CanReg5 Changelog\par}
 {\pard \ql \f0 \fs24 \sa180 \li0 \fi0 \outlinelevel1 \b \fs32 5.00.47ALPHA\par}
+{\pard \ql \f0 \fs24 \sa0 \li360 \fi-360\ls1\ilvl0\tx360 {\listtext\tab \bullet \tab} Integrate CanReg5 REST API into the monorepo ({\f1 \fs24 rest-api/}) with automated Maven artifact publishing to GitHub Packages and standalone REST API JAR release assets\par}
+{\pard \ql \f0 \fs24 \sa0 \li360 \fi-360\ls1\ilvl0\tx360 {\listtext\tab \bullet \tab} Add append-only {\f1 \fs24 APP.AUDIT_LOG} table with lazy schema auto-migration and enforce {\f1 \fs24 UserRightLevels.API} desktop login isolation\par}
+{\pard \ql \f0 \fs24 \sa0 \li360 \fi-360\ls1\ilvl0\tx360 {\listtext\tab \bullet \tab} Harden REST API security: remove main-DB clinical {\f1 \fs24 GET} endpoints, enforce owner-only UUID bulk worker status/report access, restrict population writes to {\f1 \fs24 SUPERVISOR}, prevent path traversal and upload retention, enforce constant-time SHA-256 auth and per-IP rate limiting, sanitize error responses and logs, and expand audit logging (including failed auth and bulk events)\par}
+{\pard \ql \f0 \fs24 \sa0 \li360 \fi-360\ls1\ilvl0\tx360 {\listtext\tab \bullet \tab} Add {\f1 \fs24 REJECT}, {\f1 \fs24 UPDATE}, and {\f1 \fs24 OVERWRITE} bulk import modes alongside {\f1 \fs24 CREATE_ONLY}, fix async bulk worker persistence bugs, and add max-row / concurrency guards\par}
 {\pard \ql \f0 \fs24 \sa0 \li360 \fi-360\ls1\ilvl0\tx360 {\listtext\tab \bullet \tab} Upgrade CanReg5 platform to Java 25 LTS with self-contained jlink runtime bundling for Windows (64-bit Inno Setup launcher) and macOS (.dmg installer)\par}
 {\pard \ql \f0 \fs24 \sa0 \li360 \fi-360\ls1\ilvl0\tx360 {\listtext\tab \bullet \tab} Upgrade core dependencies: Apache Derby 10.17.1.0, FlatLaf 3.5.4, Apache Batik 1.18, Jackson 2.18.3, JFreeChart 1.5.5, and Apache Commons libraries\par}
 {\pard \ql \f0 \fs24 \sa0 \li360 \fi-360\ls1\ilvl0\tx360 {\listtext\tab \bullet \tab} Modernize Look & Feel options with FlatLaf themes and improved macOS desktop/menu-bar integration\par}

@@ -155,6 +155,9 @@ jobs:
             -Durl=https://maven.pkg.github.com/IARC-CSU/CanReg5
 
       - name: Build and test standalone REST API server JAR
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mvn -B install:install-file -Dfile=dist/CanReg.jar -DpomFile=pom.xml
           python3 -c '

@@ -1,6 +1,10 @@
 # CanReg5 Changelog
 
 ## 5.00.47ALPHA
+- Integrate CanReg5 REST API into the monorepo (`rest-api/`) with automated Maven artifact publishing to GitHub Packages and standalone REST API JAR release assets
+- Add append-only `APP.AUDIT_LOG` table with lazy schema auto-migration and enforce `UserRightLevels.API` desktop login isolation
+- Harden REST API security: remove main-DB clinical `GET` endpoints, enforce owner-only UUID bulk worker status/report access, restrict population writes to `SUPERVISOR`, prevent path traversal and upload retention, enforce constant-time SHA-256 auth and per-IP rate limiting, sanitize error responses and logs, and expand audit logging (including failed auth and bulk events)
+- Add `REJECT`, `UPDATE`, and `OVERWRITE` bulk import modes alongside `CREATE_ONLY`, fix async bulk worker persistence bugs, and add max-row / concurrency guards
 - Upgrade CanReg5 platform to Java 25 LTS with self-contained jlink runtime bundling for Windows (64-bit Inno Setup launcher) and macOS (.dmg installer)
 - Upgrade core dependencies: Apache Derby 10.17.1.0, FlatLaf 3.5.4, Apache Batik 1.18, Jackson 2.18.3, JFreeChart 1.5.5, and Apache Commons libraries
 - Modernize Look & Feel options with FlatLaf themes and improved macOS desktop/menu-bar integration
