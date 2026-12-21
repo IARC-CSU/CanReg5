@@ -2,6 +2,8 @@ name: CanReg5 REST API CI
 
 on:
   push:
+    branches:
+      - '**'
     paths:
       - 'rest-api/**'
       - 'src/canreg/common/**'
