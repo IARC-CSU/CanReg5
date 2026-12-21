@@ -2,6 +2,7 @@
   --blue: #0b5ea8;
   --blue-dark: #083f73;
   --orange: #d9822b;
+  --alpha: #b42318;
   --text: #1f2933;
   --muted: #61707e;
   --bg: #f5f7fa;
@@ -53,7 +54,10 @@ main { padding: 36px 20px 24px; }
 }
 .card.stable { border-top: 4px solid var(--blue); }
 .card.beta { border-top: 4px solid var(--orange); }
+.card.alpha { border-top: 4px solid var(--alpha); background: #fffbfa; border-color: #f4c7c3; }
 .card.inactive { opacity: 0.7; }
+.hidden { display: none; }
+.alpha-section { margin-top: 24px; }
 
 .card-head { display: flex; align-items: center; gap: 10px; }
 .card h2 { margin: 0; font-size: 1.25em; }
@@ -69,6 +73,15 @@ main { padding: 36px 20px 24px; }
 }
 .badge-stable { background: var(--blue); }
 .badge-beta { background: var(--orange); }
+.badge-alpha { background: var(--alpha); }
+.alpha-warning {
+  background: #fef3f2;
+  border: 1px solid #f4c7c3;
+  border-left: 4px solid var(--alpha);
+  border-radius: 6px;
+  color: #7a271a;
+  padding: 10px 12px;
+}
 
 .version { font-size: 1.6em; font-weight: 600; margin: 16px 0 0; }
 .date { color: var(--muted); margin: 2px 0 8px; min-height: 1.5em; }
@@ -92,6 +105,9 @@ main { padding: 36px 20px 24px; }
 .download .size { margin-left: auto; color: var(--muted); font-size: 0.85em; padding-left: 12px; }
 .beta .download::before { color: var(--orange); }
 .beta .download:hover { background: #fdf3e8; border-color: var(--orange); }
+.alpha .downloads { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+.alpha .download::before { color: var(--alpha); }
+.alpha .download:hover { background: #fef3f2; border-color: var(--alpha); }
 
 .button {
   display: inline-block;
@@ -106,6 +122,7 @@ main { padding: 36px 20px 24px; }
 .button.primary { background: var(--blue); color: #fff; }
 .button:hover { filter: brightness(1.08); }
 .beta .button { border-color: var(--orange); color: var(--orange); }
+.alpha .button { border-color: var(--alpha); color: var(--alpha); }
 
 .links { margin-top: 40px; }
 .links ul { padding-left: 20px; columns: 2; }
