@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.13" />
+  <meta name="generator" content="pandoc 3.14" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>CanReg5 Changelog</title>
   <style>
@@ -35,27 +35,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -163,6 +142,12 @@
       text-decoration: none;
     }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -179,7 +164,27 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-  </style>
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }  </style>
   <style>
     
   html {
@@ -525,6 +530,13 @@
 <h1 id="canreg5-changelog">CanReg5 Changelog</h1>
 <h2 id="beta">5.00.46BETA</h2>
 <ul>
+<li>Fix morphological families of ICD-O-3.2 codes in MorphFam.txt</li>
+<li>Add prominent local-only browser privacy disclaimer to Cancer
+Registry Completeness Analyzer</li>
+<li>Support wide tumour-level CSV exports with numbered source columns
+in Cancer Registry Completeness Analyzer</li>
+<li>Fix wide source export headers, hidden TumourID column lookup, Derby
+ResultSet lifecycle (XCL16), and unknown CompareAlgorithms fallback</li>
 <li>Adjust Age vs Birth Date vs Incidence Date quality check so that a
 1-year difference produces a Query (warning) rather than an Invalid
 (error) status across all registry modules and ad-hoc analysis</li>

@@ -1,6 +1,10 @@
 # CanReg5 Changelog
 
 ## 5.00.46BETA
+- Fix morphological families of ICD-O-3.2 codes in MorphFam.txt
+- Add prominent local-only browser privacy disclaimer to Cancer Registry Completeness Analyzer
+- Support wide tumour-level CSV exports with numbered source columns in Cancer Registry Completeness Analyzer
+- Fix wide source export headers, hidden TumourID column lookup, Derby ResultSet lifecycle (XCL16), and unknown CompareAlgorithms fallback
 - Adjust Age vs Birth Date vs Incidence Date quality check so that a 1-year difference produces a Query (warning) rather than an Invalid (error) status across all registry modules and ad-hoc analysis
 - Suppress holding database controls ("Move Into Main DB", "Delete Holding DB", "Select All Records") and Max Lines box in Ad-hoc mode
 - Ensure all table progress bars (Patients, Tumours, Sources) and Overall progress end at 100% upon import completion even if table(s) are skipped
