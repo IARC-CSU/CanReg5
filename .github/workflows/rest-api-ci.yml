@@ -1,0 +1,71 @@
+name: CanReg5 REST API CI
+
+on:
+  push:
+    paths:
+      - 'rest-api/**'
+      - 'src/canreg/common/**'
+      - 'src/canreg/server/**'
+      - 'pom.xml'
+      - '.github/workflows/rest-api-ci.yml'
+  pull_request:
+    paths:
+      - 'rest-api/**'
+      - 'src/canreg/common/**'
+      - 'src/canreg/server/**'
+      - 'pom.xml'
+      - '.github/workflows/rest-api-ci.yml'
+
+jobs:
+  build-and-test-rest-api:
+    name: Build & Test CanReg5 REST API (Java 25)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'zulu'
+          java-version: '25'
+          cache: 'maven'
+
+      - name: Build CanReg5 core JAR
+        run: ant jar
+
+      - name: Install CanReg5 core artifact to local Maven repo
+        run: |
+          VERSION=$(python3 -c '
+          import xml.etree.ElementTree as ET
+          ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+          print(ET.parse("pom.xml").getroot().find("m:version", ns).text)
+          ')
+          echo "CANREG_VERSION=${VERSION}" >> "$GITHUB_ENV"
+          mvn -B install:install-file -Dfile=dist/CanReg.jar -DpomFile=pom.xml
+
+      - name: Sync CanReg5 version into rest-api/pom.xml
+        run: |
+          python3 -c '
+          import os, re
+          ver = os.environ["CANREG_VERSION"]
+          with open("rest-api/pom.xml", "r", encoding="utf-8") as f:
+              txt = f.read()
+          updated, n = re.subn(
+              r"(<groupId>fr\.iarc</groupId>\s*<artifactId>CanReg5</artifactId>\s*<version>)[^<]+(</version>)",
+              rf"\g<1>{ver}\g<2>",
+              txt,
+              count=1,
+          )
+          if n != 1:
+              raise SystemExit(f"Expected 1 CanReg5 dependency version replacement, got {n}")
+          with open("rest-api/pom.xml", "w", encoding="utf-8") as f:
+              f.write(updated)
+          '
+
+      - name: Test and package REST API
+        run: mvn -B -f rest-api/pom.xml test package
+
+      - name: Verify headless JAR artifact exists
+        run: ls -lh rest-api/target/canreg-api-*.jar

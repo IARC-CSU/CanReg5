@@ -266,6 +266,7 @@ public class Globals {
     public static String NAMESEX_TABLE_FIRST_NAME_VARIABLE_NAME = "NAME";
     public static String NAMESEX_TABLE_SEX_VARIABLE_NAME = "SEX";
     public static String NAMESEX_TABLE_NAME = "NAMESEX";
+    public static final String AUDIT_LOG_TABLE_NAME = "AUDIT_LOG";
     public static final int MAX_ERROR_LINES = 25;
     public static final String MORPHOLOGICAL_FAMILIES_LOOKUP_FILE_RESOURCE = "/canreg/common/resources/lookup/MorphFam.txt";
     public static final String MUST_LOOKUP_FILE_RESOURCE = "/canreg/common/resources/lookup/Must.txt";
