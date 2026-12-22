@@ -311,6 +311,10 @@ public final class CanRegClientView extends FrameView {
         jMenuItem18 = new javax.swing.JMenuItem();
         jMenuItem16 = new javax.swing.JMenuItem();
         jMenuItem17 = new javax.swing.JMenuItem();
+        jSeparatorRestApi = new javax.swing.JPopupMenu.Separator();
+        startRestApiMenuItem = new javax.swing.JMenuItem();
+        stopRestApiMenuItem = new javax.swing.JMenuItem();
+        openRestApiDocsMenuItem = new javax.swing.JMenuItem();
         jSeparator5 = new javax.swing.JSeparator();
         optionsMenuItem = new javax.swing.JMenuItem();
         toolsMenu = new javax.swing.JMenu();
@@ -603,6 +607,24 @@ public final class CanRegClientView extends FrameView {
         jMenuItem17.setText(resourceMap.getString("stopDBMenuItem.text")); // NOI18N
         jMenuItem17.setName("stopDBMenuItem"); // NOI18N
         advancedMenu.add(jMenuItem17);
+
+        jSeparatorRestApi.setName("jSeparatorRestApi"); // NOI18N
+        advancedMenu.add(jSeparatorRestApi);
+
+        startRestApiMenuItem.setAction(actionMap.get("startRestApi")); // NOI18N
+        startRestApiMenuItem.setText(resourceMap.getString("startRestApiMenuItem.text")); // NOI18N
+        startRestApiMenuItem.setName("startRestApiMenuItem"); // NOI18N
+        advancedMenu.add(startRestApiMenuItem);
+
+        stopRestApiMenuItem.setAction(actionMap.get("stopRestApi")); // NOI18N
+        stopRestApiMenuItem.setText(resourceMap.getString("stopRestApiMenuItem.text")); // NOI18N
+        stopRestApiMenuItem.setName("stopRestApiMenuItem"); // NOI18N
+        advancedMenu.add(stopRestApiMenuItem);
+
+        openRestApiDocsMenuItem.setAction(actionMap.get("openRestApiDocs")); // NOI18N
+        openRestApiDocsMenuItem.setText(resourceMap.getString("openRestApiDocsMenuItem.text")); // NOI18N
+        openRestApiDocsMenuItem.setName("openRestApiDocsMenuItem"); // NOI18N
+        advancedMenu.add(openRestApiDocsMenuItem);
 
         jMenuItem19.setAction(actionMap.get("deleteEmptyRecords")); // NOI18N
         jMenuItem19.setName("deleteEmptyRecordsMenuItem"); // NOI18N
@@ -1112,6 +1134,117 @@ public final class CanRegClientView extends FrameView {
         }
     }
 
+    private void updateRestApiMenuState() {
+        boolean canManageLocalRestApi = (userRightsLevel == Globals.UserRightLevels.SUPERVISOR)
+                && CanRegClientApp.getApplication().isCanRegServerRunningOnThisMachine();
+        boolean running = CanRegClientApp.getApplication().isRestApiRunning();
+        startRestApiMenuItem.setEnabled(canManageLocalRestApi && !running);
+        stopRestApiMenuItem.setEnabled(canManageLocalRestApi && running);
+        openRestApiDocsMenuItem.setEnabled(canManageLocalRestApi && running);
+    }
+
+    @Action
+    public Task startRestApi() {
+        if (CanRegClientApp.getApplication().findRestApiJar().isEmpty()) {
+            StringBuilder msg = new StringBuilder();
+            msg.append("Could not find the optional CanReg5 REST API JAR.\n\n");
+            msg.append("Download CanReg5-RestAPI-<version>.jar from GitHub Releases\n");
+            msg.append("(or build it with Maven) and place it in one of these folders:\n");
+            for (java.nio.file.Path dir : canreg.client.management.RestApiProcessManager.defaultSearchDirectories()) {
+                msg.append("  - ").append(dir).append('\n');
+            }
+            JOptionPane.showMessageDialog(
+                    CanRegClientApp.getApplication().getMainFrame(),
+                    msg.toString(),
+                    "REST API Not Installed",
+                    JOptionPane.INFORMATION_MESSAGE);
+            return null;
+        }
+        return new StartRestApiTask(getApplication());
+    }
+
+    private class StartRestApiTask extends org.jdesktop.application.Task<String, Void> {
+
+        private Exception failure;
+
+        StartRestApiTask(org.jdesktop.application.Application app) {
+            super(app);
+        }
+
+        @Override
+        protected String doInBackground() {
+            try {
+                CanRegClientApp.getApplication().startRestApi();
+                return CanRegClientApp.getApplication().getRestApiBaseUrl();
+            } catch (Exception ex) {
+                LOGGER.log(Level.SEVERE, "Failed to start REST API", ex);
+                failure = ex;
+                return null;
+            }
+        }
+
+        @Override
+        protected void succeeded(String baseUrl) {
+            updateRestApiMenuState();
+            if (baseUrl != null) {
+                String message = "CanReg5 REST API is running locally at " + baseUrl + "\n\n"
+                        + "Security notice: bound to 127.0.0.1 (localhost only — not exposed to the network).\n"
+                        + "Authenticate with a CanReg5 user whose right level is set to API.";
+                Object[] options = {"Open Swagger UI", "OK"};
+                int choice = JOptionPane.showOptionDialog(
+                        CanRegClientApp.getApplication().getMainFrame(),
+                        message,
+                        "REST API Started",
+                        JOptionPane.YES_NO_OPTION,
+                        JOptionPane.INFORMATION_MESSAGE,
+                        null,
+                        options,
+                        options[1]);
+                if (choice == JOptionPane.YES_OPTION) {
+                    openRestApiDocs();
+                }
+            } else {
+                String details = failure != null && failure.getMessage() != null
+                        ? failure.getMessage()
+                        : "Unknown error while starting the REST API.";
+                if (details.length() > 1200) {
+                    details = details.substring(details.length() - 1200);
+                }
+                JOptionPane.showMessageDialog(
+                        CanRegClientApp.getApplication().getMainFrame(),
+                        "Could not start CanReg5 REST API:\n\n" + details,
+                        "REST API Error",
+                        JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }
+
+    @Action
+    public void stopRestApi() {
+        CanRegClientApp.getApplication().stopRestApi();
+        updateRestApiMenuState();
+        JOptionPane.showInternalMessageDialog(
+                CanRegClientApp.getApplication().getMainFrame().getContentPane(),
+                "CanReg5 REST API stopped.",
+                TRANSLATION_BUNDLE.getString("MESSAGE"),
+                JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    @Action
+    public void openRestApiDocs() {
+        String swaggerUrl = CanRegClientApp.getApplication().getRestApiSwaggerUrl();
+        try {
+            canreg.common.Tools.browse(swaggerUrl);
+        } catch (IOException ex) {
+            LOGGER.log(Level.SEVERE, "Failed to open Swagger UI: " + swaggerUrl, ex);
+            JOptionPane.showMessageDialog(
+                    CanRegClientApp.getApplication().getMainFrame(),
+                    "Could not open your browser automatically.\nOpen this URL manually:\n" + swaggerUrl,
+                    "Open REST API Docs",
+                    JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
     @Action
     public void deleteEmptyRecords(){
         SwingWorker<Object, ActionEvent> worker = new SwingWorker<Object, ActionEvent>() {
@@ -1326,6 +1459,7 @@ public final class CanRegClientView extends FrameView {
         latestNewsMenuItem.setVisible(false);
 
         installRPackagesMenuItem.setVisible(new File(Globals.R_INSTALL_PACKAGES_SCRIPT).exists());
+        updateRestApiMenuState();
     }
 
 
@@ -2152,6 +2286,10 @@ public final class CanRegClientView extends FrameView {
     private javax.swing.JMenuItem jMenuItem17;
     private javax.swing.JMenuItem jMenuItem18;
     private javax.swing.JMenuItem jMenuItem19;
+    private javax.swing.JPopupMenu.Separator jSeparatorRestApi;
+    private javax.swing.JMenuItem openRestApiDocsMenuItem;
+    private javax.swing.JMenuItem startRestApiMenuItem;
+    private javax.swing.JMenuItem stopRestApiMenuItem;
     private javax.swing.JMenuItem jMenuItem3;
     private javax.swing.JMenuItem jMenuItem4;
     private javax.swing.JMenuItem jMenuItem5;

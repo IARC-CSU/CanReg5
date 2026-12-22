@@ -453,6 +453,46 @@
                     <Property name="name" type="java.lang.String" value="stopDBMenuItem" noResource="true"/>
                   </Properties>
                 </MenuItem>
+                <MenuItem class="javax.swing.JPopupMenu$Separator" name="jSeparatorRestApi">
+                  <Properties>
+                    <Property name="name" type="java.lang.String" value="jSeparatorRestApi" noResource="true"/>
+                  </Properties>
+                </MenuItem>
+                <MenuItem class="javax.swing.JMenuItem" name="startRestApiMenuItem">
+                  <Properties>
+                    <Property name="action" type="javax.swing.Action" editor="org.netbeans.modules.swingapp.ActionEditor">
+                      <action class="canreg.client.gui.CanRegClientView" id="startRestApi" methodName="startRestApi"/>
+                    </Property>
+                    <Property name="text" type="java.lang.String" resourceKey="startRestApiMenuItem.text"/>
+                    <Property name="name" type="java.lang.String" value="startRestApiMenuItem" noResource="true"/>
+                  </Properties>
+                </MenuItem>
+                <MenuItem class="javax.swing.JMenuItem" name="stopRestApiMenuItem">
+                  <Properties>
+                    <Property name="action" type="javax.swing.Action" editor="org.netbeans.modules.swingapp.ActionEditor">
+                      <action class="canreg.client.gui.CanRegClientView" id="stopRestApi" methodName="stopRestApi"/>
+                    </Property>
+                    <Property name="text" type="java.lang.String" resourceKey="stopRestApiMenuItem.text"/>
+                    <Property name="name" type="java.lang.String" value="stopRestApiMenuItem" noResource="true"/>
+                  </Properties>
+                </MenuItem>
+                <MenuItem class="javax.swing.JMenuItem" name="openRestApiDocsMenuItem">
+                  <Properties>
+                    <Property name="action" type="javax.swing.Action" editor="org.netbeans.modules.swingapp.ActionEditor">
+                      <action class="canreg.client.gui.CanRegClientView" id="openRestApiDocs" methodName="openRestApiDocs"/>
+                    </Property>
+                    <Property name="text" type="java.lang.String" resourceKey="openRestApiDocsMenuItem.text"/>
+                    <Property name="name" type="java.lang.String" value="openRestApiDocsMenuItem" noResource="true"/>
+                  </Properties>
+                </MenuItem>
+                <MenuItem class="javax.swing.JMenuItem" name="jMenuItem19">
+                  <Properties>
+                    <Property name="action" type="javax.swing.Action" editor="org.netbeans.modules.swingapp.ActionEditor">
+                      <action class="canreg.client.gui.CanRegClientView" id="deleteEmptyRecords" methodName="deleteEmptyRecords"/>
+                    </Property>
+                    <Property name="name" type="java.lang.String" value="deleteEmptyRecordsMenuItem" noResource="true"/>
+                  </Properties>
+                </MenuItem>
               </SubComponents>
             </Menu>
             <MenuItem class="javax.swing.JSeparator" name="jSeparator5">

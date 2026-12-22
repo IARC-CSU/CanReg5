@@ -47,6 +47,7 @@ import canreg.common.qualitycontrol.linkage.FellegiSunterModel;
 import canreg.common.qualitycontrol.linkage.MatchExplanation;
 import canreg.common.PersonSearchVariable;
 import canreg.exceptions.WrongCanRegVersionException;
+import canreg.client.management.RestApiProcessManager;
 import canreg.server.CanRegLoginImpl;
 import canreg.server.CanRegLoginInterface;
 import canreg.server.CanRegServerInterface;
@@ -58,6 +59,7 @@ import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
+import java.awt.GraphicsEnvironment;
 import java.awt.SplashScreen;
 import java.awt.event.ActionEvent;
 import java.io.File;
@@ -68,6 +70,8 @@ import java.net.InetAddress;
 import java.net.MalformedURLException;
 import java.net.UnknownHostException;
 import java.nio.charset.Charset;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.rmi.AlreadyBoundException;
 import java.rmi.Naming;
 import java.rmi.NotBoundException;
@@ -81,6 +85,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
 import java.util.TreeMap;
@@ -133,6 +138,7 @@ public class CanRegClientApp extends SingleFrameApplication {
     private String canRegSystemVersionString;
     private Map<String, Set<Integer>> locksMap;
     private LockFile lockFile;
+    private final RestApiProcessManager restApiProcessManager = new RestApiProcessManager();
     private static final Logger LOGGER = Logger.getLogger(CanRegClientApp.class.getName());
 
     public void changePassword(String encrypted) throws SecurityException, RemoteException {
@@ -362,6 +368,7 @@ public class CanRegClientApp extends SingleFrameApplication {
 
             @Override
             public void willExit(EventObject e) {
+                stopRestApi();
                 if (loggedIn) {
                     try {
                         logOut();
@@ -666,6 +673,57 @@ public class CanRegClientApp extends SingleFrameApplication {
                 throw ex;
             }
         }
+    }
+
+    /**
+     * Returns whether a managed local REST API child process is currently running.
+     */
+    public boolean isRestApiRunning() {
+        return restApiProcessManager.isRunning();
+    }
+
+    /**
+     * Searches default locations for the optional standalone CanReg5 REST API JAR.
+     */
+    public Optional<Path> findRestApiJar() {
+        return RestApiProcessManager.findRestApiJar();
+    }
+
+    /**
+     * Returns the base localhost URL for the managed REST API instance.
+     */
+    public String getRestApiBaseUrl() {
+        return restApiProcessManager.getBaseUrl();
+    }
+
+    /**
+     * Returns the Swagger UI URL for the managed REST API instance.
+     */
+    public String getRestApiSwaggerUrl() {
+        return restApiProcessManager.getSwaggerUrl();
+    }
+
+    /**
+     * Ensures Derby Network Server is running on {@code localhost:1528} and launches the optional
+     * standalone CanReg5 REST API JAR bound strictly to {@code 127.0.0.1}.
+     */
+    public void startRestApi() throws IOException, RemoteException, SecurityException {
+        if (!isCanRegServerRunningOnThisMachine() || mainServer == null) {
+            throw new IllegalStateException("The REST API can only be started from the machine hosting the CanReg5 server.");
+        }
+        startDatabaseServer();
+        String registryCode = mainServer.getCanRegRegistryCode();
+        Path registryFilesFolder = Paths.get(Globals.CANREG_SERVER_SYSTEM_CONFIG_FOLDER);
+        Path settingsFile = Paths.get(Globals.CANREG_CLIENT_FOLDER, "settings.xml");
+        int port = Integer.getInteger(RestApiProcessManager.PROP_REST_API_PORT, RestApiProcessManager.DEFAULT_PORT);
+        restApiProcessManager.start(registryCode, registryFilesFolder, settingsFile, port);
+    }
+
+    /**
+     * Stops the managed local REST API child process if it is running.
+     */
+    public void stopRestApi() {
+        restApiProcessManager.stop();
     }
 
     /**
@@ -977,6 +1035,9 @@ public class CanRegClientApp extends SingleFrameApplication {
 
     public void logOut() throws RemoteException {
         try {
+            if (isRestApiRunning()) {
+                stopRestApi();
+            }
             releaseAllRecordsHeldByThisClient();
             if (mainServer != null) {
                 try {
@@ -1855,6 +1916,19 @@ public class CanRegClientApp extends SingleFrameApplication {
                 LOGGER.log(Level.SEVERE,String.format(" %s not found. %s", args[1], ex), ex);
                 new TechnicalError().errorDialog();
             }
+        } else if (args.length > 0 && args[0].equalsIgnoreCase("--server")) {
+            canreg.common.ServerLauncher.main(java.util.Arrays.copyOfRange(args, 1, args.length));
+        } else if (GraphicsEnvironment.isHeadless()) {
+            if (args.length > 0) {
+                canreg.common.ServerLauncher.main(args);
+            } else {
+                System.err.println("Error: CanReg5 GUI is unavailable in a headless environment.");
+                System.err.println("To start the headless server, run:");
+                System.err.println("  CanRegServer.sh --registry <CODE> --start-db-server");
+                System.err.println("or:");
+                System.err.println("  CanReg.sh --server <CODE>");
+                System.exit(1);
+            }
         } else {
             splashMessage(java.util.ResourceBundle.getBundle("canreg/client/resources/CanRegClientApp").getString("STARTING..."), 10);
             init();
@@ -1984,6 +2058,9 @@ public class CanRegClientApp extends SingleFrameApplication {
     }
 
     private static void splashMessage(String message, int progress) {
+        if (GraphicsEnvironment.isHeadless()) {
+            return;
+        }
         try {
             SplashScreen splash = SplashScreen.getSplashScreen();
             int maxProgress = 100;
@@ -2000,8 +2077,7 @@ public class CanRegClientApp extends SingleFrameApplication {
                 splash.update();
             }
         } catch (java.awt.HeadlessException he) {
-           LOGGER.log(Level.INFO, null, he);
-            new TechnicalError().errorDialog();
+            LOGGER.log(Level.FINE, "Splash screen unavailable in headless mode", he);
         }
     }
 
