@@ -48,6 +48,7 @@ CanReg5 `5.00.47ALPHA` includes a standalone Spring Boot 3.5 / Java 25 HTTP REST
 1. **Create an `API` user:** In CanReg5 desktop (**Management -> Users**), add a user, change its **User Right Level** to **`API`** (note: new users default to `ANALYST`), set a password (stored as SHA-256), and click **Update user**. Users with the `API` role are blocked from logging in to the desktop client.
 2. **Start Derby Network Server:** In CanReg5 desktop (as a Supervisor), click **Management -> Advanced -> Start Database Server** so Derby listens on `localhost:1528`.
 3. **Run the REST API:**
+   - **From CanReg5 desktop (Supervisor only, localhost-only):** Place `CanReg5-RestAPI-<version>.jar` in `./rest-api/`, `~/.CanRegServer/rest-api/`, `./`, or `rest-api/target/` (or set `-Dcanreg.restapi.jar=<path>` / `CANREG_REST_API_JAR`). Then use **Management -> Advanced -> Start REST API (localhost)**, **Stop REST API**, and **Open REST API Docs (Swagger UI)**. Desktop mode automatically starts Derby Network Server, writes a temporary `0600` DB properties file, binds strictly to `127.0.0.1:8080`, enables Swagger UI locally, and stops the REST API automatically on logout or exit.
    - **Standalone JAR (Java 25+):**
      ```bash
      java -jar CanReg5-RestAPI-5.00.47ALPHA2.jar \
@@ -85,6 +86,44 @@ When running locally with `-Dspring.profiles.active=local`, interactive Swagger 
 - **Append-only `APP.AUDIT_LOG`:** Records single-record writes, population edits (with real caller username), bulk imports, queued jobs, worker report reads, and failed authentication attempts (`API_AUTH_FAILURE`).
 
 For full configuration details, Docker instructions, and security assessment notes, see [`rest-api/readme.md`](../../rest-api/readme.md) and [`rest-api/doc/SECURITY_ASSESSMENT.md`](../../rest-api/doc/SECURITY_ASSESSMENT.md).
+
+## Headless Linux Server Deployment (`systemd`)
+
+CanReg5 `5.00.47ALPHA` supports running cleanly without a desktop/X11 session on Linux servers using `CanRegServer.sh` (included in `CanReg5-Linux.zip`).
+
+### Command-Line Usage
+
+```bash
+./CanRegServer.sh --registry <CODE> [--host <addr>] [--port <rmiPort>] \
+                  [--start-db-server] [--db-password-file <path>] [--help]
+```
+
+- `--registry <code>` (or positional `<code>`): CanReg5 registry code to serve (required).
+- `--host <addr>`: RMI host/address (default: `localhost`).
+- `--port <port>`: RMI port (default: `1199`).
+- `--start-db-server`: Starts Derby Network Server on `localhost:1528` alongside the RMI server.
+- `--db-password-file <path>`: Path to a `0600` file containing the boot password for an encrypted Derby database (alternative to the `CANREG_DB_PASSWORD_FILE` environment variable).
+- You can also invoke headless mode via `./CanReg.sh --server <CODE> ...`.
+
+`CanRegServer.sh` uses `exec` so `SIGTERM` from `systemd` or process supervisors reaches the JVM directly, unbinding the RMI service and cleanly shutting down Derby Network Server.
+
+### Encrypted Databases in Headless Mode
+
+When opening an encrypted database, CanReg5 resolves the boot password in priority order:
+
+1. `-Dcanreg.db.password.file=<path>` or `CANREG_DB_PASSWORD_FILE` (recommended; store in a `0600` file).
+2. `-Dcanreg.db.password=<pw>` or `CANREG_DB_PASSWORD`.
+3. Interactive TTY console prompt (if attached).
+4. Swing password dialog (only when a graphical display is available).
+
+### Sample `systemd` Units
+
+Ready-to-use templated `systemd` service files are provided in [`helpers/linux/`](../../helpers/linux/README.md):
+
+- `canreg5-server@.service` — runs `CanRegServer.sh --registry %i --start-db-server` as an unprivileged `canreg` user.
+- `canreg5-rest-api@.service` — runs the optional standalone `CanReg5-RestAPI.jar` bound strictly to `127.0.0.1:8080` after the CanReg5 server starts.
+
+For remote hospital/lab access to the REST API, place a TLS-terminating reverse proxy (nginx or Caddy) in front of `http://127.0.0.1:8080`.
 
 ---
 

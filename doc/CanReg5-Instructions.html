@@ -411,6 +411,10 @@ Person Search</a></li>
 id="toc-canreg5-rest-api-programmatic-e-reporting-5.00.47alpha"><span
 class="toc-section-number">13.2</span> CanReg5 REST API (Programmatic
 E-Reporting) (<code>5.00.47ALPHA</code>)</a></li>
+<li><a href="#headless-linux-server-deployment-systemd"
+id="toc-headless-linux-server-deployment-systemd"><span
+class="toc-section-number">13.3</span> Headless Linux Server Deployment
+(<code>systemd</code>)</a></li>
 </ul></li>
 <li><a href="#technical-details-on-the-table-builder"
 id="toc-technical-details-on-the-table-builder"><span
@@ -3446,6 +3450,19 @@ Database Server</strong> so Derby listens on
 <code>localhost:1528</code>.</li>
 <li><strong>Run the REST API:</strong>
 <ul>
+<li><p><strong>From CanReg5 desktop (Supervisor only,
+localhost-only):</strong> Place
+<code>CanReg5-RestAPI-&lt;version&gt;.jar</code> in
+<code>./rest-api/</code>, <code>~/.CanRegServer/rest-api/</code>,
+<code>./</code>, or <code>rest-api/target/</code> (or set
+<code>-Dcanreg.restapi.jar=&lt;path&gt;</code> /
+<code>CANREG_REST_API_JAR</code>). Then use <strong>Management -&gt;
+Advanced -&gt; Start REST API (localhost)</strong>, <strong>Stop REST
+API</strong>, and <strong>Open REST API Docs (Swagger UI)</strong>.
+Desktop mode automatically starts Derby Network Server, writes a
+temporary <code>0600</code> DB properties file, binds strictly to
+<code>127.0.0.1:8080</code>, enables Swagger UI locally, and stops the
+REST API automatically on logout or exit.</p></li>
 <li><p><strong>Standalone JAR (Java 25+):</strong></p>
 <div class="sourceCode" id="cb3"><pre
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">java</span> <span class="at">-jar</span> CanReg5-RestAPI-5.00.47ALPHA2.jar <span class="dt">\</span></span>
@@ -3575,6 +3592,71 @@ assessment notes, see <a
 href="../../rest-api/readme.md"><code>rest-api/readme.md</code></a> and
 <a
 href="../../rest-api/doc/SECURITY_ASSESSMENT.md"><code>rest-api/doc/SECURITY_ASSESSMENT.md</code></a>.</p>
+<h2 data-number="13.3"
+id="headless-linux-server-deployment-systemd"><span
+class="header-section-number">13.3</span> Headless Linux Server
+Deployment (<code>systemd</code>)</h2>
+<p>CanReg5 <code>5.00.47ALPHA</code> supports running cleanly without a
+desktop/X11 session on Linux servers using <code>CanRegServer.sh</code>
+(included in <code>CanReg5-Linux.zip</code>).</p>
+<h3 data-number="13.3.1" id="command-line-usage"><span
+class="header-section-number">13.3.1</span> Command-Line Usage</h3>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./CanRegServer.sh</span> <span class="at">--registry</span> <span class="op">&lt;</span>CODE<span class="op">&gt;</span> [--host <span class="op">&lt;</span>addr<span class="op">&gt;</span>] [--port <span class="op">&lt;</span>rmiPort<span class="op">&gt;</span>] <span class="dt">\</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>                  <span class="pp">[--</span><span class="ss">start</span><span class="pp">-</span><span class="ss">db</span><span class="pp">-</span><span class="ss">server</span><span class="pp">]</span> [--db-password-file <span class="op">&lt;</span>path<span class="op">&gt;</span>] <span class="pp">[--</span><span class="ss">help</span><span class="pp">]</span></span></code></pre></div>
+<ul>
+<li><code>--registry &lt;code&gt;</code> (or positional
+<code>&lt;code&gt;</code>): CanReg5 registry code to serve
+(required).</li>
+<li><code>--host &lt;addr&gt;</code>: RMI host/address (default:
+<code>localhost</code>).</li>
+<li><code>--port &lt;port&gt;</code>: RMI port (default:
+<code>1199</code>).</li>
+<li><code>--start-db-server</code>: Starts Derby Network Server on
+<code>localhost:1528</code> alongside the RMI server.</li>
+<li><code>--db-password-file &lt;path&gt;</code>: Path to a
+<code>0600</code> file containing the boot password for an encrypted
+Derby database (alternative to the <code>CANREG_DB_PASSWORD_FILE</code>
+environment variable).</li>
+<li>You can also invoke headless mode via
+<code>./CanReg.sh --server &lt;CODE&gt; ...</code>.</li>
+</ul>
+<p><code>CanRegServer.sh</code> uses <code>exec</code> so
+<code>SIGTERM</code> from <code>systemd</code> or process supervisors
+reaches the JVM directly, unbinding the RMI service and cleanly shutting
+down Derby Network Server.</p>
+<h3 data-number="13.3.2" id="encrypted-databases-in-headless-mode"><span
+class="header-section-number">13.3.2</span> Encrypted Databases in
+Headless Mode</h3>
+<p>When opening an encrypted database, CanReg5 resolves the boot
+password in priority order:</p>
+<ol type="1">
+<li><code>-Dcanreg.db.password.file=&lt;path&gt;</code> or
+<code>CANREG_DB_PASSWORD_FILE</code> (recommended; store in a
+<code>0600</code> file).</li>
+<li><code>-Dcanreg.db.password=&lt;pw&gt;</code> or
+<code>CANREG_DB_PASSWORD</code>.</li>
+<li>Interactive TTY console prompt (if attached).</li>
+<li>Swing password dialog (only when a graphical display is
+available).</li>
+</ol>
+<h3 data-number="13.3.3" id="sample-systemd-units"><span
+class="header-section-number">13.3.3</span> Sample <code>systemd</code>
+Units</h3>
+<p>Ready-to-use templated <code>systemd</code> service files are
+provided in <a
+href="../../helpers/linux/README.md"><code>helpers/linux/</code></a>:</p>
+<ul>
+<li><code>canreg5-server@.service</code> — runs
+<code>CanRegServer.sh --registry %i --start-db-server</code> as an
+unprivileged <code>canreg</code> user.</li>
+<li><code>canreg5-rest-api@.service</code> — runs the optional
+standalone <code>CanReg5-RestAPI.jar</code> bound strictly to
+<code>127.0.0.1:8080</code> after the CanReg5 server starts.</li>
+</ul>
+<p>For remote hospital/lab access to the REST API, place a
+TLS-terminating reverse proxy (nginx or Caddy) in front of
+<code>http://127.0.0.1:8080</code>.</p>
 <h1 data-number="14" id="technical-details-on-the-table-builder"><span
 class="header-section-number">14</span> 12. Technical Details on the
 Table Builder</h1>
@@ -3859,13 +3941,13 @@ display them when they are done.</li>
 laid out in a columns and b rows.</p></li>
 </ul>
 <p>Example call:</p>
-<div class="sourceCode" id="cb14"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;</span><span class="kw">`</span><span class="ex">C:\Program</span><span class="kw">`</span><span class="st"> Files\R\R-2.12.2\bin\R.exe&quot;</span> <span class="dt">\</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--slave</span> <span class="at">--file</span><span class="op">=</span><span class="st">&quot;</span><span class="kw">`</span><span class="ex">C:\Users\ervikm\Desktop\CanReg\conf\tables\r\test.r</span><span class="kw">`</span><span class="st">&quot;</span> <span class="dt">\</span></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--args</span> <span class="at">-ft</span><span class="op">=</span>svg <span class="at">-out</span><span class="op">=</span><span class="st">&quot;</span><span class="kw">`</span><span class="ex">C:\Documents</span><span class="kw">`</span><span class="st"> and Settings\ervikm\Desktop\test&quot;</span> <span class="dt">\</span></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">-pop</span><span class="op">=</span><span class="st">&quot;</span><span class="kw">`</span><span class="ex">C:\Users\ervikm\Temp\pop4834689295162083243.tsv</span><span class="kw">`</span><span class="st">&quot;</span> <span class="dt">\</span></span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">-inc</span><span class="op">=</span><span class="st">&quot;</span><span class="kw">`</span><span class="ex">C:\Users\ervikm\Temp\inc4297000362541616146.tsv</span><span class="kw">`</span><span class="st">&quot;</span> <span class="dt">\</span></span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">-onePage</span><span class="op">=</span>3x4</span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;</span><span class="kw">`</span><span class="ex">C:\Program</span><span class="kw">`</span><span class="st"> Files\R\R-2.12.2\bin\R.exe&quot;</span> <span class="dt">\</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--slave</span> <span class="at">--file</span><span class="op">=</span><span class="st">&quot;</span><span class="kw">`</span><span class="ex">C:\Users\ervikm\Desktop\CanReg\conf\tables\r\test.r</span><span class="kw">`</span><span class="st">&quot;</span> <span class="dt">\</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--args</span> <span class="at">-ft</span><span class="op">=</span>svg <span class="at">-out</span><span class="op">=</span><span class="st">&quot;</span><span class="kw">`</span><span class="ex">C:\Documents</span><span class="kw">`</span><span class="st"> and Settings\ervikm\Desktop\test&quot;</span> <span class="dt">\</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">-pop</span><span class="op">=</span><span class="st">&quot;</span><span class="kw">`</span><span class="ex">C:\Users\ervikm\Temp\pop4834689295162083243.tsv</span><span class="kw">`</span><span class="st">&quot;</span> <span class="dt">\</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">-inc</span><span class="op">=</span><span class="st">&quot;</span><span class="kw">`</span><span class="ex">C:\Users\ervikm\Temp\inc4297000362541616146.tsv</span><span class="kw">`</span><span class="st">&quot;</span> <span class="dt">\</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">-onePage</span><span class="op">=</span>3x4</span></code></pre></div>
 <p>(The user never sees this, but it can be useful to keep this in mind
 when writing your own R scripts.)</p>
 <h3 data-number="14.3.3" id="population-file"><span
