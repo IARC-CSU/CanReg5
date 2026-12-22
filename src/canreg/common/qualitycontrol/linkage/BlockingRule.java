@@ -287,6 +287,18 @@ public class BlockingRule implements Serializable {
                     new KeySpec(addrIdx, searchVars[addrIdx].getName(), KeyTransform.EXACT, 0)), 5000));
         }
 
+        if (surnameIdx >= 0 && firstNameIdx >= 0) {
+            // Without the birth date, so a missing or mistyped birth date does not hide a duplicate.
+            // In SQL (data-entry check) only the sex key narrows; the rest is checked in memory.
+            List<KeySpec> pass = new ArrayList<>();
+            if (sexIdx >= 0) {
+                pass.add(new KeySpec(sexIdx, searchVars[sexIdx].getName(), KeyTransform.EXACT, 0));
+            }
+            pass.add(new KeySpec(surnameIdx, searchVars[surnameIdx].getName(), KeyTransform.DOUBLE_METAPHONE, 0));
+            pass.add(new KeySpec(firstNameIdx, searchVars[firstNameIdx].getName(), KeyTransform.PREFIX_3, 0));
+            rules.add(new BlockingRule("Pass4_PhoneticSurname_FirstPrefix", pass, 5000));
+        }
+
         if (rules.isEmpty()) {
             BlockingRule legacy = fromLegacyBlockedVariables(searchVars);
             if (legacy != null) {
