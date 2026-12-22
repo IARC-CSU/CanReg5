@@ -92,7 +92,7 @@ public class SqlBlockingQueryBuilderTest {
         psvs[4] = psv(addrVar, CompareAlgorithms.code, 0);
 
         List<BlockingRule> rules = BlockingRule.defaultMultiPassRules(dbVars, psvs);
-        assertEquals(3, rules.size());
+        assertEquals(4, rules.size());
 
         FellegiSunterModel model = new FellegiSunterModel();
         model.setVariables(Arrays.asList(
@@ -114,10 +114,10 @@ public class SqlBlockingQueryBuilderTest {
 
         String clause = SqlBlockingQueryBuilder.buildSinglePatientWhereClause(full, fs);
         assertEquals(
-                "(SEX='2' AND BIRTHD > '19681231' AND BIRTHD < '19720101') OR (BIRTHD='19700415') OR (BIRTHD='19700415' AND ADDR='105')",
+                "(SEX='2' AND BIRTHD > '19681231' AND BIRTHD < '19720101') OR (BIRTHD='19700415') OR (BIRTHD='19700415' AND ADDR='105') OR (SEX='2')",
                 clause);
 
-        // Missing ADDR drops Pass 3 while keeping Pass 1 and Pass 2 active
+        // Missing ADDR drops Pass 3 while keeping the other passes active
         Patient missingAddr = new Patient();
         missingAddr.setVariable("FAMN", "SMITH");
         missingAddr.setVariable("FIRSTN", "JANE");
@@ -127,7 +127,7 @@ public class SqlBlockingQueryBuilderTest {
 
         String partialClause = SqlBlockingQueryBuilder.buildSinglePatientWhereClause(missingAddr, fs);
         assertEquals(
-                "(SEX='2' AND BIRTHD > '19681231' AND BIRTHD < '19720101') OR (BIRTHD='19700415')",
+                "(SEX='2' AND BIRTHD > '19681231' AND BIRTHD < '19720101') OR (BIRTHD='19700415') OR (SEX='2')",
                 partialClause);
 
         // Purely phonetic pass must fall back to "" (full scan) so no candidates are lost

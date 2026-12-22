@@ -1151,6 +1151,15 @@ public class CanRegServerImpl extends UnicastRemoteObject implements CanRegServe
 
         FellegiSunterTrainer trainer = new FellegiSunterTrainer();
         FellegiSunterModel model = trainer.train(dbVars, effectiveVars, effectiveRules, patientRows, computeTermFrequencies);
+        // Training learns m and u; the prior lambda and the thresholds stay as configured, so
+        // scores keep their meaning for the registry (the estimate is only logged).
+        LOGGER.log(Level.INFO, "Fellegi-Sunter training estimated prior lambda {0}", model.getPriorLambda());
+        FellegiSunterModel configured = (personSearcher instanceof FellegiSunterPersonSearch)
+                ? ((FellegiSunterPersonSearch) personSearcher).getModel()
+                : new FellegiSunterModel();
+        model.setPriorLambda(configured.getPriorLambda());
+        model.setLowerThreshold(configured.getLowerThreshold());
+        model.setUpperThreshold(configured.getUpperThreshold());
 
         if (persistModel) {
             try {
