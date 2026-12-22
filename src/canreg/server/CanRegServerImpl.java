@@ -305,20 +305,25 @@ public class CanRegServerImpl extends UnicastRemoteObject implements CanRegServe
              System.out.println(ex.getCause());
              System.out.println("Error-code: " + ex.getErrorCode());
              System.out.println("SQL-state:" + ex.getSQLState());
-            // If we reach this step and get a SQLexception - try with password
-            JPasswordField pf = new JPasswordField();
-            int okCxl = JOptionPane.showConfirmDialog(null, pf, "Please enter the database boot password",
-                    JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-            if (okCxl == JOptionPane.OK_OPTION) {
-                String password = new String(pf.getPassword());
-                if (password.length() > 0) {
-                    try {
-                        dao = new CanRegDAO(sysDesc.getRegistryCode(), sysDesc.getSystemDescriptionDocument(), holding, this.isAdHocDB);
-                        connected = dao.connectWithBootPassword(password.toCharArray());
-                    } catch (RemoteException | SQLException ex1) {
-                        LOGGER.log(Level.SEVERE, null, ex1);
-                        throw new RuntimeException(ex1);
-                    }
+            // If we reach this step and get a SQLexception - try with boot password
+            char[] password = HeadlessPasswordProvider.resolveBootPassword(() -> {
+                JPasswordField pf = new JPasswordField();
+                int okCxl = JOptionPane.showConfirmDialog(null, pf, "Please enter the database boot password",
+                        JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+                if (okCxl == JOptionPane.OK_OPTION) {
+                    return pf.getPassword();
+                }
+                return null;
+            });
+            if (password != null && password.length > 0) {
+                try {
+                    dao = new CanRegDAO(sysDesc.getRegistryCode(), sysDesc.getSystemDescriptionDocument(), holding, this.isAdHocDB);
+                    connected = dao.connectWithBootPassword(password);
+                } catch (RemoteException | SQLException ex1) {
+                    LOGGER.log(Level.SEVERE, null, ex1);
+                    throw new RuntimeException(ex1);
+                } finally {
+                    Arrays.fill(password, '\0');
                 }
             } else {
                 throw new RuntimeException(ex);
@@ -375,9 +380,37 @@ public class CanRegServerImpl extends UnicastRemoteObject implements CanRegServe
     @Override
     public void startNetworkDBServer() {
         try {
+            if (dbServer != null) {
+                try {
+                    dbServer.ping();
+                    debugOut("Network DB Server is already running.");
+                    return;
+                } catch (Exception ignored) {
+                    // Server is no longer responsive; restart it below
+                }
+            }
             debugOut("Start Network DB Server.");
             dbServer = new NetworkServerControl(InetAddress.getByName("localhost"), 1528);
             dbServer.start(null);
+            // Wait up to 5 seconds for Derby Network Server to start accepting connections
+            boolean ready = false;
+            for (int attempt = 0; attempt < 50; attempt++) {
+                try {
+                    dbServer.ping();
+                    ready = true;
+                    break;
+                } catch (Exception ignored) {
+                    try {
+                        Thread.sleep(100);
+                    } catch (InterruptedException ie) {
+                        Thread.currentThread().interrupt();
+                        break;
+                    }
+                }
+            }
+            if (!ready) {
+                LOGGER.log(Level.WARNING, "Derby Network Server started, but ping on localhost:1528 did not succeed within 5 seconds.");
+            }
         } catch (Exception ex) {
             LOGGER.log(Level.SEVERE, null, ex);
         }
@@ -392,9 +425,11 @@ public class CanRegServerImpl extends UnicastRemoteObject implements CanRegServe
             if (dbServer != null) {
                 debugOut("Stop Network DB Server.");
                 dbServer.shutdown();
+                dbServer = null;
             }
         } catch (Exception ex) {
             LOGGER.log(Level.SEVERE, null, ex);
+            dbServer = null;
         }
     }
 
@@ -1369,9 +1404,11 @@ public class CanRegServerImpl extends UnicastRemoteObject implements CanRegServe
 
     @Override
     public void shutDownServer() throws RemoteException, SecurityException {
-        if (trayIcon != null) {
+        stopNetworkDBServer();
+        if (trayIcon != null && SystemTray.isSupported()) {
             SystemTray tray = SystemTray.getSystemTray();
             tray.remove(trayIcon);
+            trayIcon = null;
         }
     }
 

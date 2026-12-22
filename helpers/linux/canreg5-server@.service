@@ -1,0 +1,23 @@
+[Unit]
+Description=CanReg5 Headless Server (registry %i)
+Documentation=https://github.com/IARC-CSU/CanReg5
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=canreg
+Group=canreg
+WorkingDirectory=/opt/canreg5
+EnvironmentFile=-/etc/canreg5/%i.env
+ExecStart=/opt/canreg5/CanRegServer.sh --registry %i --start-db-server
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

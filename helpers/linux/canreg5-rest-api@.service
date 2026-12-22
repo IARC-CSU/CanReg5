@@ -1,0 +1,23 @@
+[Unit]
+Description=CanReg5 REST API (registry %i)
+Documentation=https://github.com/IARC-CSU/CanReg5
+After=network-online.target canreg5-server@%i.service
+Requires=canreg5-server@%i.service
+
+[Service]
+Type=simple
+User=canreg
+Group=canreg
+WorkingDirectory=/opt/canreg5/rest-api
+EnvironmentFile=-/etc/canreg5/rest-api-%i.env
+ExecStart=/usr/bin/java -Djava.awt.headless=true -jar /opt/canreg5/rest-api/CanReg5-RestAPI.jar --server.address=127.0.0.1 --server.port=8080 --registryCode=%i --spring.config.additional-location=optional:file:/etc/canreg5/rest-api-%i/
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
