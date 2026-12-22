@@ -14,10 +14,14 @@ The complete version history for CanReg5 is maintained in [`changelog.txt`](../.
 - Add append-only `APP.AUDIT_LOG` table with lazy schema auto-migration and enforce `UserRightLevels.API` desktop login isolation
 - Harden REST API security: remove main-DB clinical `GET` endpoints, enforce owner-only UUID bulk worker status/report access, restrict population writes to `SUPERVISOR`, prevent path traversal and upload retention, enforce constant-time SHA-256 auth and per-IP rate limiting, sanitize error responses and logs, and expand audit logging (including failed auth and bulk events)
 - Add `REJECT`, `UPDATE`, and `OVERWRITE` bulk import modes alongside `CREATE_ONLY`, fix async bulk worker persistence bugs, and add max-row / concurrency guards
+- Add Supervisor localhost-only REST API controls under Management -> Advanced (Start REST API, Stop REST API, Open REST API Docs / Swagger UI), launching the optional standalone REST API JAR bound strictly to 127.0.0.1 with automatic cleanup on logout/exit
+- Add headless Linux server support: CanRegServer.sh wrapper, ServerLauncher CLI flags (--registry, --host, --port, --start-db-server, --db-password-file) with SIGTERM shutdown hook, encrypted DB boot-password resolution via CANREG_DB_PASSWORD_FILE, headless client delegation, and sample systemd unit templates in helpers/linux/
 - Upgrade CanReg5 platform to Java 25 LTS with self-contained jlink runtime bundling for Windows (64-bit Inno Setup launcher) and macOS (.dmg installer)
 - Upgrade core dependencies: Apache Derby 10.17.1.0, FlatLaf 3.5.4, Apache Batik 1.18, Jackson 2.18.3, JFreeChart 1.5.5, and Apache Commons libraries
 - Modernize Look & Feel options with FlatLaf themes and improved macOS desktop/menu-bar integration
 - Add experimental Fellegi-Sunter probabilistic record linkage engine with unsupervised EM parameter estimation, Jaro-Winkler / phonetic / date comparators, multi-pass SQL blocking, standard-variable cold-start priors, and EM Parameters UI tab
+- Fix Fellegi-Sunter EM training running away with the default blocking passes (first name lost its weight, nearly every candidate pair counted as a match, and birth date was never estimated): EM now uses a global prior lambda over the candidate pairs of the search and default passes, estimates every variable, weighs exact agreement with term frequencies, and ignores sex agreement when the first name agrees; training keeps the configured prior lambda and thresholds
+- Add a default Fellegi-Sunter blocking pass without the birth date (sex, phonetic surname, first-name prefix) so duplicates with a missing or mistyped birth date are found
 - Support ALPHA experimental prerelease channel with warning banners in GitHub Releases and downloads page
 
 ## 5.00.46BETA

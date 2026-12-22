@@ -547,6 +547,15 @@ audit logging (including failed auth and bulk events)</li>
 <code>OVERWRITE</code> bulk import modes alongside
 <code>CREATE_ONLY</code>, fix async bulk worker persistence bugs, and
 add max-row / concurrency guards</li>
+<li>Add Supervisor localhost-only REST API controls under Management
+-&gt; Advanced (Start REST API, Stop REST API, Open REST API Docs /
+Swagger UI), launching the optional standalone REST API JAR bound
+strictly to 127.0.0.1 with automatic cleanup on logout/exit</li>
+<li>Add headless Linux server support: CanRegServer.sh wrapper,
+ServerLauncher CLI flags (–registry, –host, –port, –start-db-server,
+–db-password-file) with SIGTERM shutdown hook, encrypted DB
+boot-password resolution via CANREG_DB_PASSWORD_FILE, headless client
+delegation, and sample systemd unit templates in helpers/linux/</li>
 <li>Upgrade CanReg5 platform to Java 25 LTS with self-contained jlink
 runtime bundling for Windows (64-bit Inno Setup launcher) and macOS
 (.dmg installer)</li>
@@ -559,6 +568,16 @@ macOS desktop/menu-bar integration</li>
 with unsupervised EM parameter estimation, Jaro-Winkler / phonetic /
 date comparators, multi-pass SQL blocking, standard-variable cold-start
 priors, and EM Parameters UI tab</li>
+<li>Fix Fellegi-Sunter EM training running away with the default
+blocking passes (first name lost its weight, nearly every candidate pair
+counted as a match, and birth date was never estimated): EM now uses a
+global prior lambda over the candidate pairs of the search and default
+passes, estimates every variable, weighs exact agreement with term
+frequencies, and ignores sex agreement when the first name agrees;
+training keeps the configured prior lambda and thresholds</li>
+<li>Add a default Fellegi-Sunter blocking pass without the birth date
+(sex, phonetic surname, first-name prefix) so duplicates with a missing
+or mistyped birth date are found</li>
 <li>Support ALPHA experimental prerelease channel with warning banners
 in GitHub Releases and downloads page</li>
 </ul>
