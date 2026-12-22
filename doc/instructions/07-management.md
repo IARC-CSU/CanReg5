@@ -209,10 +209,10 @@ data-label="fig:User-manager"></span>User manager</figcaption>
 
 <div class="flushleft">
 
-To add a new user, click “Add user” fill in the user’s login name. This
-will create a default user with registrar permissions. To change this
-select the user and pick a suitable user right level and click “Update
-user”.
+To add a new user, click “Add user” and fill in the user’s login name.
+This creates a new user with default **Analyst** permissions. To change
+this, select the user, pick the appropriate user right level, and click
+“Update user”.
 
 </div>
 
@@ -349,11 +349,13 @@ Reminder backup options
 
 ![image](images/options3.png)
 
-Let the program check to see if the latest version of CanReg is
-installed. This will access the internet to find the most recent
-version. You can click “Download latest version” to get the latest
-universal version of CanReg (The zip-file.) or click “View Changelog” to
-see what is new in CanReg.
+Check whether a newer version of CanReg5 is available on **GitHub
+Releases** (<https://github.com/IARC-CSU/CanReg5/releases>). Update
+checks run non-blockingly in the background using semantic version
+comparison so the Options dialog stays responsive. Click **Download
+latest version** to open the GitHub downloads page, or **View
+Changelog** to read release notes dynamically from GitHub (with
+automatic fallback to the local `changelog.txt` when offline).
 
 #### Paths
 

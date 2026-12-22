@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.14" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>CanReg5 Instructions &amp; Handbook (Version
 5.00.46BETA12)</title>
@@ -142,6 +142,27 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
     em, em em em, em em em em em {
       font-style: italic;
@@ -196,7 +217,7 @@
         color: #aaaaaa;
       }
     pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-    div.sourceCode
+    div.sourceCode, :not(pre) > code.sourceCode
       {   }
     @media screen {
     pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
@@ -230,27 +251,7 @@
     code span.va { color: #19177c; } /* Variable */
     code span.vs { color: #4070a0; } /* VerbatimString */
     code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }  </style>
+  </style>
 </head>
 <body>
 
@@ -272,18 +273,20 @@ class="toc-section-number">1</span> 1. What is CanReg?</a></li>
 id="toc-software-installation"><span class="toc-section-number">2</span>
 2. Software Installation</a>
 <ul>
-<li><a href="#install-a-recent-java-runtime-environment"
-id="toc-install-a-recent-java-runtime-environment"><span
-class="toc-section-number">2.1</span> Install a recent Java Runtime
-Environment</a></li>
-<li><a href="#install-canreg5" id="toc-install-canreg5"><span
-class="toc-section-number">2.2</span> Install CanReg5</a></li>
+<li><a href="#install-java-runtime-environment-java-8"
+id="toc-install-java-runtime-environment-java-8"><span
+class="toc-section-number">2.1</span> Install Java Runtime Environment
+(Java 8)</a></li>
+<li><a href="#download-and-install-canreg5"
+id="toc-download-and-install-canreg5"><span
+class="toc-section-number">2.2</span> Download and Install
+CanReg5</a></li>
 <li><a href="#recommended-third-party-tools"
 id="toc-recommended-third-party-tools"><span
-class="toc-section-number">2.3</span> Recommended Third Party
-tools</a></li>
-<li><a href="#un-install-canreg5" id="toc-un-install-canreg5"><span
-class="toc-section-number">2.4</span> Un-install CanReg5</a></li>
+class="toc-section-number">2.3</span> Recommended Third-Party
+Tools</a></li>
+<li><a href="#uninstalling-canreg5" id="toc-uninstalling-canreg5"><span
+class="toc-section-number">2.4</span> Uninstalling CanReg5</a></li>
 </ul></li>
 <li><a href="#first-launch" id="toc-first-launch"><span
 class="toc-section-number">3</span> 3. First Launch</a></li>
@@ -324,6 +327,18 @@ class="toc-section-number">7.2</span> Table builder</a></li>
 <li><a href="#frequency-distributions"
 id="toc-frequency-distributions"><span
 class="toc-section-number">7.3</span> Frequency distributions</a></li>
+<li><a href="#ad-hoc-analysis-standalone-external-data-analysis"
+id="toc-ad-hoc-analysis-standalone-external-data-analysis"><span
+class="toc-section-number">7.4</span> Ad-Hoc Analysis (Standalone
+External Data Analysis)</a></li>
+<li><a href="#cancer-registry-completeness-analyzer-5.00.46"
+id="toc-cancer-registry-completeness-analyzer-5.00.46"><span
+class="toc-section-number">7.5</span> Cancer Registry Completeness
+Analyzer (5.00.46)</a></li>
+<li><a href="#table-builder-reporting-improvements-5.00.46"
+id="toc-table-builder-reporting-improvements-5.00.46"><span
+class="toc-section-number">7.6</span> Table Builder &amp; Reporting
+Improvements (5.00.46)</a></li>
 </ul></li>
 <li><a href="#management-quality-control"
 id="toc-management-quality-control"><span
@@ -568,69 +583,155 @@ class="sourceCode xml"><code class="sourceCode xml"><span id="cb1-1"><a href="#c
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>&lt;/<span class="kw">log</span>&gt;</span></code></pre></div>
 <h1 data-number="2" id="software-installation"><span
 class="header-section-number">2</span> 2. Software Installation</h1>
-<h2 data-number="2.1"
-id="install-a-recent-java-runtime-environment"><span
-class="header-section-number">2.1</span> Install a recent Java Runtime
-Environment</h2>
-<p>Before you install and run CanReg5 for the first time it is
-recommended that you install the latest Java 8 Runtime Environment (July
-2017: Version 8 Update 144 ) You can get that from here: <a
-href="http://java.com/en/download/manual.jsp"
-class="uri">http://java.com/en/download/manual.jsp</a></p>
-<h2 data-number="2.2" id="install-canreg5"><span
-class="header-section-number">2.2</span> Install CanReg5</h2>
-<p>CanReg5 is compatible with most major operating systems and the
-default distribution of CanReg is simply a zip-archive.</p>
-<h3 data-number="2.2.1" id="from-canreg5.zip"><span
-class="header-section-number">2.2.1</span> From CanReg5.zip</h3>
-<p>To install it simply extract the content to a new folder, for example
-on your desktop. (It is important to keep the same directory structure
-as inside the zip-file.)</p>
-<p>If you have tools like 7-zip or WinRar installed it is just a matter
-of copying/moving the zip-file to the folder you want CanReg to reside,
-right-clicking it and choose “Extract here…”</p>
-<h3 data-number="2.2.2" id="from-canreg5-setup.zip-windows-only"><span
-class="header-section-number">2.2.2</span> From CanReg5-Setup.zip
-(Windows only)</h3>
-<p>An alternative way to install CanReg is by running the
-CanReg5-Setup.exe from within CanReg5-Setup.zip. This is a standard
-windows installer that will install CanReg5 in your “Program Files”
-folder (by default). It is just a matter of clicking “next” ,”next”,
-“next” etc.</p>
+<h2 data-number="2.1" id="install-java-runtime-environment-java-8"><span
+class="header-section-number">2.1</span> Install Java Runtime
+Environment (Java 8)</h2>
+<p>For <strong>CanReg5 5.00.46</strong>, install a recent <strong>Java 8
+Runtime Environment (JRE 8)</strong> before running CanReg5 for the
+first time (for example, from Eclipse Adoptium Temurin, Azul Zulu, or
+Oracle Java).</p>
+<h2 data-number="2.2" id="download-and-install-canreg5"><span
+class="header-section-number">2.2</span> Download and Install
+CanReg5</h2>
+<p>Official CanReg5 releases are published on GitHub Releases:</p>
+<ul>
+<li><strong>Releases page:</strong> <a
+href="https://github.com/IARC-CSU/CanReg5/releases"
+class="uri">https://github.com/IARC-CSU/CanReg5/releases</a></li>
+</ul>
+<p>CanReg5 5.00.46 provides both standard <strong>Windows
+installers</strong> and cross-platform <strong>portable ZIP
+archives</strong>:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Package</th>
+<th>Platform</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CanReg5-Setup.zip</code></td>
+<td>Windows</td>
+<td>Standard Inno Setup installer (<code>CanReg5-Setup.exe</code>).
+Installs CanReg5 under Program Files (or per-user folder if running
+without admin rights), creates shortcuts, and supports in-place
+upgrades.</td>
+</tr>
+<tr>
+<td><code>CanReg5-with-R-Setup.zip</code></td>
+<td>Windows</td>
+<td>Inno Setup installer that additionally bundles a standalone
+<strong>R runtime</strong> and <strong>offline R packages</strong> for
+generating tables and charts without internet access.</td>
+</tr>
+<tr>
+<td><code>CanReg5-Windows.zip</code></td>
+<td>Windows</td>
+<td>Portable ZIP archive (<code>CanReg.jar</code>, <code>lib/</code>,
+<code>conf/</code>, <code>CanReg.exe</code>, <code>CanReg.bat</code>,
+PDF manual).</td>
+</tr>
+<tr>
+<td><code>CanReg5-Windows-with-R.zip</code></td>
+<td>Windows</td>
+<td>Portable ZIP archive including the bundled R runtime and offline R
+packages.</td>
+</tr>
+<tr>
+<td><code>CanReg5-macOS.zip</code></td>
+<td>macOS</td>
+<td>macOS App Bundle (<code>CanReg5.app</code>).</td>
+</tr>
+<tr>
+<td><code>CanReg5-Linux.zip</code></td>
+<td>Linux</td>
+<td>Portable ZIP archive with <code>CanReg.sh</code> launcher.</td>
+</tr>
+<tr>
+<td><code>CanReg5-Instructions.pdf</code></td>
+<td>All</td>
+<td>Standalone offline PDF copy of this handbook (also bundled inside
+distributions).</td>
+</tr>
+</tbody>
+</table>
+<h3 data-number="2.2.1"
+id="installing-from-a-portable-zip-archive"><span
+class="header-section-number">2.2.1</span> Installing from a Portable
+ZIP Archive</h3>
+<ol type="1">
+<li>Download the ZIP archive for your operating system from GitHub
+Releases.</li>
+<li>Extract the entire archive into a dedicated folder (for example on
+your Desktop or in your user folder), <strong>preserving the internal
+directory structure</strong>.</li>
+<li>Launch CanReg5 using <code>CanReg.exe</code> /
+<code>CanReg.bat</code> (Windows), <code>CanReg5.app</code> (macOS), or
+<code>CanReg.sh</code> (Linux).</li>
+</ol>
+<h3 data-number="2.2.2"
+id="installing-from-a-windows-installer-canreg5-setup.zip"><span
+class="header-section-number">2.2.2</span> Installing from a Windows
+Installer (<code>CanReg5-Setup.zip</code>)</h3>
+<ol type="1">
+<li>Download and unzip <code>CanReg5-Setup.zip</code> (or
+<code>CanReg5-with-R-Setup.zip</code> for offline R support).</li>
+<li>Run <code>CanReg5-Setup.exe</code> (or
+<code>CanReg5-with-R-Setup.exe</code>) and follow the setup wizard
+prompts.</li>
+</ol>
 <h2 data-number="2.3" id="recommended-third-party-tools"><span
-class="header-section-number">2.3</span> Recommended Third Party
-tools</h2>
-<p>It is recommended that you also install the following third party
-software:</p>
-<h3 data-number="2.3.1" id="any-post-script-viewer"><span
-class="header-section-number">2.3.1</span> Any post script viewer</h3>
-<p>CanReg can produce tables in the post script format. To view these
-you need a post script viewer like GhostView. (See
-<a href="#subsec:PostScript-Viewer" data-reference-type="ref"
-data-reference="subsec:PostScript-Viewer">[subsec:PostScript-Viewer]</a>.)</p>
-<h3 data-number="2.3.2" id="r"><span
-class="header-section-number">2.3.2</span> R</h3>
-<p>Some of the more advanced analytical features in CanReg relies on the
-free software called R. Please install this if you need to use that
-functionality. (See <a href="#subsec:R" data-reference-type="ref"
-data-reference="subsec:R">[subsec:R]</a>.) As of version 5.00.31,
-CanReg5 has a built in offline R package installer that can be installed
-in parallell with CanReg5 and called from CanReg5 using the menu option
-“Tools”-&gt;”Install R packages”. (This is only visible if you have
-installed the R package installer.)</p>
-<h2 data-number="2.4" id="un-install-canreg5"><span
-class="header-section-number">2.4</span> Un-install CanReg5</h2>
-<p>If you wish to un-install CanReg5, delete the following folders (or
-rename if you have anything valuable in them):<br />
-.CanRegClient and .CanRegServer in your user folder.</p>
-<p>(On Windows you can get to your user folder by pressing Windows Key +
-R and then entering %UserProfile% and click OK. See <a
-href="http://en.wikipedia.org/wiki/Home_directory"
-class="uri">http://en.wikipedia.org/wiki/Home_directory</a> for more
-information.)</p>
-<p>Afterwards you can delete the folder from
-<a href="#subsec:Install-CanReg5" data-reference-type="ref"
-data-reference="subsec:Install-CanReg5">[subsec:Install-CanReg5]</a>.</p>
+class="header-section-number">2.3</span> Recommended Third-Party
+Tools</h2>
+<h3 data-number="2.3.1" id="r-and-offline-r-packages"><span
+class="header-section-number">2.3.1</span> R and Offline R Packages</h3>
+<p>Advanced analytical features and Table Builder reports rely on
+<strong>R</strong>.</p>
+<ul>
+<li>On Windows, the <strong>with-R</strong> distributions
+(<code>CanReg5-with-R-Setup.zip</code> and
+<code>CanReg5-Windows-with-R.zip</code>) include both R and
+pre-downloaded offline R packages.</li>
+<li>Starting in CanReg5 5.00.46, bundled offline R packages
+(<code>.zip</code>) are <strong>automatically installed</strong> when
+missing into <strong>R-version-isolated user library
+directories</strong> (preventing collisions with older pre-R 4.0.0
+packages). Stale pre-R 4.0.0 packages are automatically detected, purged
+from the CanReg5 user library, and excluded from
+<code>.libPaths()</code>.</li>
+<li>You can also run <strong>Tools -&gt; Install R packages</strong>
+manually when offline package archives are present.</li>
+</ul>
+<h3 data-number="2.3.2" id="postscript-pdf-viewer"><span
+class="header-section-number">2.3.2</span> PostScript / PDF Viewer</h3>
+<p>CanReg5 can export tables as PDF, DOCX, PPTX, HTML, and PostScript.
+For PostScript files on Windows, install Ghostscript and a compatible
+viewer if needed.</p>
+<h2 data-number="2.4" id="uninstalling-canreg5"><span
+class="header-section-number">2.4</span> Uninstalling CanReg5</h2>
+<p>To remove CanReg5 completely:</p>
+<ol type="1">
+<li>Back up any registry databases or exported data you want to
+keep.</li>
+<li>Delete (or rename) the configuration and database folders in your
+user home directory:
+<ul>
+<li><code>.CanRegClient</code></li>
+<li><code>.CanRegServer</code> <em>(On Windows, press <strong>Win +
+R</strong>, enter <code>%UserProfile%</code>, and press OK. On
+macOS/Linux, these hidden folders are in <code>~/</code>.)</em></li>
+</ul></li>
+<li>Remove the application folder where CanReg5 was extracted or
+installed (or use Windows <strong>Add or remove programs</strong> for
+Inno Setup installations).</li>
+</ol>
 <h1 data-number="3" id="first-launch"><span
 class="header-section-number">3</span> 3. First Launch</h1>
 <h3 data-number="3.0.1" id="run-canreg5"><span
@@ -734,7 +835,7 @@ CanReg system using the built in editor</h3>
 tools built into CanReg5.</p>
 <p><img src="images/7.png" style="width:5.4785in;height:1.3639in" alt="image" /></p>
 <p>They can be found under Tools
--<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mo>&gt;</mo><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`&gt;`</annotation></semantics></math>
+-<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mo>&gt;</mo><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`&gt;`</annotation></semantics></math>
 Database Structure.</p>
 <p><strong>Note: Before using this tool it is highly recommended to
 perform a backup of your CanReg5 database!</strong></p>
@@ -852,9 +953,9 @@ implemented.)</p>
 class="header-section-number">3.0.5.7</span> Saving the system</h4>
 <p>By clicking Save XML the system XML will be saved to the system
 folder of CanReg under the name
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mo>&lt;</mo><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`&lt;`</annotation></semantics></math>your
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mo>&lt;</mo><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`&lt;`</annotation></semantics></math>your
 system
-code<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mo>&gt;</mo><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`&gt;`</annotation></semantics></math>.xml
+code<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mo>&gt;</mo><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`&gt;`</annotation></semantics></math>.xml
 (for example TRN.xml), ready for use.</p>
 <h3 data-number="3.0.6" id="launching-the-canreg-server"><span
 class="header-section-number">3.0.6</span> Launching the CanReg
@@ -1605,6 +1706,161 @@ wish all NEW names to be set as pending.</p>
 new names to be set as pending, however, if you have several years of
 data already, then it would be advisable to query names not already
 known.</p>
+<h3 data-number="6.5.4"
+id="single-file-flat-tumour-imports-learned-mappings-5.00.46"><span
+class="header-section-number">6.5.4</span> Single-File Flat Tumour
+Imports &amp; Learned Mappings (5.00.46)</h3>
+<p>CanReg5 5.00.46 streamlines importing combined flat CSV/TSV files
+(for example, exports containing patient, tumour, and source columns in
+a single spreadsheet):</p>
+<ul>
+<li><strong>Single-file detection:</strong> When only one input file is
+selected, CanReg5 can detect it automatically and offers a <strong>“Use
+file for all tables”</strong> button so you do not have to select the
+same file three times.</li>
+<li><strong>Automatic tumour-to-patient linking:</strong> When
+<code>PatientRecordID</code> is not mapped in a flat file, CanReg5 links
+tumours to patients using the row number and a unique generated
+<code>TumourID</code>, syncing foreign keys across tables to prevent
+duplicate key collisions.</li>
+<li><strong>Persisted variable mappings:</strong> Manual
+column-to-variable mappings learned during import are saved across
+sessions (with table-aware foreign-key mapping).</li>
+<li><strong>Progress reporting:</strong> All table progress bars
+(Patients, Tumours, Sources) and the Overall progress bar consistently
+reach 100% on completion, even if one or more tables are skipped.</li>
+</ul>
+<h3 data-number="6.5.5"
+id="holding-database-ad-hoc-analysis-mode-5.00.45"><span
+class="header-section-number">6.5.5</span> Holding Database &amp; Ad-Hoc
+Analysis Mode (5.00.45)</h3>
+<ul>
+<li><strong>Holding database staging:</strong> Imports staged in a
+holding database keep unverified records separated from the main
+production database. Registrars can promote reviewed batches into the
+main database using improved batch transactions, statement caching, and
+a background progress dialog (updating existing records without creating
+duplicates and properly removing promoted holding records).</li>
+<li><strong>Ad-hoc analysis mode:</strong> Designed for quick
+exploratory checking and reporting on external files without altering
+the production registry. In Ad-hoc mode, holding-database-only controls
+(“Move Into Main DB”, “Delete Holding DB”, “Select All Records”) and the
+Max Lines box are hidden.</li>
+</ul>
+<h3 data-number="6.5.6"
+id="record-status-recs-quality-check-defaults-5.00.46"><span
+class="header-section-number">6.5.6</span> Record Status
+(<code>RecS</code>) &amp; Quality Check Defaults (5.00.46)</h3>
+<ul>
+<li><strong>Default Record Status:</strong> When <code>RecS</code> is
+missing during import, CanReg5 sets it to <code>1</code> by default.
+When <strong>Do Checks</strong> is selected, records with validation
+errors are updated to <code>0</code>, while records with warnings only
+keep <code>1</code>.</li>
+<li><strong>Age vs. Birth Date vs. Incidence Date:</strong> A 1-year
+discrepancy between age, birth date, and incidence date is flagged as a
+<strong>Query (warning)</strong> rather than an <strong>Invalid
+(error)</strong> across all registry modules and Ad-hoc analysis.</li>
+</ul>
+<h3 data-number="6.5.7"
+id="single-file-flat-tumour-imports-learned-mappings-5.00.46-1"><span
+class="header-section-number">6.5.7</span> Single-File Flat Tumour
+Imports &amp; Learned Mappings (5.00.46)</h3>
+<p>CanReg5 5.00.46 streamlines importing combined flat CSV/TSV files
+(for example, exports containing patient, tumour, and source columns in
+a single spreadsheet):</p>
+<ul>
+<li><strong>Single-file detection:</strong> When only one input file is
+selected, CanReg5 can detect it automatically and offers a <strong>“Use
+file for all tables”</strong> button so you do not have to select the
+same file three times.</li>
+<li><strong>Automatic tumour-to-patient linking:</strong> When
+<code>PatientRecordID</code> is not mapped in a flat file, CanReg5 links
+tumours to patients using the row number and a unique generated
+<code>TumourID</code>, syncing foreign keys across tables to prevent
+duplicate key collisions.</li>
+<li><strong>Persisted variable mappings:</strong> Manual
+column-to-variable mappings learned during import are saved across
+sessions (with table-aware foreign-key mapping).</li>
+<li><strong>Progress reporting:</strong> All table progress bars
+(Patients, Tumours, Sources) and the Overall progress bar consistently
+reach 100% on completion, even if one or more tables are skipped.</li>
+</ul>
+<h3 data-number="6.5.8" id="holding-databases-staging-review"><span
+class="header-section-number">6.5.8</span> Holding Databases (Staging
+&amp; Review)</h3>
+<p>A <strong>Holding Database</strong> is a separate, isolated staging
+database attached to your CanReg5 registry. It lets you import,
+validate, review, and correct incoming batches of records (from hospital
+exports, pathology labs, death certificates, or automated submissions)
+<strong>without modifying the main production registry database</strong>
+until a registrar or supervisor approves them.</p>
+<h4 data-number="6.5.8.1"
+id="creating-and-importing-into-a-holding-database"><span
+class="header-section-number">6.5.8.1</span> Creating and Importing into
+a Holding Database</h4>
+<ol type="1">
+<li>Open the file importer (<strong>File -&gt; Import
+File(s)</strong>).</li>
+<li>Choose your CSV/TSV file(s), map variables, and configure check
+options.</li>
+<li>On the options step, tick <strong>Import into Holding
+DB</strong>.</li>
+<li>Run the import. All imported records are written into a new holding
+database rather than directly into the main database.</li>
+</ol>
+<h4 data-number="6.5.8.2" id="reviewing-holding-databases"><span
+class="header-section-number">6.5.8.2</span> Reviewing Holding
+Databases</h4>
+<ol type="1">
+<li>Click <strong>Holding Databases</strong> on the main toolbar (or
+menu) to view the list of available holding databases for the current
+registry. <em>(If none exist, CanReg5 displays
+<code>(There are no holding databases)</code>.)</em></li>
+<li>Select a holding database to open it in the browser.</li>
+<li>Inspect, edit, and validate records just as you would in the main
+database—changes remain isolated inside the holding database.</li>
+</ol>
+<h4 data-number="6.5.8.3"
+id="promoting-records-into-the-main-database"><span
+class="header-section-number">6.5.8.3</span> Promoting Records into the
+Main Database</h4>
+<ol type="1">
+<li>In the holding database browser, select the individual records you
+want to promote—or tick <strong>Select All Records</strong> to select
+the entire batch.</li>
+<li>Click <strong>Move Into Main DB</strong>.</li>
+<li>CanReg5 promotes the selected records in the background using
+<strong>batch transactions</strong> and <strong>statement
+caching</strong>, displaying a progress dialog:
+<ul>
+<li>Existing records are updated cleanly without creating
+duplicates.</li>
+<li>Successfully promoted records are removed from the holding database
+so the same record is not promoted twice.</li>
+</ul></li>
+</ol>
+<h4 data-number="6.5.8.4" id="deleting-a-holding-database"><span
+class="header-section-number">6.5.8.4</span> Deleting a Holding
+Database</h4>
+<p>When a batch is finished or no longer needed, open it in the browser
+and click <strong>Delete Holding DB</strong> to permanently remove that
+holding database and any remaining unpromoted records inside it.</p>
+<h3 data-number="6.5.9"
+id="record-status-recs-quality-check-defaults-5.00.46-1"><span
+class="header-section-number">6.5.9</span> Record Status
+(<code>RecS</code>) &amp; Quality Check Defaults (5.00.46)</h3>
+<ul>
+<li><strong>Default Record Status:</strong> When <code>RecS</code> is
+missing during import, CanReg5 sets it to <code>1</code> by default.
+When <strong>Do Checks</strong> is selected, records with validation
+errors are updated to <code>0</code>, while records with warnings only
+keep <code>1</code>.</li>
+<li><strong>Age vs. Birth Date vs. Incidence Date:</strong> A 1-year
+discrepancy between age, birth date, and incidence date is flagged as a
+<strong>Query (warning)</strong> rather than an <strong>Invalid
+(error)</strong> across all registry modules and Ad-hoc analysis.</li>
+</ul>
 <h1 data-number="7" id="analysis-reports"><span
 class="header-section-number">7</span> 6. Analysis &amp; Reports</h1>
 <h2 data-number="7.1" id="export-data"><span
@@ -1753,7 +2009,7 @@ builder
 </figcaption>
 </figure>
 <p>The incidence rate is defined as:</p>
-<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mfrac><mrow><mi>i</mi><mi>n</mi><mi>c</mi><mi>i</mi><mi>d</mi><mi>e</mi><mi>n</mi><mi>c</mi><mi>e</mi><mspace width="0.222em"></mspace><mi>c</mi><mi>a</mi><mi>s</mi><mi>e</mi><mi>s</mi><mspace width="0.222em"></mspace><mi>p</mi><mi>e</mi><mi>r</mi><mspace width="0.222em"></mspace><mi>y</mi><mi>e</mi><mi>a</mi><mi>r</mi></mrow><mrow><mi>p</mi><mi>o</mi><mi>p</mi><mi>u</mi><mi>l</mi><mi>a</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi><mspace width="0.222em"></mspace><mi>a</mi><mi>t</mi><mspace width="0.222em"></mspace><mi>r</mi><mi>i</mi><mi>s</mi><mi>k</mi></mrow></mfrac><mo>×</mo><mn>10000</mn><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`\frac{incidence\:cases\:per\:year}{population\:at\:risk}\times10000`</annotation></semantics></math></p>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mfrac><mrow><mi>i</mi><mi>n</mi><mi>c</mi><mi>i</mi><mi>d</mi><mi>e</mi><mi>n</mi><mi>c</mi><mi>e</mi><mspace width="0.222em"></mspace><mi>c</mi><mi>a</mi><mi>s</mi><mi>e</mi><mi>s</mi><mspace width="0.222em"></mspace><mi>p</mi><mi>e</mi><mi>r</mi><mspace width="0.222em"></mspace><mi>y</mi><mi>e</mi><mi>a</mi><mi>r</mi></mrow><mrow><mi>p</mi><mi>o</mi><mi>p</mi><mi>u</mi><mi>l</mi><mi>a</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi><mspace width="0.222em"></mspace><mi>a</mi><mi>t</mi><mspace width="0.222em"></mspace><mi>r</mi><mi>i</mi><mi>s</mi><mi>k</mi></mrow></mfrac><mo>×</mo><mn>10000</mn><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`\frac{incidence\:cases\:per\:year}{population\:at\:risk}\times10000`</annotation></semantics></math></p>
 <p>This gives an idea of the risk of getting each type of cancer - the
 tables consist of Incidence Rates by Sex, Age group and ICD10 cancer
 type.</p>
@@ -1962,6 +2218,159 @@ class="header-section-number">7.3.1</span> Pivot tables</h3>
 CanReg5 also saves a pivot table based on the data in the table. Here’s
 an example with the sex variable:</p>
 <p><img src="images/pivot-table.png" alt="image" /></p>
+<h2 data-number="7.4"
+id="ad-hoc-analysis-standalone-external-data-analysis"><span
+class="header-section-number">7.4</span> Ad-Hoc Analysis (Standalone
+External Data Analysis)</h2>
+<p><strong>Ad-Hoc Analysis</strong> lets you use CanReg5’s quality
+checks, browser, population editor, and Table Builder to analyze
+external datasets <strong>without creating or touching a production
+registry database</strong>. It is ideal for quick data assessments,
+training exercises, or one-off analyses of CSV/TSV files received from
+partner institutions.</p>
+<p>To launch it, click <strong>Ad-Hoc Analysis</strong> on the welcome
+screen (or open it from the main application menu).</p>
+<h3 data-number="7.4.1" id="step-1-ad-hoc-database-configuration"><span
+class="header-section-number">7.4.1</span> Step 1: Ad-Hoc Database
+Configuration</h3>
+<ul>
+<li><strong>Create a new Database:</strong> Define a temporary registry
+code and start with a fresh, isolated Ad-Hoc database.</li>
+<li><strong>Choose an existing Ad-Hoc Database:</strong> Re-open a
+previously created Ad-Hoc database. CanReg5 asks for confirmation and
+reminds you that any previously imported records are still present.</li>
+<li><strong>Delete Selected Database:</strong> Permanently delete an
+Ad-Hoc database and all its records when you are finished.</li>
+</ul>
+<h3 data-number="7.4.2"
+id="step-2-import-browse-and-population-configuration"><span
+class="header-section-number">7.4.2</span> Step 2: Import, Browse and
+Population Configuration</h3>
+<p>The Ad-Hoc wizard organizes the full workflow into four tabs:</p>
+<ol type="1">
+<li><strong>Database Structure:</strong> Review or adjust the variable
+definitions matching your external dataset.</li>
+<li><strong>Import Files:</strong> Load CSV/TSV files (including
+combined single-file flat exports using the <strong>“Use file for all
+tables”</strong> option). If you select files but move on before
+clicking <strong>Import Files</strong>, CanReg5 prompts you to import
+them first.
+<ul>
+<li>Because Ad-Hoc databases are standalone (not linked to a production
+registry), holding-database-only controls (<strong>Move Into Main
+DB</strong>, <strong>Delete Holding DB</strong>, <strong>Select All
+Records</strong>) and the <strong>Max Lines</strong> box are
+automatically hidden.</li>
+<li>Quality checks run with the same defaults as standard imports
+(<code>RecS=1</code> when missing, set to <code>0</code> on validation
+errors; 1-year age discrepancies reported as
+<strong>Query/warning</strong> rather than
+<strong>Invalid/error</strong>).</li>
+</ul></li>
+<li><strong>Population Datasets:</strong> Add or import population
+denominators required for calculating incidence rates (CR, ASR,
+etc.).</li>
+<li><strong>Browse/Edit:</strong> Inspect, filter, and edit the imported
+records directly inside the Ad-Hoc database.</li>
+</ol>
+<p>Once both <strong>incidence data</strong> and <strong>population
+data</strong> are loaded, click <strong>Table Builder</strong> to
+generate standard CanReg5 incidence tables, charts, and reports.</p>
+<h3 data-number="7.4.3" id="holding-database-vs.-ad-hoc-analysis"><span
+class="header-section-number">7.4.3</span> Holding Database vs. Ad-Hoc
+Analysis</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Holding Database</th>
+<th>Ad-Hoc Analysis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Purpose</strong></td>
+<td>Stage, review, and approve incoming batches before adding them to
+the main registry.</td>
+<td>Analyze external CSV/TSV files independently without affecting any
+production registry.</td>
+</tr>
+<tr>
+<td><strong>Linked to main registry</strong></td>
+<td>Yes — created under a production registry.</td>
+<td>No — completely standalone temporary database.</td>
+</tr>
+<tr>
+<td><strong>Promotion controls</strong></td>
+<td>Shows <strong>Select All Records</strong>, <strong>Move Into Main
+DB</strong>, and <strong>Delete Holding DB</strong>.</td>
+<td>Hidden (not applicable).</td>
+</tr>
+<tr>
+<td><strong>Best suited for</strong></td>
+<td>Routine hospital/lab imports and quality review workflows.</td>
+<td>One-off datasets, workshops, exploratory checks, and external
+reports.</td>
+</tr>
+</tbody>
+</table>
+<h2 data-number="7.5"
+id="cancer-registry-completeness-analyzer-5.00.46"><span
+class="header-section-number">7.5</span> Cancer Registry Completeness
+Analyzer (5.00.46)</h2>
+<p>CanReg5 5.00.46 introduces the <strong>Cancer Registry Completeness
+Analyzer</strong> under <strong>Tools -&gt; Completeness
+Analyzer</strong>. It opens a self-contained, offline browser-based
+visualization (D3 and Tailwind bundled locally) to assess registrations
+by source and month.</p>
+<blockquote>
+<p><strong>Privacy Notice:</strong> All analysis runs <strong>100%
+locally in your web browser</strong>. Your CSV/TSV file is never
+uploaded to any external server and never leaves your computer.</p>
+</blockquote>
+<h3 data-number="7.5.1" id="supported-input-formats"><span
+class="header-section-number">7.5.1</span> Supported Input Formats</h3>
+<ul>
+<li><strong>Source-level CSV/TSV exports:</strong> One row per source
+record (source identifier, date, etc.).</li>
+<li><strong>Wide tumour-level CSV exports:</strong> Exports where
+multiple sources are attached as numbered columns on each tumour row
+(for example, <code>source1</code>, <code>source2</code>,
+<code>source_date1</code>, <code>source_date2</code>, …). Variable names
+may vary by registry; the trailing column number identifies each source
+slot.</li>
+</ul>
+<h3 data-number="7.5.2" id="features"><span
+class="header-section-number">7.5.2</span> Features</h3>
+<ul>
+<li>Interactive step-by-step export guidance built into the tool.</li>
+<li>Monthly registration counts broken down by source to spot reporting
+delays, gaps, or drops from hospitals and laboratories.</li>
+<li>Configurable counting options for wide tumour-level exports
+(counting each source slot by default, with an option to toggle how
+multi-source tumours are counted).</li>
+</ul>
+<h2 data-number="7.6"
+id="table-builder-reporting-improvements-5.00.46"><span
+class="header-section-number">7.6</span> Table Builder &amp; Reporting
+Improvements (5.00.46)</h2>
+<ul>
+<li><strong>Table Builder 1.15</strong> with updated <strong>CI5
+XII</strong> comparison data (replacing CI5 XI labels).</li>
+<li><strong>Non-blocking execution:</strong> Table Builder runs R
+scripts in the background so the CanReg5 interface stays responsive,
+with cross-platform progress reporting on Windows, macOS, and
+Linux.</li>
+<li><strong>Bug fixes:</strong> Resolved cross-platform R report
+template resolution on macOS/Linux, Childhood Cancer (ICCC) table
+crashes when only one sex or missing childhood age groups are present,
+and chronological date handling in age calculations.</li>
+</ul>
 <h1 data-number="8" id="management-quality-control"><span
 class="header-section-number">8</span> 7. Management &amp; Quality
 Control</h1>
@@ -2091,10 +2500,10 @@ options are available.</p></li>
 manager
 </figcaption>
 </figure>
-<p>To add a new user, click “Add user” fill in the user’s login name.
-This will create a default user with registrar permissions. To change
-this select the user and pick a suitable user right level and click
-“Update user”.</p>
+<p>To add a new user, click “Add user” and fill in the user’s login
+name. This creates a new user with default <strong>Analyst</strong>
+permissions. To change this, select the user, pick the appropriate user
+right level, and click “Update user”.</p>
 <p>You can change a permission level for a user and hit “Update user”,
 or delete a user by selecting the user and then clicking the “Delete”
 button. The default password of any user is its user name. This should
@@ -2215,11 +2624,16 @@ class="header-section-number">8.0.4.4</span> CanReg version</h4>
 <img src="images/options3.png" alt="image" />
 <figcaption aria-hidden="true">image</figcaption>
 </figure>
-<p>Let the program check to see if the latest version of CanReg is
-installed. This will access the internet to find the most recent
-version. You can click “Download latest version” to get the latest
-universal version of CanReg (The zip-file.) or click “View Changelog” to
-see what is new in CanReg.</p>
+<p>Check whether a newer version of CanReg5 is available on
+<strong>GitHub Releases</strong> (<a
+href="https://github.com/IARC-CSU/CanReg5/releases"
+class="uri">https://github.com/IARC-CSU/CanReg5/releases</a>). Update
+checks run non-blockingly in the background using semantic version
+comparison so the Options dialog stays responsive. Click
+<strong>Download latest version</strong> to open the GitHub downloads
+page, or <strong>View Changelog</strong> to read release notes
+dynamically from GitHub (with automatic fallback to the local
+<code>changelog.txt</code> when offline).</p>
 <h4 data-number="8.0.4.5" id="paths"><span
 class="header-section-number">8.0.4.5</span> Paths</h4>
 <figure>
@@ -2321,10 +2735,10 @@ to view them. (You can in many cases even send them directly to a
 printer.) Apple’s OSX and most Linux-distributions (Ubuntu, RedHat, SuSE
 etc) come with a tool to view them by default. On Windows the tool I
 recommend is the open sourced and free GSview. (Available from: <a
-href="http://pages.cs.wisc.edu/~ghost/gsview/">http://pages.cs.wisc.edu/<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mo>∼</mo><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`\sim`</annotation></semantics></math>ghost/gsview/</a>
+href="http://pages.cs.wisc.edu/~ghost/gsview/">http://pages.cs.wisc.edu/<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mo>∼</mo><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`\sim`</annotation></semantics></math>ghost/gsview/</a>
 ) To run GS View you need to install Ghostscript first. This can be
 downloaded from here: <a
-href="http://pages.cs.wisc.edu/~ghost/doc/GPL/gpl864.htm">http://pages.cs.wisc.edu/<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mo>∼</mo><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`\sim`</annotation></semantics></math>ghost/doc/GPL/gpl864.htm</a>
+href="http://pages.cs.wisc.edu/~ghost/doc/GPL/gpl864.htm">http://pages.cs.wisc.edu/<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mo>∼</mo><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`\sim`</annotation></semantics></math>ghost/doc/GPL/gpl864.htm</a>
 (Scroll all the way down, under the heading Microsoft windows and
 download the “GPL Ghostscript 8.64 for 32-bit Windows (the common
 variety)” (<a
@@ -2332,7 +2746,7 @@ href="http://mirror.cs.wisc.edu/pub/mirrors/ghost/GPL/gs864/gs864w32.exe"
 class="uri">http://mirror.cs.wisc.edu/pub/mirrors/ghost/GPL/gs864/gs864w32.exe</a>)
 Run this file to install Ghostscript. Then you can get GSView from here:
 <a
-href="http://pages.cs.wisc.edu/~ghost/gsview/get49.htm">http://pages.cs.wisc.edu/<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mo>∼</mo><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`\sim`</annotation></semantics></math>ghost/gsview/get49.htm</a>
+href="http://pages.cs.wisc.edu/~ghost/gsview/get49.htm">http://pages.cs.wisc.edu/<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mo>∼</mo><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`\sim`</annotation></semantics></math>ghost/gsview/get49.htm</a>
 (Most probably, you should pick the Win32 self extracting archive - the
 first download option. <a
 href="http://mirror.cs.wisc.edu/pub/mirrors/ghost/ghostgum/gsv49w32.exe"
@@ -3207,7 +3621,7 @@ changes to take effect.</p>
 the above operations for all versions.</p>
 <h2 data-number="15.2" id="analysis"><span
 class="header-section-number">15.2</span> Analysis</h2>
-<h3 data-number="15.2.1" id="r-1"><span
+<h3 data-number="15.2.1" id="r"><span
 class="header-section-number">15.2.1</span> R</h3>
 <p>R is a free software environment for statistical computing and
 graphics. It compiles and runs on a wide variety of UNIX platforms,
@@ -3373,7 +3787,7 @@ under the heading “Platform” and download the “GPL Ghostscript 9.xx for
 Windows (32-bit)” AGPL Release.</p>
 <p>Run this file to install Ghostscript.</p>
 <p>Then you can get GS View from here: <a
-href="http://pages.cs.wisc.edu/~ghost/gsview/get50.htm">http://pages.cs.wisc.edu/<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mo>∼</mo><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`\sim`</annotation></semantics></math>ghost/gsview/get50.htm</a>
+href="http://pages.cs.wisc.edu/~ghost/gsview/get50.htm">http://pages.cs.wisc.edu/<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mtext mathvariant="normal">‘</mtext><mo>∼</mo><mtext mathvariant="normal">‘</mtext></mrow><annotation encoding="application/x-tex">`\sim`</annotation></semantics></math>ghost/gsview/get50.htm</a>
 (Most probably, you should pick the Win32 self extracting archive - the
 first download option.)</p>
 <p>Run this file to install GS View.</p>
@@ -3599,7 +4013,7 @@ class="header-section-number">17</span> 15. About &amp;
 Acknowledgments</h1>
 <h2 data-number="17.1" id="copyright"><span
 class="header-section-number">17.1</span> Copyright</h2>
-<p>© 2008-2020 International Agency for Research on Cancer World Health
+<p>© 2008-2026 International Agency for Research on Cancer World Health
 Organization All rights reserved.</p>
 <h2 data-number="17.2" id="credits"><span
 class="header-section-number">17.2</span> Credits</h2>
@@ -3741,10 +4155,34 @@ class="header-section-number">17.4</span> Acknowledgments</h2>
 <h2 data-number="17.5" id="licenses"><span
 class="header-section-number">17.5</span> Licenses</h2>
 <ul>
-<li><p>The RSSutils library is copyright 2003 Sun Microsystems, Inc. ALL
-RIGHTS RESERVED</p></li>
-<li><p>The Soundex library is copyright 1996-2002 Ian F. Darwin,
-http://www.darwinsys.com/, ALL RIGHTS RESERVED</p></li>
+<li><strong>CanReg5:</strong> Licensed under the <strong>GNU General
+Public License v3.0 (GPLv3)</strong>.</li>
+</ul>
+<h3 data-number="17.5.1"
+id="bundled-third-party-libraries-components"><span
+class="header-section-number">17.5.1</span> Bundled Third-Party
+Libraries &amp; Components</h3>
+<ul>
+<li><strong>Apache License 2.0:</strong> Apache Derby, Apache Batik
+&amp; XMLGraphics Commons, Apache Xerces / XML-APIs, Apache Commons
+(<code>csv</code>, <code>dbcp2</code>, <code>io</code>,
+<code>lang</code>, <code>logging</code>, <code>pool2</code>), Jackson,
+FlatLaf &amp; FlatLaf IntelliJ Themes, NetBeans
+<code>AbsoluteLayout</code>, and <code>imgscalr</code>.</li>
+<li><strong>LGPL / MPL:</strong> JFreeChart &amp; JCommon (LGPL),
+JCalendar (LGPL), Glazed Lists (LGPL / MPL),
+<code>juniversalchardet</code> (MPL / GPL / LGPL), BeansBinding &amp;
+BSAF (LGPL), and ParadoxDriver (GPL / LGPL).</li>
+<li><strong>BSD License:</strong> JGoodies Forms &amp; Looks.</li>
+<li><strong>AGPLv3:</strong> iText 5 (<code>itextpdf</code>,
+GPLv3-compatible).</li>
+<li><strong>Completeness Analyzer Web Libraries:</strong> D3.js v7 (ISC
+License) and Tailwind CSS (MIT License).</li>
+<li><strong>Bundled R Runtime (in <code>with-R</code>
+distributions):</strong> R (GPLv2 / GPLv3) and bundled CRAN packages
+under their respective open-source licenses.</li>
+<li><strong>Soundex:</strong> The Soundex library is copyright 1996-2002
+Ian F. Darwin, http://www.darwinsys.com/, ALL RIGHTS RESERVED.</li>
 </ul>
 <h1 data-number="18" id="changelog"><span
 class="header-section-number">18</span> 16. Changelog</h1>
@@ -3754,6 +4192,17 @@ be viewed as <a href="../../changelog.html">HTML</a>.</p>
 <pre class="text"><code># CanReg5 Changelog
 
 ## 5.00.46BETA
+- Fix morphological families of ICD-O-3.2 codes in MorphFam.txt
+- Add prominent local-only browser privacy disclaimer to Cancer Registry Completeness Analyzer
+- Support wide tumour-level CSV exports with numbered source columns in Cancer Registry Completeness Analyzer
+- Fix wide source export headers, hidden TumourID column lookup, Derby ResultSet lifecycle (XCL16), and unknown CompareAlgorithms fallback
+- Adjust Age vs Birth Date vs Incidence Date quality check so that a 1-year difference produces a Query (warning) rather than an Invalid (error) status across all registry modules and ad-hoc analysis
+- Suppress holding database controls (&quot;Move Into Main DB&quot;, &quot;Delete Holding DB&quot;, &quot;Select All Records&quot;) and Max Lines box in Ad-hoc mode
+- Ensure all table progress bars (Patients, Tumours, Sources) and Overall progress end at 100% upon import completion even if table(s) are skipped
+- Support single-file flat tumour imports in ad-hoc analysis and file importer: add &quot;Use file for all tables&quot; button, automatic single-file detection, prompt when only one file is selected, and link tumours to patients via line number and TumourID when PatientRecordID is unmapped
+- Persist learned manual variable mappings across import sessions with table-aware foreign-key mapping
+- Set Record Status (RecS) to 1 by default on import when missing, and update based on check outcome when Do Checks is selected (errors change to 0, warnings keep 1)
+- Fix duplicate key collisions in TUMOUR table during ad-hoc import by ensuring uniqueness of generated TumourID, preserving mapped PatientRecordID, syncing tumour foreign keys, and expanding import cache capacity
 - Converted user instructions and handbook into GitHub-Flavored Markdown in doc/instructions/ with offline image bundling and chapter navigation
 - Added Cancer Registry Completeness Analyzer tool to Tools menu with full offline D3/Tailwind bundling and step-by-step export guidance
 - Migrate version check, release download, and instructions PDF links from legacy IACR URLs to GitHub
@@ -3773,6 +4222,10 @@ be viewed as <a href="../../changelog.html">HTML</a>.</p>
 - Cleaned and consolidated dependency libraries in lib/
 - Cross-platform Table Builder progress reporting for R scripts (macOS, Linux, and Windows)
 - Non-blocking background task execution for Table Builder to prevent GUI freezing
+- Fix crash in Childhood Cancer (ICCC) table generation when data contains only a single sex or missing childhood age groups
+- Fix syntax parse error in PowerPoint slide deck generator and R table builder scripts
+- Update Table Builder to version 1.15
+- Fix patient deduplication blocking, date/number similarity scoring, and duplicate symmetric result pairs
 - Fix chronological date handling in age calculation
 
 ## 5.00.45

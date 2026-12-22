@@ -542,6 +542,63 @@ example with the sex variable:
 
 </div>
 
+## Ad-Hoc Analysis (Standalone External Data Analysis)
+
+**Ad-Hoc Analysis** lets you use CanReg5's quality checks, browser, population editor, and Table Builder to analyze external datasets **without creating or touching a production registry database**. It is ideal for quick data assessments, training exercises, or one-off analyses of CSV/TSV files received from partner institutions.
+
+To launch it, click **Ad-Hoc Analysis** on the welcome screen (or open it from the main application menu).
+
+### Step 1: Ad-Hoc Database Configuration
+
+- **Create a new Database:** Define a temporary registry code and start with a fresh, isolated Ad-Hoc database.
+- **Choose an existing Ad-Hoc Database:** Re-open a previously created Ad-Hoc database. CanReg5 asks for confirmation and reminds you that any previously imported records are still present.
+- **Delete Selected Database:** Permanently delete an Ad-Hoc database and all its records when you are finished.
+
+### Step 2: Import, Browse and Population Configuration
+
+The Ad-Hoc wizard organizes the full workflow into four tabs:
+
+1. **Database Structure:** Review or adjust the variable definitions matching your external dataset.
+2. **Import Files:** Load CSV/TSV files (including combined single-file flat exports using the **"Use file for all tables"** option). If you select files but move on before clicking **Import Files**, CanReg5 prompts you to import them first.
+   - Because Ad-Hoc databases are standalone (not linked to a production registry), holding-database-only controls (**Move Into Main DB**, **Delete Holding DB**, **Select All Records**) and the **Max Lines** box are automatically hidden.
+   - Quality checks run with the same defaults as standard imports (`RecS=1` when missing, set to `0` on validation errors; 1-year age discrepancies reported as **Query/warning** rather than **Invalid/error**).
+3. **Population Datasets:** Add or import population denominators required for calculating incidence rates (CR, ASR, etc.).
+4. **Browse/Edit:** Inspect, filter, and edit the imported records directly inside the Ad-Hoc database.
+
+Once both **incidence data** and **population data** are loaded, click **Table Builder** to generate standard CanReg5 incidence tables, charts, and reports.
+
+### Holding Database vs. Ad-Hoc Analysis
+
+| Feature | Holding Database | Ad-Hoc Analysis |
+| --- | --- | --- |
+| **Purpose** | Stage, review, and approve incoming batches before adding them to the main registry. | Analyze external CSV/TSV files independently without affecting any production registry. |
+| **Linked to main registry** | Yes — created under a production registry. | No — completely standalone temporary database. |
+| **Promotion controls** | Shows **Select All Records**, **Move Into Main DB**, and **Delete Holding DB**. | Hidden (not applicable). |
+| **Best suited for** | Routine hospital/lab imports and quality review workflows. | One-off datasets, workshops, exploratory checks, and external reports. |
+
+## Cancer Registry Completeness Analyzer (5.00.46)
+
+CanReg5 5.00.46 introduces the **Cancer Registry Completeness Analyzer** under **Tools -> Completeness Analyzer**. It opens a self-contained, offline browser-based visualization (D3 and Tailwind bundled locally) to assess registrations by source and month.
+
+> **Privacy Notice:** All analysis runs **100% locally in your web browser**. Your CSV/TSV file is never uploaded to any external server and never leaves your computer.
+
+### Supported Input Formats
+
+- **Source-level CSV/TSV exports:** One row per source record (source identifier, date, etc.).
+- **Wide tumour-level CSV exports:** Exports where multiple sources are attached as numbered columns on each tumour row (for example, `source1`, `source2`, `source_date1`, `source_date2`, ...). Variable names may vary by registry; the trailing column number identifies each source slot.
+
+### Features
+
+- Interactive step-by-step export guidance built into the tool.
+- Monthly registration counts broken down by source to spot reporting delays, gaps, or drops from hospitals and laboratories.
+- Configurable counting options for wide tumour-level exports (counting each source slot by default, with an option to toggle how multi-source tumours are counted).
+
+## Table Builder & Reporting Improvements (5.00.46)
+
+- **Table Builder 1.15** with updated **CI5 XII** comparison data (replacing CI5 XI labels).
+- **Non-blocking execution:** Table Builder runs R scripts in the background so the CanReg5 interface stays responsive, with cross-platform progress reporting on Windows, macOS, and Linux.
+- **Bug fixes:** Resolved cross-platform R report template resolution on macOS/Linux, Childhood Cancer (ICCC) table crashes when only one sex or missing childhood age groups are present, and chronological date handling in age calculations.
+
 ---
 
 *[← Previous: 5. Data Entry](05-data-entry.md) | [Table of Contents](README.md) | [Next: 7. Management & Quality Control →](07-management.md)*

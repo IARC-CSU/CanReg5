@@ -4,83 +4,63 @@
 
 # 2. Software Installation
 
-## Install a recent Java Runtime Environment 
+## Install Java Runtime Environment (Java 8)
 
-<div class="flushleft">
+For **CanReg5 5.00.46**, install a recent **Java 8 Runtime Environment (JRE 8)** before running CanReg5 for the first time (for example, from Eclipse Adoptium Temurin, Azul Zulu, or Oracle Java).
 
-Before you install and run CanReg5 for the first time it is recommended
-that you install the latest Java 8 Runtime Environment (July 2017:
-Version 8 Update 144 ) You can get that from here:
-<http://java.com/en/download/manual.jsp>
+## Download and Install CanReg5
 
-</div>
+Official CanReg5 releases are published on GitHub Releases:
 
-## Install CanReg5
+- **Releases page:** <https://github.com/IARC-CSU/CanReg5/releases>
 
-CanReg5 is compatible with most major operating systems and the default
-distribution of CanReg is simply a zip-archive.
+CanReg5 5.00.46 provides both standard **Windows installers** and cross-platform **portable ZIP archives**:
 
-### From CanReg5.zip
+| Package | Platform | Contents |
+| --- | --- | --- |
+| `CanReg5-Setup.zip` | Windows | Standard Inno Setup installer (`CanReg5-Setup.exe`). Installs CanReg5 under Program Files (or per-user folder if running without admin rights), creates shortcuts, and supports in-place upgrades. |
+| `CanReg5-with-R-Setup.zip` | Windows | Inno Setup installer that additionally bundles a standalone **R runtime** and **offline R packages** for generating tables and charts without internet access. |
+| `CanReg5-Windows.zip` | Windows | Portable ZIP archive (`CanReg.jar`, `lib/`, `conf/`, `CanReg.exe`, `CanReg.bat`, PDF manual). |
+| `CanReg5-Windows-with-R.zip` | Windows | Portable ZIP archive including the bundled R runtime and offline R packages. |
+| `CanReg5-macOS.zip` | macOS | macOS App Bundle (`CanReg5.app`). |
+| `CanReg5-Linux.zip` | Linux | Portable ZIP archive with `CanReg.sh` launcher. |
+| `CanReg5-Instructions.pdf` | All | Standalone offline PDF copy of this handbook (also bundled inside distributions). |
 
-<div class="flushleft">
+### Installing from a Portable ZIP Archive
 
-To install it simply extract the content to a new folder, for example on
-your desktop. (It is important to keep the same directory structure as
-inside the zip-file.)
+1. Download the ZIP archive for your operating system from GitHub Releases.
+2. Extract the entire archive into a dedicated folder (for example on your Desktop or in your user folder), **preserving the internal directory structure**.
+3. Launch CanReg5 using `CanReg.exe` / `CanReg.bat` (Windows), `CanReg5.app` (macOS), or `CanReg.sh` (Linux).
 
-</div>
+### Installing from a Windows Installer (`CanReg5-Setup.zip`)
 
-If you have tools like 7-zip or WinRar installed it is just a matter of
-copying/moving the zip-file to the folder you want CanReg to reside,
-right-clicking it and choose “Extract here...”
+1. Download and unzip `CanReg5-Setup.zip` (or `CanReg5-with-R-Setup.zip` for offline R support).
+2. Run `CanReg5-Setup.exe` (or `CanReg5-with-R-Setup.exe`) and follow the setup wizard prompts.
 
-### From CanReg5-Setup.zip (Windows only)
+## Recommended Third-Party Tools
 
-An alternative way to install CanReg is by running the CanReg5-Setup.exe
-from within CanReg5-Setup.zip. This is a standard windows installer that
-will install CanReg5 in your “Program Files” folder (by default). It is
-just a matter of clicking “next” ,”next”, “next” etc.
+### R and Offline R Packages
 
-## Recommended Third Party tools
+Advanced analytical features and Table Builder reports rely on **R**.
 
-It is recommended that you also install the following third party
-software:
+- On Windows, the **with-R** distributions (`CanReg5-with-R-Setup.zip` and `CanReg5-Windows-with-R.zip`) include both R and pre-downloaded offline R packages.
+- Starting in CanReg5 5.00.46, bundled offline R packages (`.zip`) are **automatically installed** when missing into **R-version-isolated user library directories** (preventing collisions with older pre-R 4.0.0 packages). Stale pre-R 4.0.0 packages are automatically detected, purged from the CanReg5 user library, and excluded from `.libPaths()`.
+- You can also run **Tools -> Install R packages** manually when offline package archives are present.
 
-### Any post script viewer
+### PostScript / PDF Viewer
 
-CanReg can produce tables in the post script format. To view these you
-need a post script viewer like GhostView. (See
-<a href="#subsec:PostScript-Viewer" data-reference-type="ref"
-data-reference="subsec:PostScript-Viewer">[subsec:PostScript-Viewer]</a>.)
+CanReg5 can export tables as PDF, DOCX, PPTX, HTML, and PostScript. For PostScript files on Windows, install Ghostscript and a compatible viewer if needed.
 
-### R 
+## Uninstalling CanReg5
 
-Some of the more advanced analytical features in CanReg relies on the
-free software called R. Please install this if you need to use that
-functionality. (See <a href="#subsec:R" data-reference-type="ref"
-data-reference="subsec:R">[subsec:R]</a>.) As of version 5.00.31,
-CanReg5 has a built in offline R package installer that can be installed
-in parallell with CanReg5 and called from CanReg5 using the menu option
-“Tools”-\>”Install R packages”. (This is only visible if you have
-installed the R package installer.)
+To remove CanReg5 completely:
 
-## Un-install CanReg5
-
-<div class="flushleft">
-
-If you wish to un-install CanReg5, delete the following folders (or
-rename if you have anything valuable in them):\
-.CanRegClient and .CanRegServer in your user folder.
-
-</div>
-
-(On Windows you can get to your user folder by pressing Windows Key + R
-and then entering %UserProfile% and click OK. See
-<http://en.wikipedia.org/wiki/Home_directory> for more information.)
-
-Afterwards you can delete the folder from
-<a href="#subsec:Install-CanReg5" data-reference-type="ref"
-data-reference="subsec:Install-CanReg5">[subsec:Install-CanReg5]</a>.
+1. Back up any registry databases or exported data you want to keep.
+2. Delete (or rename) the configuration and database folders in your user home directory:
+   - `.CanRegClient`
+   - `.CanRegServer`
+   *(On Windows, press **Win + R**, enter `%UserProfile%`, and press OK. On macOS/Linux, these hidden folders are in `~/`.)*
+3. Remove the application folder where CanReg5 was extracted or installed (or use Windows **Add or remove programs** for Inno Setup installations).
 
 ---
 

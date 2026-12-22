@@ -10,6 +10,17 @@ The complete version history for CanReg5 is maintained in [`changelog.txt`](../.
 # CanReg5 Changelog
 
 ## 5.00.46BETA
+- Fix morphological families of ICD-O-3.2 codes in MorphFam.txt
+- Add prominent local-only browser privacy disclaimer to Cancer Registry Completeness Analyzer
+- Support wide tumour-level CSV exports with numbered source columns in Cancer Registry Completeness Analyzer
+- Fix wide source export headers, hidden TumourID column lookup, Derby ResultSet lifecycle (XCL16), and unknown CompareAlgorithms fallback
+- Adjust Age vs Birth Date vs Incidence Date quality check so that a 1-year difference produces a Query (warning) rather than an Invalid (error) status across all registry modules and ad-hoc analysis
+- Suppress holding database controls ("Move Into Main DB", "Delete Holding DB", "Select All Records") and Max Lines box in Ad-hoc mode
+- Ensure all table progress bars (Patients, Tumours, Sources) and Overall progress end at 100% upon import completion even if table(s) are skipped
+- Support single-file flat tumour imports in ad-hoc analysis and file importer: add "Use file for all tables" button, automatic single-file detection, prompt when only one file is selected, and link tumours to patients via line number and TumourID when PatientRecordID is unmapped
+- Persist learned manual variable mappings across import sessions with table-aware foreign-key mapping
+- Set Record Status (RecS) to 1 by default on import when missing, and update based on check outcome when Do Checks is selected (errors change to 0, warnings keep 1)
+- Fix duplicate key collisions in TUMOUR table during ad-hoc import by ensuring uniqueness of generated TumourID, preserving mapped PatientRecordID, syncing tumour foreign keys, and expanding import cache capacity
 - Converted user instructions and handbook into GitHub-Flavored Markdown in doc/instructions/ with offline image bundling and chapter navigation
 - Added Cancer Registry Completeness Analyzer tool to Tools menu with full offline D3/Tailwind bundling and step-by-step export guidance
 - Migrate version check, release download, and instructions PDF links from legacy IACR URLs to GitHub
@@ -29,6 +40,10 @@ The complete version history for CanReg5 is maintained in [`changelog.txt`](../.
 - Cleaned and consolidated dependency libraries in lib/
 - Cross-platform Table Builder progress reporting for R scripts (macOS, Linux, and Windows)
 - Non-blocking background task execution for Table Builder to prevent GUI freezing
+- Fix crash in Childhood Cancer (ICCC) table generation when data contains only a single sex or missing childhood age groups
+- Fix syntax parse error in PowerPoint slide deck generator and R table builder scripts
+- Update Table Builder to version 1.15
+- Fix patient deduplication blocking, date/number similarity scoring, and duplicate symmetric result pairs
 - Fix chronological date handling in age calculation
 
 ## 5.00.45
