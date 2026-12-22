@@ -9,7 +9,29 @@ The complete version history for CanReg5 is maintained in [`changelog.txt`](../.
 ```text
 # CanReg5 Changelog
 
+## 5.00.47ALPHA
+- Integrate CanReg5 REST API into the monorepo (`rest-api/`) with automated Maven artifact publishing to GitHub Packages and standalone REST API JAR release assets
+- Add append-only `APP.AUDIT_LOG` table with lazy schema auto-migration and enforce `UserRightLevels.API` desktop login isolation
+- Harden REST API security: remove main-DB clinical `GET` endpoints, enforce owner-only UUID bulk worker status/report access, restrict population writes to `SUPERVISOR`, prevent path traversal and upload retention, enforce constant-time SHA-256 auth and per-IP rate limiting, sanitize error responses and logs, and expand audit logging (including failed auth and bulk events)
+- Add `REJECT`, `UPDATE`, and `OVERWRITE` bulk import modes alongside `CREATE_ONLY`, fix async bulk worker persistence bugs, and add max-row / concurrency guards
+- Upgrade CanReg5 platform to Java 25 LTS with self-contained jlink runtime bundling for Windows (64-bit Inno Setup launcher) and macOS (.dmg installer)
+- Upgrade core dependencies: Apache Derby 10.17.1.0, FlatLaf 3.5.4, Apache Batik 1.18, Jackson 2.18.3, JFreeChart 1.5.5, and Apache Commons libraries
+- Modernize Look & Feel options with FlatLaf themes and improved macOS desktop/menu-bar integration
+- Add experimental Fellegi-Sunter probabilistic record linkage engine with unsupervised EM parameter estimation, Jaro-Winkler / phonetic / date comparators, multi-pass SQL blocking, standard-variable cold-start priors, and EM Parameters UI tab
+- Support ALPHA experimental prerelease channel with warning banners in GitHub Releases and downloads page
+
 ## 5.00.46BETA
+- Fix morphological families of ICD-O-3.2 codes in MorphFam.txt
+- Add prominent local-only browser privacy disclaimer to Cancer Registry Completeness Analyzer
+- Support wide tumour-level CSV exports with numbered source columns in Cancer Registry Completeness Analyzer
+- Fix wide source export headers, hidden TumourID column lookup, Derby ResultSet lifecycle (XCL16), and unknown CompareAlgorithms fallback
+- Adjust Age vs Birth Date vs Incidence Date quality check so that a 1-year difference produces a Query (warning) rather than an Invalid (error) status across all registry modules and ad-hoc analysis
+- Suppress holding database controls ("Move Into Main DB", "Delete Holding DB", "Select All Records") and Max Lines box in Ad-hoc mode
+- Ensure all table progress bars (Patients, Tumours, Sources) and Overall progress end at 100% upon import completion even if table(s) are skipped
+- Support single-file flat tumour imports in ad-hoc analysis and file importer: add "Use file for all tables" button, automatic single-file detection, prompt when only one file is selected, and link tumours to patients via line number and TumourID when PatientRecordID is unmapped
+- Persist learned manual variable mappings across import sessions with table-aware foreign-key mapping
+- Set Record Status (RecS) to 1 by default on import when missing, and update based on check outcome when Do Checks is selected (errors change to 0, warnings keep 1)
+- Fix duplicate key collisions in TUMOUR table during ad-hoc import by ensuring uniqueness of generated TumourID, preserving mapped PatientRecordID, syncing tumour foreign keys, and expanding import cache capacity
 - Converted user instructions and handbook into GitHub-Flavored Markdown in doc/instructions/ with offline image bundling and chapter navigation
 - Added Cancer Registry Completeness Analyzer tool to Tools menu with full offline D3/Tailwind bundling and step-by-step export guidance
 - Migrate version check, release download, and instructions PDF links from legacy IACR URLs to GitHub
@@ -29,6 +51,10 @@ The complete version history for CanReg5 is maintained in [`changelog.txt`](../.
 - Cleaned and consolidated dependency libraries in lib/
 - Cross-platform Table Builder progress reporting for R scripts (macOS, Linux, and Windows)
 - Non-blocking background task execution for Table Builder to prevent GUI freezing
+- Fix crash in Childhood Cancer (ICCC) table generation when data contains only a single sex or missing childhood age groups
+- Fix syntax parse error in PowerPoint slide deck generator and R table builder scripts
+- Update Table Builder to version 1.15
+- Fix patient deduplication blocking, date/number similarity scoring, and duplicate symmetric result pairs
 - Fix chronological date handling in age calculation
 
 ## 5.00.45

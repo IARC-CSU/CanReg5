@@ -6,7 +6,7 @@
 
 ## Copyright
 
-© 2008-2020 International Agency for Research on Cancer World Health
+© 2008-2026 International Agency for Research on Cancer World Health
 Organization All rights reserved.
 
 ## Credits
@@ -187,13 +187,22 @@ Organization All rights reserved.
 
 - CanReg3 and 4: Andy Cooke
 
-## Licenses 
+## Licenses
 
-- The RSSutils library is copyright 2003 Sun Microsystems, Inc. ALL
-  RIGHTS RESERVED
+- **CanReg5:** Licensed under the **GNU General Public License v3.0 (GPLv3)**.
 
-- The Soundex library is copyright 1996-2002 Ian F. Darwin,
-  http://www.darwinsys.com/, ALL RIGHTS RESERVED
+### Bundled Third-Party Libraries & Components
+
+- **Apache License 2.0:** Apache Derby, Apache Batik & XMLGraphics Commons, Apache Xerces / XML-APIs, Apache Commons (`csv`, `dbcp2`, `io`, `lang`, `logging`, `pool2`), Jackson, FlatLaf & FlatLaf IntelliJ Themes, NetBeans `AbsoluteLayout`, and `imgscalr`.
+- **LGPL / MPL:** JFreeChart & JCommon (LGPL), JCalendar (LGPL), Glazed Lists (LGPL / MPL), `juniversalchardet` (MPL / GPL / LGPL), BeansBinding & BSAF (LGPL), and ParadoxDriver (GPL / LGPL).
+- **BSD License:** JGoodies Forms & Looks.
+- **AGPLv3:** iText 5 (`itextpdf`, GPLv3-compatible).
+- **Completeness Analyzer Web Libraries:** D3.js v7 (ISC License) and Tailwind CSS (MIT License).
+- **Bundled R Runtime (in `with-R` distributions):** R (GPLv2 / GPLv3) and bundled CRAN packages under their respective open-source licenses.
+- **Bundled Java 25 Runtime (`5.00.47ALPHA` Windows/macOS installers):** OpenJDK / Azul Zulu built with `jlink` (GPLv2 with Classpath Exception).
+- **Additional `5.00.47ALPHA` Core Libraries:** Apache Commons Codec (Apache 2.0) and Jakarta Transaction API (EPL 2.0).
+- **CanReg5 REST API (`rest-api/`):** Spring Boot & Spring Security (Apache 2.0), Hibernate ORM (LGPL 2.1), H2 Database (MPL 2.0 / EPL 1.0), and `springdoc-openapi` / Swagger UI (Apache 2.0).
+- **Soundex:** The Soundex library is copyright 1996-2002 Ian F. Darwin, http://www.darwinsys.com/, ALL RIGHTS RESERVED.
 
 ---
 

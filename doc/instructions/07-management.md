@@ -160,17 +160,9 @@ password</figcaption>
 
 </div>
 
-Note: “To use the AES algorithm with a key length of 192 or 256, you
-must use unrestricted policy jar files for your JRE. You can obtain
-these files from your Java provider. They might have a name like "Java
-Cryptography Extension (JCE) Unlimited Strength Jurisdiction Policy
-Files." If you specify a non-default key length using the default policy
-jar files, a Java exception occurs.” (Ref:
-<https://db.apache.org/derby/docs/10.9/devguide/cdevcsecure67151.html>)
-Simply download the Java Cryptographic Extension (from
-<https://www.oracle.com/technetwork/java/javase/downloads/jce8-download-2133166.html>
-if you’re using Java 8.), unzip the archive and copy the .jar files to
-the “lib” folder inside your CanReg5 installation.
+With **Java 25**, unlimited-strength AES encryption is built in — you
+no longer need to download separate Java Cryptography Extension (JCE)
+policy files.
 
 #### User manager 
 
@@ -195,6 +187,12 @@ permission level.
 - An Analyst cannot make any changes to the database. Only analysis
   options are available.
 
+- An **API** user (`5.00.47ALPHA`) is dedicated to automated REST API
+  submissions (see Chapter 11). API users authenticate against the
+  CanReg5 REST API, write only to their own isolated holding database
+  (`HOLDING_<registryCode>_<userName>`), and are blocked from logging in
+  to the desktop client.
+
 <div class="center">
 
 <figure id="fig:User-manager">
@@ -209,10 +207,10 @@ data-label="fig:User-manager"></span>User manager</figcaption>
 
 <div class="flushleft">
 
-To add a new user, click “Add user” fill in the user’s login name. This
-will create a default user with registrar permissions. To change this
-select the user and pick a suitable user right level and click “Update
-user”.
+To add a new user, click “Add user” and fill in the user’s login name.
+This creates a new user with default **Analyst** permissions. To change
+this, select the user, pick the appropriate user right level, and click
+“Update user”.
 
 </div>
 
@@ -255,11 +253,47 @@ the program.
 
 Registration number - range start and end.
 
+CanReg5 `5.00.47ALPHA` includes an experimental **Fellegi-Sunter
+probabilistic record linkage** engine alongside the legacy weighted
+`DefaultPersonSearch`:
+
+- **Unsupervised EM parameter estimation:** Estimates match (`m`) and
+  non-match (`u`) probabilities and the prior match rate (`lambda`)
+  directly from your registry data using Expectation-Maximization (EM) —
+  no manual supervised training feedback is required. New or very small
+  registries automatically fall back to curated cancer-registry
+  cold-start priors.
+- **International field comparators:** Supports Jaro-Winkler,
+  Damerau-Levenshtein, phonetic algorithms, and transposed/partial date
+  comparators.
+- **Term-frequency (TF) weighting & missing values:** Rare matching
+  names contribute more evidence than common surnames, and missing or
+  unknown values are treated neutrally (zero weight) instead of
+  penalizing valid partial matches.
+- **Multi-pass disjunctive (`OR`) blocking & dual thresholds:** Faster
+  candidate generation with fewer missed duplicates, separating pairs
+  into a **Clerical review** zone and a high-confidence **Probable
+  match** zone (both remain subject to human registrar confirmation),
+  with per-field match weight breakdowns.
+
 ##### Advanced
 
 Change weights and search variables.
 
 ![image](images/advancedduplicatesearch.png)
+
+##### EM Parameters (`5.00.47ALPHA`)
+
+The new **EM Parameters** tab displays the statistical linkage model:
+
+- **Model Summary:** Model status, prior match rate (`lambda`),
+  clerical review / probable match thresholds, and active term-frequency
+  tables.
+- **Variable EM Probabilities & Log-Likelihood Weights:** Per-variable
+  algorithm, TF flag, `m`/`u` probabilities across comparison levels
+  (`Exact`, `High`, `Low`, `Disagree`), and resulting bit weights.
+- **Multi-Pass Blocking Rules:** Pass/rule name, blocking keys, and
+  maximum bucket cap.
 
 ##### Results
 
@@ -281,8 +315,16 @@ using dd for days, MM for months, and yyyy for year, for example:
 
 #### Look & Feel
 
-You need to restart your CanReg5 system if you change font style or font
-size.
+CanReg5 `5.00.47ALPHA` upgrades **FlatLaf to 3.5.4** for crisp HiDPI
+Swing rendering and adds native **FlatMacLightLaf** / **FlatMacDarkLaf**
+themes alongside **FlatLightLaf**, **FlatDarkLaf**, Solarized, and
+High Contrast themes. Font family selection now uses an editable
+dropdown, and Look & Feel changes can apply live without restarting
+CanReg5. On macOS, CanReg5 integrates with the native screen menu bar,
+Dock icon, **Preferences (`Cmd+,`)**, and safe **Quit (`Cmd+Q`)**.
+
+You need to restart your CanReg5 system if a specific font or platform
+setting prompts you to do so.
 
 ##### Change font
 
@@ -349,11 +391,13 @@ Reminder backup options
 
 ![image](images/options3.png)
 
-Let the program check to see if the latest version of CanReg is
-installed. This will access the internet to find the most recent
-version. You can click “Download latest version” to get the latest
-universal version of CanReg (The zip-file.) or click “View Changelog” to
-see what is new in CanReg.
+Check whether a newer version of CanReg5 is available on **GitHub
+Releases** (<https://github.com/IARC-CSU/CanReg5/releases>). Update
+checks run non-blockingly in the background using semantic version
+comparison so the Options dialog stays responsive. Click **Download
+latest version** to open the GitHub downloads page, or **View
+Changelog** to read release notes dynamically from GitHub (with
+automatic fallback to the local `changelog.txt` when offline).
 
 #### Paths
 

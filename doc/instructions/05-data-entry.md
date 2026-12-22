@@ -672,6 +672,68 @@ If you are starting a new registry then you probably don’t want all new
 names to be set as pending, however, if you have several years of data
 already, then it would be advisable to query names not already known.
 
+### Single-File Flat Tumour Imports & Learned Mappings (5.00.46)
+
+CanReg5 5.00.46 streamlines importing combined flat CSV/TSV files (for example, exports containing patient, tumour, and source columns in a single spreadsheet):
+
+- **Single-file detection:** When only one input file is selected, CanReg5 can detect it automatically and offers a **"Use file for all tables"** button so you do not have to select the same file three times.
+- **Automatic tumour-to-patient linking:** When `PatientRecordID` is not mapped in a flat file, CanReg5 links tumours to patients using the row number and a unique generated `TumourID`, syncing foreign keys across tables to prevent duplicate key collisions.
+- **Persisted variable mappings:** Manual column-to-variable mappings learned during import are saved across sessions (with table-aware foreign-key mapping).
+- **Progress reporting:** All table progress bars (Patients, Tumours, Sources) and the Overall progress bar consistently reach 100% on completion, even if one or more tables are skipped.
+
+### Holding Database & Ad-Hoc Analysis Mode (5.00.45)
+
+- **Holding database staging:** Imports staged in a holding database keep unverified records separated from the main production database. Registrars can promote reviewed batches into the main database using improved batch transactions, statement caching, and a background progress dialog (updating existing records without creating duplicates and properly removing promoted holding records).
+- **Ad-hoc analysis mode:** Designed for quick exploratory checking and reporting on external files without altering the production registry. In Ad-hoc mode, holding-database-only controls ("Move Into Main DB", "Delete Holding DB", "Select All Records") and the Max Lines box are hidden.
+
+### Record Status (`RecS`) & Quality Check Defaults (5.00.46)
+
+- **Default Record Status:** When `RecS` is missing during import, CanReg5 sets it to `1` by default. When **Do Checks** is selected, records with validation errors are updated to `0`, while records with warnings only keep `1`.
+- **Age vs. Birth Date vs. Incidence Date:** A 1-year discrepancy between age, birth date, and incidence date is flagged as a **Query (warning)** rather than an **Invalid (error)** across all registry modules and Ad-hoc analysis.
+
+### Single-File Flat Tumour Imports & Learned Mappings (5.00.46)
+
+CanReg5 5.00.46 streamlines importing combined flat CSV/TSV files (for example, exports containing patient, tumour, and source columns in a single spreadsheet):
+
+- **Single-file detection:** When only one input file is selected, CanReg5 can detect it automatically and offers a **"Use file for all tables"** button so you do not have to select the same file three times.
+- **Automatic tumour-to-patient linking:** When `PatientRecordID` is not mapped in a flat file, CanReg5 links tumours to patients using the row number and a unique generated `TumourID`, syncing foreign keys across tables to prevent duplicate key collisions.
+- **Persisted variable mappings:** Manual column-to-variable mappings learned during import are saved across sessions (with table-aware foreign-key mapping).
+- **Progress reporting:** All table progress bars (Patients, Tumours, Sources) and the Overall progress bar consistently reach 100% on completion, even if one or more tables are skipped.
+
+### Holding Databases (Staging & Review)
+
+A **Holding Database** is a separate, isolated staging database attached to your CanReg5 registry. It lets you import, validate, review, and correct incoming batches of records (from hospital exports, pathology labs, death certificates, or automated submissions) **without modifying the main production registry database** until a registrar or supervisor approves them.
+
+#### Creating and Importing into a Holding Database
+
+1. Open the file importer (**File -> Import File(s)**).
+2. Choose your CSV/TSV file(s), map variables, and configure check options.
+3. On the options step, tick **Import into Holding DB**.
+4. Run the import. All imported records are written into a new holding database rather than directly into the main database.
+
+#### Reviewing Holding Databases
+
+1. Click **Holding Databases** on the main toolbar (or menu) to view the list of available holding databases for the current registry. *(If none exist, CanReg5 displays `(There are no holding databases)`.)*
+2. Select a holding database to open it in the browser.
+3. Inspect, edit, and validate records just as you would in the main database—changes remain isolated inside the holding database.
+
+#### Promoting Records into the Main Database
+
+1. In the holding database browser, select the individual records you want to promote—or tick **Select All Records** to select the entire batch.
+2. Click **Move Into Main DB**.
+3. CanReg5 promotes the selected records in the background using **batch transactions** and **statement caching**, displaying a progress dialog:
+   - Existing records are updated cleanly without creating duplicates.
+   - Successfully promoted records are removed from the holding database so the same record is not promoted twice.
+
+#### Deleting a Holding Database
+
+When a batch is finished or no longer needed, open it in the browser and click **Delete Holding DB** to permanently remove that holding database and any remaining unpromoted records inside it.
+
+### Record Status (`RecS`) & Quality Check Defaults (5.00.46)
+
+- **Default Record Status:** When `RecS` is missing during import, CanReg5 sets it to `1` by default. When **Do Checks** is selected, records with validation errors are updated to `0`, while records with warnings only keep `1`.
+- **Age vs. Birth Date vs. Incidence Date:** A 1-year discrepancy between age, birth date, and incidence date is flagged as a **Query (warning)** rather than an **Invalid (error)** across all registry modules and Ad-hoc analysis.
+
 ---
 
 *[← Previous: 4. Start & Navigation](04-start.md) | [Table of Contents](README.md) | [Next: 6. Analysis & Reports →](06-analysis.md)*

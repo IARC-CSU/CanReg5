@@ -273,18 +273,23 @@ class="toc-section-number">1</span> 1. What is CanReg?</a></li>
 id="toc-software-installation"><span class="toc-section-number">2</span>
 2. Software Installation</a>
 <ul>
-<li><a href="#install-a-recent-java-runtime-environment"
-id="toc-install-a-recent-java-runtime-environment"><span
-class="toc-section-number">2.1</span> Install a recent Java Runtime
-Environment</a></li>
-<li><a href="#install-canreg5" id="toc-install-canreg5"><span
-class="toc-section-number">2.2</span> Install CanReg5</a></li>
+<li><a href="#do-you-need-to-install-java"
+id="toc-do-you-need-to-install-java"><span
+class="toc-section-number">2.1</span> Do You Need to Install
+Java?</a></li>
+<li><a href="#download-packages-overview"
+id="toc-download-packages-overview"><span
+class="toc-section-number">2.2</span> Download Packages
+Overview</a></li>
+<li><a href="#java-25-platform-benefits"
+id="toc-java-25-platform-benefits"><span
+class="toc-section-number">2.3</span> Java 25 Platform Benefits</a></li>
 <li><a href="#recommended-third-party-tools"
 id="toc-recommended-third-party-tools"><span
-class="toc-section-number">2.3</span> Recommended Third Party
-tools</a></li>
-<li><a href="#un-install-canreg5" id="toc-un-install-canreg5"><span
-class="toc-section-number">2.4</span> Un-install CanReg5</a></li>
+class="toc-section-number">2.4</span> Recommended Third-Party
+Tools</a></li>
+<li><a href="#uninstalling-canreg5" id="toc-uninstalling-canreg5"><span
+class="toc-section-number">2.5</span> Uninstalling CanReg5</a></li>
 </ul></li>
 <li><a href="#first-launch" id="toc-first-launch"><span
 class="toc-section-number">3</span> 3. First Launch</a></li>
@@ -325,6 +330,18 @@ class="toc-section-number">7.2</span> Table builder</a></li>
 <li><a href="#frequency-distributions"
 id="toc-frequency-distributions"><span
 class="toc-section-number">7.3</span> Frequency distributions</a></li>
+<li><a href="#ad-hoc-analysis-standalone-external-data-analysis"
+id="toc-ad-hoc-analysis-standalone-external-data-analysis"><span
+class="toc-section-number">7.4</span> Ad-Hoc Analysis (Standalone
+External Data Analysis)</a></li>
+<li><a href="#cancer-registry-completeness-analyzer-5.00.46"
+id="toc-cancer-registry-completeness-analyzer-5.00.46"><span
+class="toc-section-number">7.5</span> Cancer Registry Completeness
+Analyzer (5.00.46)</a></li>
+<li><a href="#table-builder-reporting-improvements-5.00.46"
+id="toc-table-builder-reporting-improvements-5.00.46"><span
+class="toc-section-number">7.6</span> Table Builder &amp; Reporting
+Improvements (5.00.46)</a></li>
 </ul></li>
 <li><a href="#management-quality-control"
 id="toc-management-quality-control"><span
@@ -386,10 +403,14 @@ id="toc-advanced-database-management"><span
 class="toc-section-number">13</span> 11. Advanced Database
 Management</a>
 <ul>
-<li><a href="#the-system-definition-file-the-xml-file"
-id="toc-the-system-definition-file-the-xml-file"><span
-class="toc-section-number">13.1</span> The System definition file (the
-XML file)</a></li>
+<li><a href="#the-system-definition-file-person-search"
+id="toc-the-system-definition-file-person-search"><span
+class="toc-section-number">13.1</span> The System Definition File &amp;
+Person Search</a></li>
+<li><a href="#canreg5-rest-api-programmatic-e-reporting-5.00.47alpha"
+id="toc-canreg5-rest-api-programmatic-e-reporting-5.00.47alpha"><span
+class="toc-section-number">13.2</span> CanReg5 REST API (Programmatic
+E-Reporting) (<code>5.00.47ALPHA</code>)</a></li>
 </ul></li>
 <li><a href="#technical-details-on-the-table-builder"
 id="toc-technical-details-on-the-table-builder"><span
@@ -569,69 +590,253 @@ class="sourceCode xml"><code class="sourceCode xml"><span id="cb1-1"><a href="#c
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>&lt;/<span class="kw">log</span>&gt;</span></code></pre></div>
 <h1 data-number="2" id="software-installation"><span
 class="header-section-number">2</span> 2. Software Installation</h1>
-<h2 data-number="2.1"
-id="install-a-recent-java-runtime-environment"><span
-class="header-section-number">2.1</span> Install a recent Java Runtime
-Environment</h2>
-<p>Before you install and run CanReg5 for the first time it is
-recommended that you install the latest Java 8 Runtime Environment (July
-2017: Version 8 Update 144 ) You can get that from here: <a
-href="http://java.com/en/download/manual.jsp"
-class="uri">http://java.com/en/download/manual.jsp</a></p>
-<h2 data-number="2.2" id="install-canreg5"><span
-class="header-section-number">2.2</span> Install CanReg5</h2>
-<p>CanReg5 is compatible with most major operating systems and the
-default distribution of CanReg is simply a zip-archive.</p>
-<h3 data-number="2.2.1" id="from-canreg5.zip"><span
-class="header-section-number">2.2.1</span> From CanReg5.zip</h3>
-<p>To install it simply extract the content to a new folder, for example
-on your desktop. (It is important to keep the same directory structure
-as inside the zip-file.)</p>
-<p>If you have tools like 7-zip or WinRar installed it is just a matter
-of copying/moving the zip-file to the folder you want CanReg to reside,
-right-clicking it and choose “Extract here…”</p>
-<h3 data-number="2.2.2" id="from-canreg5-setup.zip-windows-only"><span
-class="header-section-number">2.2.2</span> From CanReg5-Setup.zip
-(Windows only)</h3>
-<p>An alternative way to install CanReg is by running the
-CanReg5-Setup.exe from within CanReg5-Setup.zip. This is a standard
-windows installer that will install CanReg5 in your “Program Files”
-folder (by default). It is just a matter of clicking “next” ,”next”,
-“next” etc.</p>
-<h2 data-number="2.3" id="recommended-third-party-tools"><span
-class="header-section-number">2.3</span> Recommended Third Party
-tools</h2>
-<p>It is recommended that you also install the following third party
-software:</p>
-<h3 data-number="2.3.1" id="any-post-script-viewer"><span
-class="header-section-number">2.3.1</span> Any post script viewer</h3>
-<p>CanReg can produce tables in the post script format. To view these
-you need a post script viewer like GhostView. (See
-<a href="#subsec:PostScript-Viewer" data-reference-type="ref"
-data-reference="subsec:PostScript-Viewer">[subsec:PostScript-Viewer]</a>.)</p>
-<h3 data-number="2.3.2" id="r"><span
-class="header-section-number">2.3.2</span> R</h3>
-<p>Some of the more advanced analytical features in CanReg relies on the
-free software called R. Please install this if you need to use that
-functionality. (See <a href="#subsec:R" data-reference-type="ref"
-data-reference="subsec:R">[subsec:R]</a>.) As of version 5.00.31,
-CanReg5 has a built in offline R package installer that can be installed
-in parallell with CanReg5 and called from CanReg5 using the menu option
-“Tools”-&gt;”Install R packages”. (This is only visible if you have
-installed the R package installer.)</p>
-<h2 data-number="2.4" id="un-install-canreg5"><span
-class="header-section-number">2.4</span> Un-install CanReg5</h2>
-<p>If you wish to un-install CanReg5, delete the following folders (or
-rename if you have anything valuable in them):<br />
-.CanRegClient and .CanRegServer in your user folder.</p>
-<p>(On Windows you can get to your user folder by pressing Windows Key +
-R and then entering %UserProfile% and click OK. See <a
-href="http://en.wikipedia.org/wiki/Home_directory"
-class="uri">http://en.wikipedia.org/wiki/Home_directory</a> for more
-information.)</p>
-<p>Afterwards you can delete the folder from
-<a href="#subsec:Install-CanReg5" data-reference-type="ref"
-data-reference="subsec:Install-CanReg5">[subsec:Install-CanReg5]</a>.</p>
+<blockquote>
+<p><strong>Experimental Alpha Notice
+(<code>5.00.47ALPHA</code>):</strong> CanReg5 5.00.47ALPHA is an early
+preview release (earlier than Beta) that upgrades the platform to
+<strong>Java 25 LTS</strong> and <strong>Apache Derby
+10.17.1.0</strong>. <strong>Always test on a backup copy of your
+registry database</strong> — database upgrades may not be
+backward-compatible with CanReg5 5.00.46 / Java 8.</p>
+</blockquote>
+<h2 data-number="2.1" id="do-you-need-to-install-java"><span
+class="header-section-number">2.1</span> Do You Need to Install
+Java?</h2>
+<p><strong>It depends on which package you download:</strong></p>
+<ul>
+<li><strong>Installers (<code>CanReg5-Setup.zip</code>,
+<code>CanReg5-with-R-Setup.zip</code>,
+<code>CanReg5-macOS.dmg</code>):</strong> <strong>No separate Java
+installation is required.</strong> Each installer embeds a slim, custom
+Java 25 runtime built with <code>jlink</code>, so CanReg5 runs
+completely self-contained on any supported 64-bit OS.</li>
+<li><strong>Portable ZIP distributions
+(<code>CanReg5-Windows.zip</code>,
+<code>CanReg5-Windows-with-R.zip</code>, <code>CanReg5-macOS.zip</code>,
+<code>CanReg5-Linux.zip</code>):</strong> These are lightweight (~30–33
+MB) app-only archives and <strong>require a 64-bit Java 25+ Runtime
+Environment</strong> installed on your system. (Launchers automatically
+prefer a local <code>./jre</code> folder if present, then fall back to
+system Java 25+.)</li>
+</ul>
+<blockquote>
+<p><strong>64-Bit OS Requirement:</strong> Java 25 no longer supports
+32-bit Windows. CanReg5 5.00.47ALPHA requires a 64-bit Windows, macOS,
+or Linux operating system.</p>
+</blockquote>
+<h2 data-number="2.2" id="download-packages-overview"><span
+class="header-section-number">2.2</span> Download Packages Overview</h2>
+<p>Official releases are published on GitHub Releases: <a
+href="https://github.com/IARC-CSU/CanReg5/releases"
+class="uri">https://github.com/IARC-CSU/CanReg5/releases</a></p>
+<table style="width:99%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>Package</th>
+<th>Approx. Size</th>
+<th>Platform</th>
+<th>Java 25 Bundled?</th>
+<th>R Bundled?</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CanReg5-Setup.zip</code></td>
+<td>~70 MB</td>
+<td>Windows (64-bit)</td>
+<td><strong>Yes</strong> (no separate install)</td>
+<td>No</td>
+<td>Inno Setup installer (<code>CanReg5-Setup.exe</code>) with custom
+<code>jlink</code> Java 25 runtime.</td>
+</tr>
+<tr>
+<td><code>CanReg5-with-R-Setup.zip</code></td>
+<td>~260 MB</td>
+<td>Windows (64-bit)</td>
+<td><strong>Yes</strong> (no separate install)</td>
+<td><strong>Yes</strong></td>
+<td>Inno Setup installer with Java 25 runtime, standalone R runtime, and
+offline R packages for zero-internet setups.</td>
+</tr>
+<tr>
+<td><code>CanReg5-macOS.dmg</code></td>
+<td>~81 MB</td>
+<td>macOS</td>
+<td><strong>Yes</strong> (no separate install)</td>
+<td>No</td>
+<td>Drag-and-drop disk image embedding a custom <code>jlink</code> Java
+25 runtime inside <code>CanReg5.app</code>.</td>
+</tr>
+<tr>
+<td><code>CanReg5-Windows.zip</code></td>
+<td>~30 MB</td>
+<td>Windows (64-bit)</td>
+<td>No (needs Java 25+)</td>
+<td>No</td>
+<td>Lightweight portable archive (<code>CanReg.jar</code>,
+<code>lib/</code>, <code>conf/</code>, 64-bit <code>CanReg.exe</code>,
+<code>CanReg.bat</code>, PDF manual).</td>
+</tr>
+<tr>
+<td><code>CanReg5-Windows-with-R.zip</code></td>
+<td>~220 MB</td>
+<td>Windows (64-bit)</td>
+<td>No (needs Java 25+)</td>
+<td><strong>Yes</strong></td>
+<td>Portable Windows archive including standalone R runtime and offline
+R packages.</td>
+</tr>
+<tr>
+<td><code>CanReg5-macOS.zip</code></td>
+<td>~33 MB</td>
+<td>macOS</td>
+<td>No (needs Java 25+)</td>
+<td>No</td>
+<td>Lightweight <code>CanReg5.app</code> bundle without bundled
+Java.</td>
+</tr>
+<tr>
+<td><code>CanReg5-Linux.zip</code></td>
+<td>~30 MB</td>
+<td>Linux (64-bit)</td>
+<td>No (needs Java 25+)</td>
+<td>No</td>
+<td>Lightweight portable archive with <code>CanReg.sh</code>
+launcher.</td>
+</tr>
+<tr>
+<td><code>CanReg5-RestAPI-&lt;version&gt;.jar</code></td>
+<td>~80 MB</td>
+<td>Cross-platform</td>
+<td>No (needs Java 25+ or Docker)</td>
+<td>No</td>
+<td>Standalone HTTP REST API server JAR for programmatic e-reporting
+(see Chapter 11).</td>
+</tr>
+<tr>
+<td><code>CanReg5-Instructions.pdf</code></td>
+<td>~1 MB</td>
+<td>All</td>
+<td>—</td>
+<td>—</td>
+<td>Standalone offline PDF copy of this handbook (also bundled inside
+distributions).</td>
+</tr>
+</tbody>
+</table>
+<h3 data-number="2.2.1"
+id="why-are-the-installers-larger-than-the-portable-zips"><span
+class="header-section-number">2.2.1</span> Why Are the Installers Larger
+Than the Portable ZIPs?</h3>
+<p>The portable ZIPs contain only CanReg5 itself (~30–33 MB). The
+self-contained installers add:</p>
+<ul>
+<li><strong>+~40–48 MB</strong> for the slim, custom <code>jlink</code>
+Java 25 runtime (16 required JDK modules with debug info stripped and
+zip-6 compression; <code>.dmg</code> is slightly larger than Windows
+Setup because Inno Setup uses heavier LZMA2 compression).</li>
+<li><strong>+~190 MB</strong> in <code>CanReg5-with-R-Setup.zip</code>
+for the standalone Windows R runtime and pre-downloaded offline R
+package binaries.</li>
+</ul>
+<h3 data-number="2.2.2"
+id="installing-from-an-installer-recommended"><span
+class="header-section-number">2.2.2</span> Installing from an Installer
+(Recommended)</h3>
+<ul>
+<li><strong>Windows (<code>CanReg5-Setup.zip</code> or
+<code>CanReg5-with-R-Setup.zip</code>):</strong> Unzip the download, run
+<code>CanReg5-Setup.exe</code> (or
+<code>CanReg5-with-R-Setup.exe</code>), and follow the wizard. Supports
+non-admin per-user installation fallback and in-place upgrades.</li>
+<li><strong>macOS (<code>CanReg5-macOS.dmg</code>):</strong> Open the
+disk image and drag <code>CanReg5.app</code> into
+<strong>Applications</strong>.</li>
+</ul>
+<h3 data-number="2.2.3"
+id="installing-from-a-portable-zip-archive"><span
+class="header-section-number">2.2.3</span> Installing from a Portable
+ZIP Archive</h3>
+<ol type="1">
+<li>Ensure a <strong>64-bit Java 25+</strong> runtime (for example, Azul
+Zulu 25 or Eclipse Temurin 25) is installed.</li>
+<li>Extract the entire ZIP archive into a dedicated folder,
+<strong>preserving the internal directory structure</strong>.</li>
+<li>Launch using <code>CanReg.exe</code> / <code>CanReg.bat</code>
+(Windows), <code>CanReg5.app</code> (macOS), or <code>CanReg.sh</code>
+(Linux).</li>
+</ol>
+<h2 data-number="2.3" id="java-25-platform-benefits"><span
+class="header-section-number">2.3</span> Java 25 Platform Benefits</h2>
+<ul>
+<li><strong>Automatic HiDPI Swing scaling</strong> on modern
+high-resolution Windows and Linux displays.</li>
+<li><strong>UTF-8 default encoding across all operating
+systems</strong>, eliminating Windows code-page corruption of accented
+or non-Latin patient names during CSV imports and exports.</li>
+<li><strong>Unlimited-strength AES encryption built in</strong> — no
+separate JCE policy JAR downloads are needed for database
+encryption.</li>
+<li><strong>Native Apple Silicon (<code>arm64</code>) and macOS
+integration</strong> (screen menu bar, Dock icon, <code>Cmd+,</code>
+Preferences, and safe <code>Cmd+Q</code> quit handling).</li>
+<li><strong>Upgraded core libraries:</strong> Apache Derby 10.17.1.0,
+FlatLaf 3.5.4, Apache Batik 1.18, Jackson 2.18.3, JFreeChart 1.5.5, and
+updated Apache Commons libraries.</li>
+</ul>
+<h2 data-number="2.4" id="recommended-third-party-tools"><span
+class="header-section-number">2.4</span> Recommended Third-Party
+Tools</h2>
+<h3 data-number="2.4.1" id="r-and-offline-r-packages"><span
+class="header-section-number">2.4.1</span> R and Offline R Packages</h3>
+<p>Advanced analytical features and Table Builder reports rely on
+<strong>R</strong>.</p>
+<ul>
+<li>On Windows, the <strong>with-R</strong> distributions
+(<code>CanReg5-with-R-Setup.zip</code> and
+<code>CanReg5-Windows-with-R.zip</code>) include both R and
+pre-downloaded offline R packages.</li>
+<li>Bundled offline R packages (<code>.zip</code>) are
+<strong>automatically installed</strong> when missing into
+<strong>R-version-isolated user library directories</strong> (preventing
+collisions with older pre-R 4.0.0 packages). Stale pre-R 4.0.0 packages
+are automatically detected, purged from the CanReg5 user library, and
+excluded from <code>.libPaths()</code>.</li>
+<li>You can also run <strong>Tools -&gt; Install R packages</strong>
+manually when offline package archives are present.</li>
+</ul>
+<h3 data-number="2.4.2" id="postscript-pdf-viewer"><span
+class="header-section-number">2.4.2</span> PostScript / PDF Viewer</h3>
+<p>CanReg5 can export tables as PDF, DOCX, PPTX, HTML, and PostScript.
+For PostScript files on Windows, install Ghostscript and a compatible
+viewer if needed.</p>
+<h2 data-number="2.5" id="uninstalling-canreg5"><span
+class="header-section-number">2.5</span> Uninstalling CanReg5</h2>
+<p>To remove CanReg5 completely:</p>
+<ol type="1">
+<li>Back up any registry databases or exported data you want to
+keep.</li>
+<li>Delete (or rename) the configuration and database folders in your
+user home directory:
+<ul>
+<li><code>.CanRegClient</code></li>
+<li><code>.CanRegServer</code> <em>(On Windows, press <strong>Win +
+R</strong>, enter <code>%UserProfile%</code>, and press OK. On
+macOS/Linux, these hidden folders are in <code>~/</code>.)</em></li>
+</ul></li>
+<li>Remove the application folder where CanReg5 was extracted or
+installed (or use Windows <strong>Add or remove programs</strong> for
+Inno Setup installations).</li>
+</ol>
 <h1 data-number="3" id="first-launch"><span
 class="header-section-number">3</span> 3. First Launch</h1>
 <h3 data-number="3.0.1" id="run-canreg5"><span
@@ -1606,6 +1811,161 @@ wish all NEW names to be set as pending.</p>
 new names to be set as pending, however, if you have several years of
 data already, then it would be advisable to query names not already
 known.</p>
+<h3 data-number="6.5.4"
+id="single-file-flat-tumour-imports-learned-mappings-5.00.46"><span
+class="header-section-number">6.5.4</span> Single-File Flat Tumour
+Imports &amp; Learned Mappings (5.00.46)</h3>
+<p>CanReg5 5.00.46 streamlines importing combined flat CSV/TSV files
+(for example, exports containing patient, tumour, and source columns in
+a single spreadsheet):</p>
+<ul>
+<li><strong>Single-file detection:</strong> When only one input file is
+selected, CanReg5 can detect it automatically and offers a <strong>“Use
+file for all tables”</strong> button so you do not have to select the
+same file three times.</li>
+<li><strong>Automatic tumour-to-patient linking:</strong> When
+<code>PatientRecordID</code> is not mapped in a flat file, CanReg5 links
+tumours to patients using the row number and a unique generated
+<code>TumourID</code>, syncing foreign keys across tables to prevent
+duplicate key collisions.</li>
+<li><strong>Persisted variable mappings:</strong> Manual
+column-to-variable mappings learned during import are saved across
+sessions (with table-aware foreign-key mapping).</li>
+<li><strong>Progress reporting:</strong> All table progress bars
+(Patients, Tumours, Sources) and the Overall progress bar consistently
+reach 100% on completion, even if one or more tables are skipped.</li>
+</ul>
+<h3 data-number="6.5.5"
+id="holding-database-ad-hoc-analysis-mode-5.00.45"><span
+class="header-section-number">6.5.5</span> Holding Database &amp; Ad-Hoc
+Analysis Mode (5.00.45)</h3>
+<ul>
+<li><strong>Holding database staging:</strong> Imports staged in a
+holding database keep unverified records separated from the main
+production database. Registrars can promote reviewed batches into the
+main database using improved batch transactions, statement caching, and
+a background progress dialog (updating existing records without creating
+duplicates and properly removing promoted holding records).</li>
+<li><strong>Ad-hoc analysis mode:</strong> Designed for quick
+exploratory checking and reporting on external files without altering
+the production registry. In Ad-hoc mode, holding-database-only controls
+(“Move Into Main DB”, “Delete Holding DB”, “Select All Records”) and the
+Max Lines box are hidden.</li>
+</ul>
+<h3 data-number="6.5.6"
+id="record-status-recs-quality-check-defaults-5.00.46"><span
+class="header-section-number">6.5.6</span> Record Status
+(<code>RecS</code>) &amp; Quality Check Defaults (5.00.46)</h3>
+<ul>
+<li><strong>Default Record Status:</strong> When <code>RecS</code> is
+missing during import, CanReg5 sets it to <code>1</code> by default.
+When <strong>Do Checks</strong> is selected, records with validation
+errors are updated to <code>0</code>, while records with warnings only
+keep <code>1</code>.</li>
+<li><strong>Age vs. Birth Date vs. Incidence Date:</strong> A 1-year
+discrepancy between age, birth date, and incidence date is flagged as a
+<strong>Query (warning)</strong> rather than an <strong>Invalid
+(error)</strong> across all registry modules and Ad-hoc analysis.</li>
+</ul>
+<h3 data-number="6.5.7"
+id="single-file-flat-tumour-imports-learned-mappings-5.00.46-1"><span
+class="header-section-number">6.5.7</span> Single-File Flat Tumour
+Imports &amp; Learned Mappings (5.00.46)</h3>
+<p>CanReg5 5.00.46 streamlines importing combined flat CSV/TSV files
+(for example, exports containing patient, tumour, and source columns in
+a single spreadsheet):</p>
+<ul>
+<li><strong>Single-file detection:</strong> When only one input file is
+selected, CanReg5 can detect it automatically and offers a <strong>“Use
+file for all tables”</strong> button so you do not have to select the
+same file three times.</li>
+<li><strong>Automatic tumour-to-patient linking:</strong> When
+<code>PatientRecordID</code> is not mapped in a flat file, CanReg5 links
+tumours to patients using the row number and a unique generated
+<code>TumourID</code>, syncing foreign keys across tables to prevent
+duplicate key collisions.</li>
+<li><strong>Persisted variable mappings:</strong> Manual
+column-to-variable mappings learned during import are saved across
+sessions (with table-aware foreign-key mapping).</li>
+<li><strong>Progress reporting:</strong> All table progress bars
+(Patients, Tumours, Sources) and the Overall progress bar consistently
+reach 100% on completion, even if one or more tables are skipped.</li>
+</ul>
+<h3 data-number="6.5.8" id="holding-databases-staging-review"><span
+class="header-section-number">6.5.8</span> Holding Databases (Staging
+&amp; Review)</h3>
+<p>A <strong>Holding Database</strong> is a separate, isolated staging
+database attached to your CanReg5 registry. It lets you import,
+validate, review, and correct incoming batches of records (from hospital
+exports, pathology labs, death certificates, or automated submissions)
+<strong>without modifying the main production registry database</strong>
+until a registrar or supervisor approves them.</p>
+<h4 data-number="6.5.8.1"
+id="creating-and-importing-into-a-holding-database"><span
+class="header-section-number">6.5.8.1</span> Creating and Importing into
+a Holding Database</h4>
+<ol type="1">
+<li>Open the file importer (<strong>File -&gt; Import
+File(s)</strong>).</li>
+<li>Choose your CSV/TSV file(s), map variables, and configure check
+options.</li>
+<li>On the options step, tick <strong>Import into Holding
+DB</strong>.</li>
+<li>Run the import. All imported records are written into a new holding
+database rather than directly into the main database.</li>
+</ol>
+<h4 data-number="6.5.8.2" id="reviewing-holding-databases"><span
+class="header-section-number">6.5.8.2</span> Reviewing Holding
+Databases</h4>
+<ol type="1">
+<li>Click <strong>Holding Databases</strong> on the main toolbar (or
+menu) to view the list of available holding databases for the current
+registry. <em>(If none exist, CanReg5 displays
+<code>(There are no holding databases)</code>.)</em></li>
+<li>Select a holding database to open it in the browser.</li>
+<li>Inspect, edit, and validate records just as you would in the main
+database—changes remain isolated inside the holding database.</li>
+</ol>
+<h4 data-number="6.5.8.3"
+id="promoting-records-into-the-main-database"><span
+class="header-section-number">6.5.8.3</span> Promoting Records into the
+Main Database</h4>
+<ol type="1">
+<li>In the holding database browser, select the individual records you
+want to promote—or tick <strong>Select All Records</strong> to select
+the entire batch.</li>
+<li>Click <strong>Move Into Main DB</strong>.</li>
+<li>CanReg5 promotes the selected records in the background using
+<strong>batch transactions</strong> and <strong>statement
+caching</strong>, displaying a progress dialog:
+<ul>
+<li>Existing records are updated cleanly without creating
+duplicates.</li>
+<li>Successfully promoted records are removed from the holding database
+so the same record is not promoted twice.</li>
+</ul></li>
+</ol>
+<h4 data-number="6.5.8.4" id="deleting-a-holding-database"><span
+class="header-section-number">6.5.8.4</span> Deleting a Holding
+Database</h4>
+<p>When a batch is finished or no longer needed, open it in the browser
+and click <strong>Delete Holding DB</strong> to permanently remove that
+holding database and any remaining unpromoted records inside it.</p>
+<h3 data-number="6.5.9"
+id="record-status-recs-quality-check-defaults-5.00.46-1"><span
+class="header-section-number">6.5.9</span> Record Status
+(<code>RecS</code>) &amp; Quality Check Defaults (5.00.46)</h3>
+<ul>
+<li><strong>Default Record Status:</strong> When <code>RecS</code> is
+missing during import, CanReg5 sets it to <code>1</code> by default.
+When <strong>Do Checks</strong> is selected, records with validation
+errors are updated to <code>0</code>, while records with warnings only
+keep <code>1</code>.</li>
+<li><strong>Age vs. Birth Date vs. Incidence Date:</strong> A 1-year
+discrepancy between age, birth date, and incidence date is flagged as a
+<strong>Query (warning)</strong> rather than an <strong>Invalid
+(error)</strong> across all registry modules and Ad-hoc analysis.</li>
+</ul>
 <h1 data-number="7" id="analysis-reports"><span
 class="header-section-number">7</span> 6. Analysis &amp; Reports</h1>
 <h2 data-number="7.1" id="export-data"><span
@@ -1963,6 +2323,159 @@ class="header-section-number">7.3.1</span> Pivot tables</h3>
 CanReg5 also saves a pivot table based on the data in the table. Here’s
 an example with the sex variable:</p>
 <p><img src="images/pivot-table.png" alt="image" /></p>
+<h2 data-number="7.4"
+id="ad-hoc-analysis-standalone-external-data-analysis"><span
+class="header-section-number">7.4</span> Ad-Hoc Analysis (Standalone
+External Data Analysis)</h2>
+<p><strong>Ad-Hoc Analysis</strong> lets you use CanReg5’s quality
+checks, browser, population editor, and Table Builder to analyze
+external datasets <strong>without creating or touching a production
+registry database</strong>. It is ideal for quick data assessments,
+training exercises, or one-off analyses of CSV/TSV files received from
+partner institutions.</p>
+<p>To launch it, click <strong>Ad-Hoc Analysis</strong> on the welcome
+screen (or open it from the main application menu).</p>
+<h3 data-number="7.4.1" id="step-1-ad-hoc-database-configuration"><span
+class="header-section-number">7.4.1</span> Step 1: Ad-Hoc Database
+Configuration</h3>
+<ul>
+<li><strong>Create a new Database:</strong> Define a temporary registry
+code and start with a fresh, isolated Ad-Hoc database.</li>
+<li><strong>Choose an existing Ad-Hoc Database:</strong> Re-open a
+previously created Ad-Hoc database. CanReg5 asks for confirmation and
+reminds you that any previously imported records are still present.</li>
+<li><strong>Delete Selected Database:</strong> Permanently delete an
+Ad-Hoc database and all its records when you are finished.</li>
+</ul>
+<h3 data-number="7.4.2"
+id="step-2-import-browse-and-population-configuration"><span
+class="header-section-number">7.4.2</span> Step 2: Import, Browse and
+Population Configuration</h3>
+<p>The Ad-Hoc wizard organizes the full workflow into four tabs:</p>
+<ol type="1">
+<li><strong>Database Structure:</strong> Review or adjust the variable
+definitions matching your external dataset.</li>
+<li><strong>Import Files:</strong> Load CSV/TSV files (including
+combined single-file flat exports using the <strong>“Use file for all
+tables”</strong> option). If you select files but move on before
+clicking <strong>Import Files</strong>, CanReg5 prompts you to import
+them first.
+<ul>
+<li>Because Ad-Hoc databases are standalone (not linked to a production
+registry), holding-database-only controls (<strong>Move Into Main
+DB</strong>, <strong>Delete Holding DB</strong>, <strong>Select All
+Records</strong>) and the <strong>Max Lines</strong> box are
+automatically hidden.</li>
+<li>Quality checks run with the same defaults as standard imports
+(<code>RecS=1</code> when missing, set to <code>0</code> on validation
+errors; 1-year age discrepancies reported as
+<strong>Query/warning</strong> rather than
+<strong>Invalid/error</strong>).</li>
+</ul></li>
+<li><strong>Population Datasets:</strong> Add or import population
+denominators required for calculating incidence rates (CR, ASR,
+etc.).</li>
+<li><strong>Browse/Edit:</strong> Inspect, filter, and edit the imported
+records directly inside the Ad-Hoc database.</li>
+</ol>
+<p>Once both <strong>incidence data</strong> and <strong>population
+data</strong> are loaded, click <strong>Table Builder</strong> to
+generate standard CanReg5 incidence tables, charts, and reports.</p>
+<h3 data-number="7.4.3" id="holding-database-vs.-ad-hoc-analysis"><span
+class="header-section-number">7.4.3</span> Holding Database vs. Ad-Hoc
+Analysis</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Holding Database</th>
+<th>Ad-Hoc Analysis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Purpose</strong></td>
+<td>Stage, review, and approve incoming batches before adding them to
+the main registry.</td>
+<td>Analyze external CSV/TSV files independently without affecting any
+production registry.</td>
+</tr>
+<tr>
+<td><strong>Linked to main registry</strong></td>
+<td>Yes — created under a production registry.</td>
+<td>No — completely standalone temporary database.</td>
+</tr>
+<tr>
+<td><strong>Promotion controls</strong></td>
+<td>Shows <strong>Select All Records</strong>, <strong>Move Into Main
+DB</strong>, and <strong>Delete Holding DB</strong>.</td>
+<td>Hidden (not applicable).</td>
+</tr>
+<tr>
+<td><strong>Best suited for</strong></td>
+<td>Routine hospital/lab imports and quality review workflows.</td>
+<td>One-off datasets, workshops, exploratory checks, and external
+reports.</td>
+</tr>
+</tbody>
+</table>
+<h2 data-number="7.5"
+id="cancer-registry-completeness-analyzer-5.00.46"><span
+class="header-section-number">7.5</span> Cancer Registry Completeness
+Analyzer (5.00.46)</h2>
+<p>CanReg5 5.00.46 introduces the <strong>Cancer Registry Completeness
+Analyzer</strong> under <strong>Tools -&gt; Completeness
+Analyzer</strong>. It opens a self-contained, offline browser-based
+visualization (D3 and Tailwind bundled locally) to assess registrations
+by source and month.</p>
+<blockquote>
+<p><strong>Privacy Notice:</strong> All analysis runs <strong>100%
+locally in your web browser</strong>. Your CSV/TSV file is never
+uploaded to any external server and never leaves your computer.</p>
+</blockquote>
+<h3 data-number="7.5.1" id="supported-input-formats"><span
+class="header-section-number">7.5.1</span> Supported Input Formats</h3>
+<ul>
+<li><strong>Source-level CSV/TSV exports:</strong> One row per source
+record (source identifier, date, etc.).</li>
+<li><strong>Wide tumour-level CSV exports:</strong> Exports where
+multiple sources are attached as numbered columns on each tumour row
+(for example, <code>source1</code>, <code>source2</code>,
+<code>source_date1</code>, <code>source_date2</code>, …). Variable names
+may vary by registry; the trailing column number identifies each source
+slot.</li>
+</ul>
+<h3 data-number="7.5.2" id="features"><span
+class="header-section-number">7.5.2</span> Features</h3>
+<ul>
+<li>Interactive step-by-step export guidance built into the tool.</li>
+<li>Monthly registration counts broken down by source to spot reporting
+delays, gaps, or drops from hospitals and laboratories.</li>
+<li>Configurable counting options for wide tumour-level exports
+(counting each source slot by default, with an option to toggle how
+multi-source tumours are counted).</li>
+</ul>
+<h2 data-number="7.6"
+id="table-builder-reporting-improvements-5.00.46"><span
+class="header-section-number">7.6</span> Table Builder &amp; Reporting
+Improvements (5.00.46)</h2>
+<ul>
+<li><strong>Table Builder 1.15</strong> with updated <strong>CI5
+XII</strong> comparison data (replacing CI5 XI labels).</li>
+<li><strong>Non-blocking execution:</strong> Table Builder runs R
+scripts in the background so the CanReg5 interface stays responsive,
+with cross-platform progress reporting on Windows, macOS, and
+Linux.</li>
+<li><strong>Bug fixes:</strong> Resolved cross-platform R report
+template resolution on macOS/Linux, Childhood Cancer (ICCC) table
+crashes when only one sex or missing childhood age groups are present,
+and chronological date handling in age calculations.</li>
+</ul>
 <h1 data-number="8" id="management-quality-control"><span
 class="header-section-number">8</span> 7. Management &amp; Quality
 Control</h1>
@@ -2055,19 +2568,9 @@ access.</p>
 data-label="fig:Set-database-password"></span>Set database password
 </figcaption>
 </figure>
-<p>Note: “To use the AES algorithm with a key length of 192 or 256, you
-must use unrestricted policy jar files for your JRE. You can obtain
-these files from your Java provider. They might have a name like “Java
-Cryptography Extension (JCE) Unlimited Strength Jurisdiction Policy
-Files.” If you specify a non-default key length using the default policy
-jar files, a Java exception occurs.” (Ref: <a
-href="https://db.apache.org/derby/docs/10.9/devguide/cdevcsecure67151.html"
-class="uri">https://db.apache.org/derby/docs/10.9/devguide/cdevcsecure67151.html</a>)
-Simply download the Java Cryptographic Extension (from <a
-href="https://www.oracle.com/technetwork/java/javase/downloads/jce8-download-2133166.html"
-class="uri">https://www.oracle.com/technetwork/java/javase/downloads/jce8-download-2133166.html</a>
-if you’re using Java 8.), unzip the archive and copy the .jar files to
-the “lib” folder inside your CanReg5 installation.</p>
+<p>With <strong>Java 25</strong>, unlimited-strength AES encryption is
+built in — you no longer need to download separate Java Cryptography
+Extension (JCE) policy files.</p>
 <h4 data-number="8.0.2.3" id="user-manager"><span
 class="header-section-number">8.0.2.3</span> User manager</h4>
 <p>If you are logged in with Supervisor rights you have access to the
@@ -2084,6 +2587,12 @@ Administration (adding users, changing user levels) are also
 prohibited.</p></li>
 <li><p>An Analyst cannot make any changes to the database. Only analysis
 options are available.</p></li>
+<li><p>An <strong>API</strong> user (<code>5.00.47ALPHA</code>) is
+dedicated to automated REST API submissions (see Chapter 11). API users
+authenticate against the CanReg5 REST API, write only to their own
+isolated holding database
+(<code>HOLDING_&lt;registryCode&gt;_&lt;userName&gt;</code>), and are
+blocked from logging in to the desktop client.</p></li>
 </ul>
 <figure id="fig:User-manager">
 <p><img src="images/31.png" /></p>
@@ -2092,10 +2601,10 @@ options are available.</p></li>
 manager
 </figcaption>
 </figure>
-<p>To add a new user, click “Add user” fill in the user’s login name.
-This will create a default user with registrar permissions. To change
-this select the user and pick a suitable user right level and click
-“Update user”.</p>
+<p>To add a new user, click “Add user” and fill in the user’s login
+name. This creates a new user with default <strong>Analyst</strong>
+permissions. To change this, select the user, pick the appropriate user
+right level, and click “Update user”.</p>
 <p>You can change a permission level for a user and hit “Update user”,
 or delete a user by selecting the user and then clicking the “Delete”
 button. The default password of any user is its user name. This should
@@ -2130,6 +2639,30 @@ class="medium"></span></h4>
 <figcaption aria-hidden="true">image</figcaption>
 </figure>
 <p>Registration number - range start and end.</p>
+<p>CanReg5 <code>5.00.47ALPHA</code> includes an experimental
+<strong>Fellegi-Sunter probabilistic record linkage</strong> engine
+alongside the legacy weighted <code>DefaultPersonSearch</code>:</p>
+<ul>
+<li><strong>Unsupervised EM parameter estimation:</strong> Estimates
+match (<code>m</code>) and non-match (<code>u</code>) probabilities and
+the prior match rate (<code>lambda</code>) directly from your registry
+data using Expectation-Maximization (EM) — no manual supervised training
+feedback is required. New or very small registries automatically fall
+back to curated cancer-registry cold-start priors.</li>
+<li><strong>International field comparators:</strong> Supports
+Jaro-Winkler, Damerau-Levenshtein, phonetic algorithms, and
+transposed/partial date comparators.</li>
+<li><strong>Term-frequency (TF) weighting &amp; missing values:</strong>
+Rare matching names contribute more evidence than common surnames, and
+missing or unknown values are treated neutrally (zero weight) instead of
+penalizing valid partial matches.</li>
+<li><strong>Multi-pass disjunctive (<code>OR</code>) blocking &amp; dual
+thresholds:</strong> Faster candidate generation with fewer missed
+duplicates, separating pairs into a <strong>Clerical review</strong>
+zone and a high-confidence <strong>Probable match</strong> zone (both
+remain subject to human registrar confirmation), with per-field match
+weight breakdowns.</li>
+</ul>
 <h5 data-number="8.0.3.2.1" id="advanced"><span
 class="header-section-number">8.0.3.2.1</span> Advanced</h5>
 <p>Change weights and search variables.</p>
@@ -2137,8 +2670,25 @@ class="header-section-number">8.0.3.2.1</span> Advanced</h5>
 <img src="images/advancedduplicatesearch.png" alt="image" />
 <figcaption aria-hidden="true">image</figcaption>
 </figure>
-<h5 data-number="8.0.3.2.2" id="results"><span
-class="header-section-number">8.0.3.2.2</span> Results</h5>
+<h5 data-number="8.0.3.2.2" id="em-parameters-5.00.47alpha"><span
+class="header-section-number">8.0.3.2.2</span> EM Parameters
+(<code>5.00.47ALPHA</code>)</h5>
+<p>The new <strong>EM Parameters</strong> tab displays the statistical
+linkage model:</p>
+<ul>
+<li><strong>Model Summary:</strong> Model status, prior match rate
+(<code>lambda</code>), clerical review / probable match thresholds, and
+active term-frequency tables.</li>
+<li><strong>Variable EM Probabilities &amp; Log-Likelihood
+Weights:</strong> Per-variable algorithm, TF flag,
+<code>m</code>/<code>u</code> probabilities across comparison levels
+(<code>Exact</code>, <code>High</code>, <code>Low</code>,
+<code>Disagree</code>), and resulting bit weights.</li>
+<li><strong>Multi-Pass Blocking Rules:</strong> Pass/rule name, blocking
+keys, and maximum bucket cap.</li>
+</ul>
+<h5 data-number="8.0.3.2.3" id="results"><span
+class="header-section-number">8.0.3.2.3</span> Results</h5>
 <p>Results from the search appears here as potential duplicates are
 found.</p>
 <figure>
@@ -2160,8 +2710,18 @@ using dd for days, MM for months, and yyyy for year, for example:
 “yyyyMMdd” (the default), “dd/MM/yyyy”, or “MM.dd.yyyy”.</p>
 <h4 data-number="8.0.4.2" id="look-feel"><span
 class="header-section-number">8.0.4.2</span> Look &amp; Feel</h4>
-<p>You need to restart your CanReg5 system if you change font style or
-font size.</p>
+<p>CanReg5 <code>5.00.47ALPHA</code> upgrades <strong>FlatLaf to
+3.5.4</strong> for crisp HiDPI Swing rendering and adds native
+<strong>FlatMacLightLaf</strong> / <strong>FlatMacDarkLaf</strong>
+themes alongside <strong>FlatLightLaf</strong>,
+<strong>FlatDarkLaf</strong>, Solarized, and High Contrast themes. Font
+family selection now uses an editable dropdown, and Look &amp; Feel
+changes can apply live without restarting CanReg5. On macOS, CanReg5
+integrates with the native screen menu bar, Dock icon,
+<strong>Preferences (<code>Cmd+,</code>)</strong>, and safe <strong>Quit
+(<code>Cmd+Q</code>)</strong>.</p>
+<p>You need to restart your CanReg5 system if a specific font or
+platform setting prompts you to do so.</p>
 <h5 data-number="8.0.4.2.1" id="change-font"><span
 class="header-section-number">8.0.4.2.1</span> Change font</h5>
 <p>Set the font size to sizes from Small to Big.</p>
@@ -2216,11 +2776,16 @@ class="header-section-number">8.0.4.4</span> CanReg version</h4>
 <img src="images/options3.png" alt="image" />
 <figcaption aria-hidden="true">image</figcaption>
 </figure>
-<p>Let the program check to see if the latest version of CanReg is
-installed. This will access the internet to find the most recent
-version. You can click “Download latest version” to get the latest
-universal version of CanReg (The zip-file.) or click “View Changelog” to
-see what is new in CanReg.</p>
+<p>Check whether a newer version of CanReg5 is available on
+<strong>GitHub Releases</strong> (<a
+href="https://github.com/IARC-CSU/CanReg5/releases"
+class="uri">https://github.com/IARC-CSU/CanReg5/releases</a>). Update
+checks run non-blockingly in the background using semantic version
+comparison so the Options dialog stays responsive. Click
+<strong>Download latest version</strong> to open the GitHub downloads
+page, or <strong>View Changelog</strong> to read release notes
+dynamically from GitHub (with automatic fallback to the local
+<code>changelog.txt</code> when offline).</p>
 <h4 data-number="8.0.4.5" id="paths"><span
 class="header-section-number">8.0.4.5</span> Paths</h4>
 <figure>
@@ -2770,44 +3335,246 @@ it.</p></li>
 <h1 data-number="13" id="advanced-database-management"><span
 class="header-section-number">13</span> 11. Advanced Database
 Management</h1>
-<p>This appendix covers some advanced database management topics</p>
+<p>This appendix covers advanced database management, probabilistic
+record linkage configuration, and programmatic REST API integration.</p>
 <h2 data-number="13.1"
-id="the-system-definition-file-the-xml-file"><span
-class="header-section-number">13.1</span> The System definition file
-(the XML file)</h2>
+id="the-system-definition-file-person-search"><span
+class="header-section-number">13.1</span> The System Definition File
+&amp; Person Search</h2>
 <h3 data-number="13.1.1"
-id="advanced-options-in-the-canreg5-person-search"><span
-class="header-section-number">13.1.1</span> Advanced options in the
-CanReg5 person search</h3>
-<p>You have access to a couple of extra settings in the CanReg5 system
-definition file to improve the detection of duplicate patients (in
-addition to <em>weight</em>), namely <em>discriminatory power,
-reliability</em>, and <em>presence</em>.</p>
-<h4 data-number="13.1.1.1" id="weight"><span
-class="header-section-number">13.1.1.1</span> Weight</h4>
-<p>The weight of the link. These can add up to more/less than 100 (but
-will then be normalized to 100). The weight is the score that the link
-will get if there is a 100% match on that variable. Some algorithms also
-return numbers between 0 and a 100, and if so, the score is
-adjusted.</p>
-<h4 data-number="13.1.1.2" id="disciminatory-power"><span
-class="header-section-number">13.1.1.2</span> Disciminatory power</h4>
-<p>Does nothing at the moment!</p>
-<p>(Discriminatory Power calculator: <a
-href="http://insilico.ehu.es/mini_tools/discriminatory_power/index.php"
-class="uri">http://insilico.ehu.es/mini_tools/discriminatory_power/index.php</a>)</p>
-<h4 data-number="13.1.1.3" id="reliablity"><span
-class="header-section-number">13.1.1.3</span> Reliablity</h4>
-<p>Does nothing at the moment!</p>
-<p>How reliable is the data. Scale from 0 to 1.</p>
-<h4 data-number="13.1.1.4" id="prescence"><span
-class="header-section-number">13.1.1.4</span> Prescence</h4>
-<p>Does nothing at the moment!</p>
-<p>How often is the variable filled. Scale from 0 to 1.</p>
-<h4 data-number="13.1.1.5" id="threshold"><span
-class="header-section-number">13.1.1.5</span> Threshold</h4>
-<p>Set between 0 and 100. Cases with higher match percentage than this
-shows up in person search.</p>
+id="fellegi-sunter-probabilistic-record-linkage-5.00.47alpha"><span
+class="header-section-number">13.1.1</span> Fellegi-Sunter Probabilistic
+Record Linkage (<code>5.00.47ALPHA</code>)</h3>
+<p>CanReg5 retains full backward compatibility with legacy
+<code>&lt;ns3:weigth&gt;</code> and
+<code>&lt;ns3:minimum_match&gt;</code> settings in the registry XML file
+(<code>DefaultPersonSearch</code>), while introducing an experimental
+<strong>Fellegi-Sunter (FS)</strong> probabilistic record linkage engine
+(<code>FellegiSunterPersonSearch</code>).</p>
+<p>Key concepts:</p>
+<ul>
+<li><strong>Log-likelihood ratio scoring:</strong> For each configured
+variable, the comparator classifies a pair into discrete levels
+(<code>EXACT</code>, <code>HIGH_PARTIAL</code>,
+<code>LOW_PARTIAL</code>, <code>DISAGREE</code>, or
+<code>MISSING</code>, plus date/numeric tiers). Each non-missing level
+contributes a Bayes weight <code>w_i = log2(m_i / u_i)</code> in bits;
+missing values contribute <code>0</code> (neutral). Total weights
+convert via the prior match rate <code>lambda</code> to a posterior
+match probability in <code>[0, 100]</code>.</li>
+<li><strong>Unsupervised EM estimation:</strong>
+<code>FellegiSunterTrainer</code> estimates <code>u</code> probabilities
+using unblocked random-pair sampling and fits <code>m</code>
+probabilities and <code>lambda</code> using multi-block de-biased
+Expectation-Maximization (EM) — no manual labeled feedback loop is
+required. When a registry has too few records or candidate pairs
+(<code>&lt; 50</code>), CanReg5 automatically uses curated
+cancer-registry <strong>cold-start priors</strong>.</li>
+<li><strong>Term-frequency (TF) adjustment:</strong> Optional
+<code>use_term_frequency</code> builds frequency tables over
+<code>APP.PATIENT</code> so agreement on rare names scores higher than
+agreement on common names.</li>
+<li><strong>Multi-pass disjunctive (<code>OR</code>) blocking:</strong>
+Generates candidate pairs across multiple blocking passes with
+bucket-size guardrails to avoid missing true matches caused by typos in
+a single blocking field.</li>
+<li><strong>Dual thresholds:</strong> Pairs below the lower threshold
+are discarded; pairs between the lower and upper thresholds enter the
+<strong>Clerical review</strong> zone; pairs at or above the upper
+threshold are surfaced first as <strong>Probable matches</strong> (human
+registrar confirmation is still required).</li>
+</ul>
+<p>For the full mathematical specification, XML configuration options,
+and architecture diagrams, see <a
+href="../record-linkage-fellegi-sunter.md"><code>doc/record-linkage-fellegi-sunter.md</code></a>.</p>
+<h3 data-number="13.1.2" id="legacy-xml-person-search-fields"><span
+class="header-section-number">13.1.2</span> Legacy XML Person Search
+Fields</h3>
+<p>For registries using the legacy <code>DefaultPersonSearch</code>
+algorithm:</p>
+<ul>
+<li><strong>Weight:</strong> Score awarded on a 100% match (normalized
+across all configured variables). Partial-match algorithms scale the
+score between <code>0</code> and <code>100</code>.</li>
+<li><strong>Threshold:</strong> Minimum match percentage (<code>0</code>
+to <code>100</code>) required for a candidate pair to appear in Person
+Search results.</li>
+<li><strong>Discriminatory power, Reliability, Presence:</strong>
+Reserved XML attributes from the legacy engine; superseded by
+EM-estimated <code>m</code>/<code>u</code> probabilities and
+term-frequency tables in the Fellegi-Sunter engine.</li>
+</ul>
+<h2 data-number="13.2"
+id="canreg5-rest-api-programmatic-e-reporting-5.00.47alpha"><span
+class="header-section-number">13.2</span> CanReg5 REST API (Programmatic
+E-Reporting) (<code>5.00.47ALPHA</code>)</h2>
+<p>CanReg5 <code>5.00.47ALPHA</code> includes a standalone Spring Boot
+3.5 / Java 25 HTTP REST API (<code>rest-api/</code>, released as
+<code>CanReg5-RestAPI-&lt;version&gt;.jar</code>) for programmatic
+submission of cancer registry records from hospitals, laboratories, and
+external reporting systems.</p>
+<h3 data-number="13.2.1" id="holding-database-staging-model"><span
+class="header-section-number">13.2.1</span> Holding-Database Staging
+Model</h3>
+<ul>
+<li><p>Clinical record writes (<code>PATIENT</code>,
+<code>TUMOUR</code>, <code>SOURCE</code>) are staged into a
+<strong>per-user holding database</strong> rather than written directly
+to the main production database:</p>
+<pre class="text"><code>HOLDING_&lt;registryCode&gt;_&lt;userName&gt;</code></pre></li>
+<li><p>Registrars review, validate, and promote approved batches in
+CanReg5 desktop using <strong>Holding Databases -&gt; Move Into Main
+DB</strong> (see Chapter 5).</p></li>
+<li><p>Technical database IDs (<code>prid</code>, <code>trid</code>,
+<code>srid</code>) are stripped on incoming <code>POST</code> requests
+and generated automatically by CanReg5.</p></li>
+</ul>
+<h3 data-number="13.2.2" id="quick-setup-prerequisites"><span
+class="header-section-number">13.2.2</span> Quick Setup
+Prerequisites</h3>
+<ol type="1">
+<li><strong>Create an <code>API</code> user:</strong> In CanReg5 desktop
+(<strong>Management -&gt; Users</strong>), add a user, change its
+<strong>User Right Level</strong> to <strong><code>API</code></strong>
+(note: new users default to <code>ANALYST</code>), set a password
+(stored as SHA-256), and click <strong>Update user</strong>. Users with
+the <code>API</code> role are blocked from logging in to the desktop
+client.</li>
+<li><strong>Start Derby Network Server:</strong> In CanReg5 desktop (as
+a Supervisor), click <strong>Management -&gt; Advanced -&gt; Start
+Database Server</strong> so Derby listens on
+<code>localhost:1528</code>.</li>
+<li><strong>Run the REST API:</strong>
+<ul>
+<li><p><strong>Standalone JAR (Java 25+):</strong></p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">java</span> <span class="at">-jar</span> CanReg5-RestAPI-5.00.47ALPHA2.jar <span class="dt">\</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--spring.config.additional-location</span><span class="op">=</span>optional:file:/path/to/config/</span></code></pre></div></li>
+<li><p><strong>Local development (from source, enables Swagger
+UI):</strong></p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mvn</span> <span class="at">-f</span> rest-api/pom.xml spring-boot:run <span class="at">-Dspring-boot.run.profiles</span><span class="op">=</span>local</span></code></pre></div></li>
+<li><p><strong>Docker:</strong> Runs headless as non-root user
+<code>canreg</code> on port <code>8080</code> with
+<code>/config:ro</code> and <code>/data</code> mounts
+(<code>settingsFilePath</code> is optional in headless/Docker
+deployments).</p></li>
+</ul></li>
+</ol>
+<h3 data-number="13.2.3" id="endpoint-overview"><span
+class="header-section-number">13.2.3</span> Endpoint Overview</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/meta/system/{registryCode}</code></td>
+<td>Retrieve registry XML definition</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/meta/dictionary/{dictionaryId}</code></td>
+<td>Retrieve a single dictionary as JSON</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/meta/dictionary/all</code></td>
+<td>Retrieve all dictionaries as JSON</td>
+</tr>
+<tr>
+<td><code>POST</code> / <code>PUT</code></td>
+<td><code>/api/patients</code></td>
+<td>Create or update a patient in the caller’s holding DB</td>
+</tr>
+<tr>
+<td><code>POST</code> / <code>PUT</code></td>
+<td><code>/api/tumours</code></td>
+<td>Create or update a tumour in the caller’s holding DB</td>
+</tr>
+<tr>
+<td><code>POST</code> / <code>PUT</code></td>
+<td><code>/api/sources</code></td>
+<td>Create or update a source in the caller’s holding DB</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/populations</code>,
+<code>/api/population/{id}</code></td>
+<td>Read aggregate population datasets</td>
+</tr>
+<tr>
+<td><code>POST</code> / <code>PUT</code></td>
+<td><code>/api/populations</code></td>
+<td>Create/update main-DB populations (<code>ROLE_SUPERVISOR</code>
+required unless <code>populationWriteEnabled=true</code>)</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/bulk/import/{dataType}/{encoding}/{separator}/{behaviour}/{writeOrTest}</code></td>
+<td>Synchronous CSV/TSV bulk import (<code>CREATE_ONLY</code>,
+<code>REJECT</code>, <code>UPDATE</code>, <code>OVERWRITE</code>)</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/bulk/importWithWorker/{dataType}/{encoding}/{separator}/{behaviour}/{writeOrTest}</code></td>
+<td>Queue async bulk import; returns an unpredictable UUID worker
+ID</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/worker/status/{id}</code>,
+<code>/api/worker/report/{id}</code></td>
+<td>Poll async job status/report (owner only, UUID <code>id</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>When running locally with
+<code>-Dspring.profiles.active=local</code>, interactive Swagger UI docs
+are available at
+<code>http://localhost:8080/swagger-ui/index.html</code>. (Swagger UI
+and <code>/h2-console</code> are disabled by default in production.)</p>
+<h3 data-number="13.2.4" id="security-audit-logging"><span
+class="header-section-number">13.2.4</span> Security &amp; Audit
+Logging</h3>
+<ul>
+<li><strong>No main-DB clinical reads:</strong> <code>GET</code>
+endpoints for main-DB <code>PATIENT</code>, <code>TUMOUR</code>, and
+<code>SOURCE</code> records are intentionally disallowed to prevent bulk
+PHI exposure.</li>
+<li><strong>Authentication &amp; rate limiting:</strong> Stateless HTTP
+Basic Auth validated with constant-time <code>SHA-256</code> comparison
+(legacy <code>SHA-1</code> hashes are rejected for API accounts), role
+filtering via <code>role</code> (default <code>API</code>,
+comma-separated e.g. <code>API,SUPERVISOR</code>), and per-IP rate
+limiting (<code>rateLimitRequestsPerMinute=120</code>).</li>
+<li><strong>Transport &amp; storage:</strong> Always terminate
+<strong>TLS (HTTPS)</strong> at a reverse proxy in production. Uploaded
+bulk CSV/TSV files are stored under UUID filenames with owner-only POSIX
+permissions (<code>0700</code>/<code>0600</code>), capped by
+<code>bulkImportMaxRows</code> (default <code>50000</code>) and a
+per-user sync concurrency guard, and automatically deleted after import
+(<code>bulkUploadDeleteAfterImport=true</code>).</li>
+<li><strong>Append-only <code>APP.AUDIT_LOG</code>:</strong> Records
+single-record writes, population edits (with real caller username), bulk
+imports, queued jobs, worker report reads, and failed authentication
+attempts (<code>API_AUTH_FAILURE</code>).</li>
+</ul>
+<p>For full configuration details, Docker instructions, and security
+assessment notes, see <a
+href="../../rest-api/readme.md"><code>rest-api/readme.md</code></a> and
+<a
+href="../../rest-api/doc/SECURITY_ASSESSMENT.md"><code>rest-api/doc/SECURITY_ASSESSMENT.md</code></a>.</p>
 <h1 data-number="14" id="technical-details-on-the-table-builder"><span
 class="header-section-number">14</span> 12. Technical Details on the
 Table Builder</h1>
@@ -3092,13 +3859,13 @@ display them when they are done.</li>
 laid out in a columns and b rows.</p></li>
 </ul>
 <p>Example call:</p>
-<div class="sourceCode" id="cb11"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;</span><span class="kw">`</span><span class="ex">C:\Program</span><span class="kw">`</span><span class="st"> Files\R\R-2.12.2\bin\R.exe&quot;</span> <span class="dt">\</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--slave</span> <span class="at">--file</span><span class="op">=</span><span class="st">&quot;</span><span class="kw">`</span><span class="ex">C:\Users\ervikm\Desktop\CanReg\conf\tables\r\test.r</span><span class="kw">`</span><span class="st">&quot;</span> <span class="dt">\</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--args</span> <span class="at">-ft</span><span class="op">=</span>svg <span class="at">-out</span><span class="op">=</span><span class="st">&quot;</span><span class="kw">`</span><span class="ex">C:\Documents</span><span class="kw">`</span><span class="st"> and Settings\ervikm\Desktop\test&quot;</span> <span class="dt">\</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">-pop</span><span class="op">=</span><span class="st">&quot;</span><span class="kw">`</span><span class="ex">C:\Users\ervikm\Temp\pop4834689295162083243.tsv</span><span class="kw">`</span><span class="st">&quot;</span> <span class="dt">\</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">-inc</span><span class="op">=</span><span class="st">&quot;</span><span class="kw">`</span><span class="ex">C:\Users\ervikm\Temp\inc4297000362541616146.tsv</span><span class="kw">`</span><span class="st">&quot;</span> <span class="dt">\</span></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">-onePage</span><span class="op">=</span>3x4</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;</span><span class="kw">`</span><span class="ex">C:\Program</span><span class="kw">`</span><span class="st"> Files\R\R-2.12.2\bin\R.exe&quot;</span> <span class="dt">\</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--slave</span> <span class="at">--file</span><span class="op">=</span><span class="st">&quot;</span><span class="kw">`</span><span class="ex">C:\Users\ervikm\Desktop\CanReg\conf\tables\r\test.r</span><span class="kw">`</span><span class="st">&quot;</span> <span class="dt">\</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--args</span> <span class="at">-ft</span><span class="op">=</span>svg <span class="at">-out</span><span class="op">=</span><span class="st">&quot;</span><span class="kw">`</span><span class="ex">C:\Documents</span><span class="kw">`</span><span class="st"> and Settings\ervikm\Desktop\test&quot;</span> <span class="dt">\</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">-pop</span><span class="op">=</span><span class="st">&quot;</span><span class="kw">`</span><span class="ex">C:\Users\ervikm\Temp\pop4834689295162083243.tsv</span><span class="kw">`</span><span class="st">&quot;</span> <span class="dt">\</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">-inc</span><span class="op">=</span><span class="st">&quot;</span><span class="kw">`</span><span class="ex">C:\Users\ervikm\Temp\inc4297000362541616146.tsv</span><span class="kw">`</span><span class="st">&quot;</span> <span class="dt">\</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">-onePage</span><span class="op">=</span>3x4</span></code></pre></div>
 <p>(The user never sees this, but it can be useful to keep this in mind
 when writing your own R scripts.)</p>
 <h3 data-number="14.3.3" id="population-file"><span
@@ -3208,7 +3975,7 @@ changes to take effect.</p>
 the above operations for all versions.</p>
 <h2 data-number="15.2" id="analysis"><span
 class="header-section-number">15.2</span> Analysis</h2>
-<h3 data-number="15.2.1" id="r-1"><span
+<h3 data-number="15.2.1" id="r"><span
 class="header-section-number">15.2.1</span> R</h3>
 <p>R is a free software environment for statistical computing and
 graphics. It compiles and runs on a wide variety of UNIX platforms,
@@ -3600,7 +4367,7 @@ class="header-section-number">17</span> 15. About &amp;
 Acknowledgments</h1>
 <h2 data-number="17.1" id="copyright"><span
 class="header-section-number">17.1</span> Copyright</h2>
-<p>© 2008-2020 International Agency for Research on Cancer World Health
+<p>© 2008-2026 International Agency for Research on Cancer World Health
 Organization All rights reserved.</p>
 <h2 data-number="17.2" id="credits"><span
 class="header-section-number">17.2</span> Credits</h2>
@@ -3742,10 +4509,44 @@ class="header-section-number">17.4</span> Acknowledgments</h2>
 <h2 data-number="17.5" id="licenses"><span
 class="header-section-number">17.5</span> Licenses</h2>
 <ul>
-<li><p>The RSSutils library is copyright 2003 Sun Microsystems, Inc. ALL
-RIGHTS RESERVED</p></li>
-<li><p>The Soundex library is copyright 1996-2002 Ian F. Darwin,
-http://www.darwinsys.com/, ALL RIGHTS RESERVED</p></li>
+<li><strong>CanReg5:</strong> Licensed under the <strong>GNU General
+Public License v3.0 (GPLv3)</strong>.</li>
+</ul>
+<h3 data-number="17.5.1"
+id="bundled-third-party-libraries-components"><span
+class="header-section-number">17.5.1</span> Bundled Third-Party
+Libraries &amp; Components</h3>
+<ul>
+<li><strong>Apache License 2.0:</strong> Apache Derby, Apache Batik
+&amp; XMLGraphics Commons, Apache Xerces / XML-APIs, Apache Commons
+(<code>csv</code>, <code>dbcp2</code>, <code>io</code>,
+<code>lang</code>, <code>logging</code>, <code>pool2</code>), Jackson,
+FlatLaf &amp; FlatLaf IntelliJ Themes, NetBeans
+<code>AbsoluteLayout</code>, and <code>imgscalr</code>.</li>
+<li><strong>LGPL / MPL:</strong> JFreeChart &amp; JCommon (LGPL),
+JCalendar (LGPL), Glazed Lists (LGPL / MPL),
+<code>juniversalchardet</code> (MPL / GPL / LGPL), BeansBinding &amp;
+BSAF (LGPL), and ParadoxDriver (GPL / LGPL).</li>
+<li><strong>BSD License:</strong> JGoodies Forms &amp; Looks.</li>
+<li><strong>AGPLv3:</strong> iText 5 (<code>itextpdf</code>,
+GPLv3-compatible).</li>
+<li><strong>Completeness Analyzer Web Libraries:</strong> D3.js v7 (ISC
+License) and Tailwind CSS (MIT License).</li>
+<li><strong>Bundled R Runtime (in <code>with-R</code>
+distributions):</strong> R (GPLv2 / GPLv3) and bundled CRAN packages
+under their respective open-source licenses.</li>
+<li><strong>Bundled Java 25 Runtime (<code>5.00.47ALPHA</code>
+Windows/macOS installers):</strong> OpenJDK / Azul Zulu built with
+<code>jlink</code> (GPLv2 with Classpath Exception).</li>
+<li><strong>Additional <code>5.00.47ALPHA</code> Core
+Libraries:</strong> Apache Commons Codec (Apache 2.0) and Jakarta
+Transaction API (EPL 2.0).</li>
+<li><strong>CanReg5 REST API (<code>rest-api/</code>):</strong> Spring
+Boot &amp; Spring Security (Apache 2.0), Hibernate ORM (LGPL 2.1), H2
+Database (MPL 2.0 / EPL 1.0), and <code>springdoc-openapi</code> /
+Swagger UI (Apache 2.0).</li>
+<li><strong>Soundex:</strong> The Soundex library is copyright 1996-2002
+Ian F. Darwin, http://www.darwinsys.com/, ALL RIGHTS RESERVED.</li>
 </ul>
 <h1 data-number="18" id="changelog"><span
 class="header-section-number">18</span> 16. Changelog</h1>
@@ -3754,7 +4555,29 @@ href="../../changelog.txt"><code>changelog.txt</code></a> and can also
 be viewed as <a href="../../changelog.html">HTML</a>.</p>
 <pre class="text"><code># CanReg5 Changelog
 
+## 5.00.47ALPHA
+- Integrate CanReg5 REST API into the monorepo (`rest-api/`) with automated Maven artifact publishing to GitHub Packages and standalone REST API JAR release assets
+- Add append-only `APP.AUDIT_LOG` table with lazy schema auto-migration and enforce `UserRightLevels.API` desktop login isolation
+- Harden REST API security: remove main-DB clinical `GET` endpoints, enforce owner-only UUID bulk worker status/report access, restrict population writes to `SUPERVISOR`, prevent path traversal and upload retention, enforce constant-time SHA-256 auth and per-IP rate limiting, sanitize error responses and logs, and expand audit logging (including failed auth and bulk events)
+- Add `REJECT`, `UPDATE`, and `OVERWRITE` bulk import modes alongside `CREATE_ONLY`, fix async bulk worker persistence bugs, and add max-row / concurrency guards
+- Upgrade CanReg5 platform to Java 25 LTS with self-contained jlink runtime bundling for Windows (64-bit Inno Setup launcher) and macOS (.dmg installer)
+- Upgrade core dependencies: Apache Derby 10.17.1.0, FlatLaf 3.5.4, Apache Batik 1.18, Jackson 2.18.3, JFreeChart 1.5.5, and Apache Commons libraries
+- Modernize Look &amp; Feel options with FlatLaf themes and improved macOS desktop/menu-bar integration
+- Add experimental Fellegi-Sunter probabilistic record linkage engine with unsupervised EM parameter estimation, Jaro-Winkler / phonetic / date comparators, multi-pass SQL blocking, standard-variable cold-start priors, and EM Parameters UI tab
+- Support ALPHA experimental prerelease channel with warning banners in GitHub Releases and downloads page
+
 ## 5.00.46BETA
+- Fix morphological families of ICD-O-3.2 codes in MorphFam.txt
+- Add prominent local-only browser privacy disclaimer to Cancer Registry Completeness Analyzer
+- Support wide tumour-level CSV exports with numbered source columns in Cancer Registry Completeness Analyzer
+- Fix wide source export headers, hidden TumourID column lookup, Derby ResultSet lifecycle (XCL16), and unknown CompareAlgorithms fallback
+- Adjust Age vs Birth Date vs Incidence Date quality check so that a 1-year difference produces a Query (warning) rather than an Invalid (error) status across all registry modules and ad-hoc analysis
+- Suppress holding database controls (&quot;Move Into Main DB&quot;, &quot;Delete Holding DB&quot;, &quot;Select All Records&quot;) and Max Lines box in Ad-hoc mode
+- Ensure all table progress bars (Patients, Tumours, Sources) and Overall progress end at 100% upon import completion even if table(s) are skipped
+- Support single-file flat tumour imports in ad-hoc analysis and file importer: add &quot;Use file for all tables&quot; button, automatic single-file detection, prompt when only one file is selected, and link tumours to patients via line number and TumourID when PatientRecordID is unmapped
+- Persist learned manual variable mappings across import sessions with table-aware foreign-key mapping
+- Set Record Status (RecS) to 1 by default on import when missing, and update based on check outcome when Do Checks is selected (errors change to 0, warnings keep 1)
+- Fix duplicate key collisions in TUMOUR table during ad-hoc import by ensuring uniqueness of generated TumourID, preserving mapped PatientRecordID, syncing tumour foreign keys, and expanding import cache capacity
 - Converted user instructions and handbook into GitHub-Flavored Markdown in doc/instructions/ with offline image bundling and chapter navigation
 - Added Cancer Registry Completeness Analyzer tool to Tools menu with full offline D3/Tailwind bundling and step-by-step export guidance
 - Migrate version check, release download, and instructions PDF links from legacy IACR URLs to GitHub
@@ -3774,6 +4597,10 @@ be viewed as <a href="../../changelog.html">HTML</a>.</p>
 - Cleaned and consolidated dependency libraries in lib/
 - Cross-platform Table Builder progress reporting for R scripts (macOS, Linux, and Windows)
 - Non-blocking background task execution for Table Builder to prevent GUI freezing
+- Fix crash in Childhood Cancer (ICCC) table generation when data contains only a single sex or missing childhood age groups
+- Fix syntax parse error in PowerPoint slide deck generator and R table builder scripts
+- Update Table Builder to version 1.15
+- Fix patient deduplication blocking, date/number similarity scoring, and duplicate symmetric result pairs
 - Fix chronological date handling in age calculation
 
 ## 5.00.45
