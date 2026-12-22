@@ -17,6 +17,6 @@ public class Swagger2Configuration {
                 .info(new Info()
                         .title("CanReg5 RESTful API")
                         .description("Browse and interact with the CanReg5 RESTful API dynamically")
-                        .version("5.00.47ALPHA2"));
+                        .version("5.00.47ALPHA3"));
     }
 }

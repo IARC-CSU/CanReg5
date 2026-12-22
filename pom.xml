@@ -3,7 +3,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>fr.iarc</groupId>
     <artifactId>canreg5</artifactId>
-    <version>5.00.47ALPHA2</version>
+    <version>5.00.47ALPHA3</version>
     <packaging>jar</packaging>
     <distributionManagement>
         <repository>

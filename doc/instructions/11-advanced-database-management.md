@@ -51,7 +51,7 @@ CanReg5 `5.00.47ALPHA` includes a standalone Spring Boot 3.5 / Java 25 HTTP REST
    - **From CanReg5 desktop (Supervisor only, localhost-only):** Place `CanReg5-RestAPI-<version>.jar` in `./rest-api/`, `~/.CanRegServer/rest-api/`, `./`, or `rest-api/target/` (or set `-Dcanreg.restapi.jar=<path>` / `CANREG_REST_API_JAR`). Then use **Management -> Advanced -> Start REST API (localhost)**, **Stop REST API**, and **Open REST API Docs (Swagger UI)**. Desktop mode automatically starts Derby Network Server, writes a temporary `0600` DB properties file, binds strictly to `127.0.0.1:8080`, enables Swagger UI locally, and stops the REST API automatically on logout or exit.
    - **Standalone JAR (Java 25+):**
      ```bash
-     java -jar CanReg5-RestAPI-5.00.47ALPHA2.jar \
+     java -jar CanReg5-RestAPI-5.00.47ALPHA3.jar \
        --spring.config.additional-location=optional:file:/path/to/config/
      ```
    - **Local development (from source, enables Swagger UI):**
